@@ -19,6 +19,15 @@ venv/
 .env.*
 !.env.example
 
+# Node / Frontend (NEVER commit)
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
 # OS / Editor
 .DS_Store
 Thumbs.db
