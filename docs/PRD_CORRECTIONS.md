@@ -36,6 +36,8 @@ Disusun dari perbandingan PRD v2.0 dengan artefak riil `kbr_pajak/` dan kontrak 
 | 29 | §9.3.3 | field `kelompok_wilayah_nppn` wajib | opsional (diturunkan dari `pemda_id`) | Longgarkan |
 | 30 | §9.3.4 | `klaster_subjek` string | objek `{kode, label}` | Perbaiki tipe |
 | 31 | §9.3.4 `playbook_coretax` | KAP/KJS lengkap untuk semua jenis pajak | Buku Manual Coretax 2024 hanya memuat **54 KAP/KJS**; PPh 21/23 tidak tercantum | Nyatakan cakupan; API menandai `null` + catatan |
+| 32 | §9.3.3 `has_npwp` | NPWP diasumsikan ada / tidak ada field | API v2.0.0 **hardcode `hasNPWP=true`**; kini **`has_npwp` additive default `true`**. `false` hanya bila user menyatakan; memicu `WP_PPh23_TanpaNPWP` + `Sanksi_PPh23_Kenaikan100Pct_NonNPWP`, `rule_id R-UU-1983-7-22a9a1a1fa`, `UU-1983-7#BT/23/1..4`, `HUMAN_FIXED` (UU PPh Pasal 23(1)(a)) bila PPh23 non-bank & tanpa NPWP | Tambah field; update kontrak/tests; jangan menebak NPWP |
+| 33 | §9.3.3 `is_tidak_menyelenggarakan_pembukuan_pencatatan` | pembukuan diasumsikan | API v2.0.0 tidak men-set; kini **`is_tidak_menyelenggarakan_pembukuan_pencatatan` additive default `false`**. `true` memicu `WP_TidakSelenggarakanPembukuan` + `Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5`, `rule_id R-UU-1983-7-d33a781efe`, `UU-1983-7#BT/14`, `VALIDATED` (UU PPh Pasal 14(5)) + `norma_pemeriksaan_*` bila KBLI punya norma; jangan menebak pembukuan atau norma % | Tambah field; update kontrak/tests; jangan menebak |
 
 ## Angka acuan (satu sumber: `ontology/ontology_build_report.json`)
 

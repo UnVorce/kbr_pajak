@@ -155,6 +155,7 @@ class ReasonRequest(BaseModel):
     is_industri_padat_karya: bool = False
 
     # Umum
+    has_npwp: bool = Field(default=True, description="WP memiliki Nomor Pokok Wajib Pajak; false hanya bila user menyatakan tidak memiliki NPWP")
     has_omzet_tahunan: Optional[float] = Field(default=None, ge=0)
     has_penghasilan_kena_pajak_tahunan: Optional[float] = Field(default=None, ge=0)
     has_penghasilan_bruto_bulanan: Optional[float] = Field(default=None, ge=0)
@@ -181,6 +182,7 @@ class ReasonRequest(BaseModel):
     jumlah_bukti_potong: Optional[int] = Field(default=None, ge=0)
 
     # Kepatuhan / sanksi
+    is_tidak_menyelenggarakan_pembukuan_pencatatan: bool = Field(default=False, description="WP wajib pembukuan ternyata tidak/tidak sepenuhnya menyelenggarakan pembukuan/pencatatan atau tidak memperlihatkan bukti (UU PPh Pasal 14(5))")
     is_terlambat_lapor_spt: bool = False
     is_terlambat_lapor_spt_masa_ppn: bool = False
     is_kurang_bayar_skpkb: bool = False
@@ -307,12 +309,13 @@ def to_internal(engine, req: ReasonRequest) -> Tuple[str, Dict[str, Any], Dict[s
     # Bendera & angka umum (dipisah per domain properti agar tidak melanggar disjointness OWL)
     props.update({
         "isUMKM_PP55": bool(req.is_umkm_pp55),
-        "hasNPWP": True,
+        "hasNPWP": bool(req.has_npwp),
         "isMilikPribadi": bool(req.is_milik_pribadi),
         "hasJumlahKendaraan": int(req.has_jumlah_kendaraan),
         "isPenyerahanBKP_Mewah": bool(req.is_penyerahan_bkp_mewah),
         "isPenyerahanNonMewahPPN": bool(req.is_penyerahan_non_mewah_ppn),
         "isPenyerahanBKPStrategis": bool(req.is_penyerahan_bkp_strategis),
+        "isTidakMenyelenggarakanPembukuanPencatatan": bool(req.is_tidak_menyelenggarakan_pembukuan_pencatatan),
         "isTerlambatLaporSPT": bool(req.is_terlambat_lapor_spt),
         "isTerlambatLaporSPTMasaPPN": bool(req.is_terlambat_lapor_spt_masa_ppn),
         "isKurangBayarSKPKB": bool(req.is_kurang_bayar_skpkb),

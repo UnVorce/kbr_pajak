@@ -110,6 +110,20 @@ def run(base_url: str, in_process: bool) -> int:
     )
     c.check("contract.unknown_kbli_422", client.post("/api/reason", json={"wp_id": "X", "wp_kind": "PT", "kode_kbli": "99999"}).status_code, 422)
 
+    # 2b. FIX BE: has_npwp + is_tidak_menyelenggarakan_pembukuan_pencatatan
+    npwp = _post(client, "/api/reason", {
+        "wp_id": "SMOKE_NPWP_FALSE", "wp_kind": "OrangPribadi",
+        "has_npwp": False, "is_penerima_penghasilan_pph23_jasa_sewa": True, "is_bank_penerima_penghasilan": False,
+    })
+    c.has("fix_be.npwp_sanksi", {s["id"] for s in npwp["sanksi"]}, {"Sanksi_PPh23_Kenaikan100Pct_NonNPWP"})
+    c.has("fix_be.npwp_provenance", {p.get("rule_id") for p in npwp["provenance"]}, {"R-UU-1983-7-22a9a1a1fa"})
+    pembukuan = _post(client, "/api/reason", {
+        "wp_id": "SMOKE_TIDAK_PEMBUKUAN", "wp_kind": "OrangPribadi", "kode_kbli": "62019",
+        "has_omzet_tahunan": 100_000_000.0, "is_tidak_menyelenggarakan_pembukuan_pencatatan": True,
+    })
+    c.has("fix_be.pembukuan_sanksi", {s["id"] for s in pembukuan["sanksi"]}, {"Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5"})
+    c.has("fix_be.pembukuan_provenance", {p.get("rule_id") for p in pembukuan["provenance"]}, {"R-UU-1983-7-d33a781efe"})
+
     # 3. Opsi & wilayah
     opt = client.get("/api/options").json()
     c.check("options.jobs", len(opt["jobs"]), 32)

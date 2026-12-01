@@ -428,6 +428,51 @@ def test_api_coretax_playbook_kap_kjs():
     assert "Kewajiban_PotongSetor_SewaTanahBangunan" in ids
 
 
+def test_api_fix_be_has_npwp_pph23_tanpa_npwp():
+    """BE-1: has_npwp=false tidak lagi dihardcode true; memicu sanksi PPh 23 Pasal 23(1)(a)."""
+    base = {
+        "wp_id": "API_NPWP_FALSE",
+        "wp_kind": "OrangPribadi",
+        "is_penerima_penghasilan_pph23_jasa_sewa": True,
+        "is_bank_penerima_penghasilan": False,
+    }
+    without_npwp = _reason({**base, "has_npwp": False})
+    sanksi_ids = {s["id"] for s in without_npwp["sanksi"]}
+    assert "Sanksi_PPh23_Kenaikan100Pct_NonNPWP" in sanksi_ids
+    assert "WP_PPh23_TanpaNPWP" in without_npwp["inferred_classes"]
+    prov = {p["rule_id"] for p in without_npwp["provenance"] if p.get("rule_id")}
+    assert "R-UU-1983-7-22a9a1a1fa" in prov
+
+    default_has_npwp = _reason({"wp_id": "API_NPWP_DEFAULT", **base})
+    assert "Sanksi_PPh23_Kenaikan100Pct_NonNPWP" not in {s["id"] for s in default_has_npwp["sanksi"]}
+    explicit_true = _reason({**base, "wp_id": "API_NPWP_TRUE", "has_npwp": True})
+    assert "Sanksi_PPh23_Kenaikan100Pct_NonNPWP" not in {s["id"] for s in explicit_true["sanksi"]}
+
+
+def test_api_fix_be_tidak_menyelenggarakan_pembukuan_pasal14_5():
+    """BE-2: Pasal 14(5) UU PPh -> WP_TidakSelenggarakanPembukuan + norma pemeriksaan + sanksi."""
+    payload = {
+        "wp_id": "API_TIDAK_PEMBUKUAN",
+        "wp_kind": "OrangPribadi",
+        "kode_kbli": "62019",
+        "has_omzet_tahunan": 100_000_000.0,
+        "is_tidak_menyelenggarakan_pembukuan_pencatatan": True,
+    }
+    d = _reason(payload)
+    assert "WP_TidakSelenggarakanPembukuan" in d["inferred_classes"]
+    assert "Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5" in {s["id"] for s in d["sanksi"]}
+    prov = {p["rule_id"] for p in d["provenance"] if p.get("rule_id")}
+    assert "R-UU-1983-7-d33a781efe" in prov
+
+    default_off = _reason({
+        "wp_id": "API_PEMBUKUAN_DEFAULT",
+        "wp_kind": "OrangPribadi",
+        "kode_kbli": "62019",
+        "has_omzet_tahunan": 100_000_000.0,
+    })
+    assert "Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5" not in {s["id"] for s in default_off["sanksi"]}
+
+
 def test_api_metrics_dan_cache_hit():
     m = client.get("/api/metrics").json()
     assert "cache" in m and "latency_ms" in m

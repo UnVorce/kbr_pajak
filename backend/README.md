@@ -68,6 +68,7 @@ Hasil penting:
 ## Prinsip
 - **0% tarif di-hardcode**: tarif dibaca dari ontologi (`hasTarifPersen`).
 - **Field asing → 422** (tidak diabaikan diam-diam).
+- **FIX BE additive:** `has_npwp` default `true` (jangan menebak; `false` memicu sanksi PPh 23 Pasal 23(1)(a) bila PPh23 non-bank) dan `is_tidak_menyelenggarakan_pembukuan_pencatatan` default `false` (memicu `Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5`, UU PPh Pasal 14(5)).
 - **Cache** per hash profil: request identik < 50 ms (`cache_hit: true`).
 - **Provenance** setiap item: `rule_id`, `source_locator`, `source_quote`, `mk_refs`, `sema_refs`.
 

@@ -71,6 +71,7 @@ Field berada **di root** (bukan di dalam `properties`). **Field asing → `422`*
   "is_pemberitahuan_nppn_tepat_waktu": true,
   "is_penduduk_indonesia": true,
   "is_subjek_luar_negeri": false,
+  "has_npwp": true,                          // v2.x additive; false hanya bila WP menyatakan tidak memiliki NPWP (UU PPh Pasal 23(1)(a))
 
   "is_memiliki_objek_pbb": true,
   "has_nilai_njop": 450000000,
@@ -119,6 +120,7 @@ Field berada **di root** (bukan di dalam `properties`). **Field asing → `422`*
   "kredit_pajak_1721a1": 1530000,
   "jumlah_bukti_potong": 1,
 
+  "is_tidak_menyelenggarakan_pembukuan_pencatatan": false, // v2.x additive; UU PPh Pasal 14(5) -> WP_TidakSelenggarakanPembukuan + Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5
   "is_terlambat_lapor_spt": false,
   "is_terlambat_lapor_spt_masa_ppn": false,
   "is_kurang_bayar_skpkb": false,
