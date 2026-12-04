@@ -1,136 +1,133 @@
-# Checklist Pelaksanaan Anotasi CBR (B4.2)
+# Checklist Anotasi CBR — 3 Anotator (B4.2)
 
-Dokumen kerja untuk **Anotator A**, **Anotator B**, dan **Reviewer**. Pasangan dari
-`docs/CBR_ANNOTATION_GUIDE.md` (aturan pengisian) dan `config/cbr_taxonomy.json` (kode label).
+Anotator: **Darrel**, **Fatih**, **Yoeke**. Reviewer: **kolektif bertiga**.
+Panduan aturan pengisian: `docs/CBR_ANNOTATION_GUIDE.md` · Taksonomi: `config/cbr_taxonomy.json`.
 
 ---
 
-## 1. Peran & pembagian
+## 1. Pembagian
 
-| Peran | Siapa | Tugas | Jumlah kasus |
+| Anotator | Klaster unik (20) | Kalibrasi | Total |
 |---|---|---|---|
-| **Anotator A** | Pilar 3 (kurator hukum) | Anotasi klaster `pph_badan`, `pph_potput`, `kup_gugatan` + 8 kasus overlap dari B | **38** |
-| **Anotator B** | Praktisi/anggota tim | Anotasi klaster `ppn`, `kepabeanan_cukai`, `pbb` + 7 kasus overlap dari A | **37** |
-| **Reviewer** | Pilar 3 / praktisi senior | Menandatangani 100% baris, memimpin adjudikasi | 60 |
+| **Darrel** | `pph_badan` (10) + `pph_potput` (10) | 4 | **24** |
+| **Fatih** | `kup_gugatan` (10) + `ppn` (10) | 4 | **24** |
+| **Yoeke** | `kepabeanan_cukai` (10) + `pbb` (10) | 4 | **24** |
 
-Berkas penugasan:
+**6 kasus kalibrasi** (dianotasi ketiganya):
+
+| Klaster | `case_id` |
+|---|---|
+| `pph_badan` | `PP-PUT-30891` |
+| `pph_potput` | `PP-PUT-20158` |
+| `kup_gugatan` | `PP-PUT-35197` |
+| `ppn` | `PP-PUT-37354` |
+| `kepabeanan_cukai` | `PP-PUT-37427` |
+| `pbb` | `PP-PUT-34476` |
+
+Berkas:
 
 ```text
-data/jurisprudence/annotations/assignment_A.csv     # 38 kasus
-data/jurisprudence/annotations/assignment_B.csv     # 37 kasus
-data/jurisprudence/annotations/assignment_summary.json
-data/jurisprudence/annotations/worksheet_60.csv     # lembar kerja utama
+data/jurisprudence/annotations/
+├── worksheet_darrel.xlsx   ← diisi Darrel (24 baris, dropdown)
+├── worksheet_fatih.xlsx    ← diisi Fatih
+├── worksheet_yoeke.xlsx    ← diisi Yoeke
+├── worksheet_{A,B,C}.csv   ← versi CSV (untuk validator/impor)
+└── assignment_summary.json
 ```
 
-**Aturan overlap:** 15 kasus dikerjakan **dua orang secara independen** (tanpa saling melihat).
-Daftar `overlap_ids` ada di `assignment_summary.json`; kolom `is_overlap` pada CSV menandai `YA/TIDAK`
-(`peran = UTAMA` untuk pemilik klaster, `OVERLAP` untuk peninjau silang). Jangan berdiskusi sebelum kedua berkas selesai.
+---
+
+## 2. Cara mengisi XLSX
+
+1. Buka `worksheet_<nama>.xlsx` (LibreOffice Calc / Excel).
+2. Sheet **Anotasi**: kolom **A–J abu-abu & terkunci** (konteks, jangan diubah).
+3. Isi kolom **K–Y**:
+   - `jenis_koreksi_1` (wajib), `_2`, `_3` — **dropdown** kode daun KOR.
+   - `fakta_kunci_1` (wajib), `_2`, `_3` — dropdown FK.
+   - `bukti_penentu_1`, `_2` — dropdown (opsional).
+   - `rasio_decidendi` — salin **persis** 1–2 kalimat dari `pertimbangan_majelis`.
+   - `argumen_menang` — wajib bila amar `KABUL_*`, salin persis.
+   - `rezim_hukum` — dropdown.
+   - `catatan` — bila ragu/OCR rusak.
+   - `status` — `BELUM` → `SELESAI` (atau `PERLU_VERIFIKASI`).
+   - `reviewer` — diisi peninjau, bukan anotator.
+4. Sheet **Taksonomi** memuat semua kode; sheet **Ringkasan** menghitung progres otomatis.
+5. Simpan. Jangan mengubah nama kolom atau menambah baris.
+
+> Baris `is_overlap = YA` berwarna kuning. 6 kasus kalibrasi harus dikerjakan ketiga orang,
+> **tanpa berdiskusi** sampai semua file selesai.
 
 ---
 
-## 2. Jadwal (4 minggu, ±10 kasus/orang/minggu)
+## 3. Jadwal 3 minggu
 
-| Minggu | Anotator A | Anotator B | Gate |
-|---|---|---|---|
-| 1 | 10 kasus (`pph_badan`) | 10 kasus (`ppn`) | validator: 0 error untuk 20 kasus |
-| 2 | 10 kasus (`pph_potput`) | 10 kasus (`kepabeanan_cukai`) | progres ≥ 40 kasus |
-| 3 | 10 kasus (`kup_gugatan`) + 4 overlap | 10 kasus (`pbb`) + 3 overlap | progres ≥ 60 kasus |
-| 4 | 4 overlap sisa | 4 overlap sisa | κ dihitung, adjudikasi, sign-off |
+| Minggu | Darrel | Fatih | Yoeke | Gate |
+|---|---|---|---|---|
+| 1 | 10 `pph_badan` | 10 `kup_gugatan` | 10 `kepabeanan_cukai` | validator 0 error |
+| 2 | 10 `pph_potput` | 10 `ppn` | 10 `pbb` | 60 kasus unik selesai |
+| 3 | 4 kalibrasi | 4 kalibrasi | 4 kalibrasi | κ ≥ 0,60 → adjudikasi → sign-off |
 
-> Jika hanya satu orang yang tersedia: kerjakan 60 kasus (±4–6 minggu) dan **wajib** minta
-> satu praktisi mengerjakan 15 kasus overlap untuk κ.
+Estimasi 8–16 jam/orang (24 kasus × 20–40 menit).
 
 ---
 
-## 3. Checklist per kasus (centang di kolom `catatan` bila perlu)
-
-- [ ] Baca `pokok_sengketa` sampai jelas objek koreksinya.
-- [ ] Baca `pertimbangan_majelis`; tandai kalimat yang menjadi **ratio decidendi**.
-- [ ] Isi `jenis_koreksi` (1–3 kode, **minimal 1 kode daun**).
-- [ ] Isi `fakta_kunci` (minimal 1 kode daun).
-- [ ] Salin `rasio_decidendi` **persis** dari pertimbangan (tanpa parafrase).
-- [ ] Bila amar `KABUL_*`: isi `argumen_menang` (kutipan persis).
-- [ ] Isi `bukti_penentu` bila majelis menyebut alat bukti.
-- [ ] Isi `rezim_hukum` (cek apakah dasar hukum masih berlaku).
-- [ ] Isi `quotes_json` untuk 1–2 kutipan kunci (opsional tapi disarankan).
-- [ ] Isi `annotator`; kosongkan `reviewer` sampai ditinjau.
-- [ ] Bila ragu/teks OCR rusak: tulis `catatan`, **jangan mengarang**.
-
----
-
-## 4. Validasi berkala
+## 4. Validasi & kappa
 
 ```bash
-# setiap selesai 10 kasus
-python3 scripts/validate_cbr_annotations.py
+# per orang
+python3 scripts/validate_cbr_annotations.py --csv worksheet_darrel.xlsx
+python3 scripts/validate_cbr_annotations.py --csv worksheet_fatih.xlsx
+python3 scripts/validate_cbr_annotations.py --csv worksheet_yoeke.xlsx
 
-# sebelum hitung kappa
-python3 scripts/validate_cbr_annotations.py --json hasil_validasi.json
+# setelah ketiganya selesai: kappa pairwise + Fleiss
+python3 scripts/validate_cbr_annotations.py \
+  --csv worksheet_darrel.xlsx \
+  --others worksheet_fatih.xlsx worksheet_yoeke.xlsx
 ```
 
-Target sementara: `errors = 0`. Baris `pending` boleh ada sampai minggu ke-4.
+Target: **κ ≥ 0,60** (Fleiss untuk KOR utama; pairwise Cohen + Jaccard juga dilaporkan).
+`--strict` menolak bila masih ada baris `BELUM`.
 
 ---
 
-## 5. Double-annotation & Cohen's κ
+## 5. Reviewer kolektif
 
-1. Simpan hasil B sebagai `worksheet_60_annotatorB.csv` (hanya 15 kasus overlap, kolom sama).
-2. Jalankan:
+- Setiap kasus ditinjau **minimal satu orang lain** (bukan anotatornya).
+- 6 kasus kalibrasi dibahas **bertiga**.
+- `reviewer` diisi nama peninjau; status `SELESAI` tanpa reviewer memunculkan **warning**.
+- Adjudikasi dicatat di tabel berikut.
 
-```bash
-python3 scripts/validate_cbr_annotations.py --second ../annotations/worksheet_60_annotatorB.csv
-```
-
-3. Target: **κ ≥ 0,60** untuk `jenis_koreksi` dan `fakta_kunci`.
-4. Jika κ < 0,60:
-   - kumpulkan kasus yang berbeda,
-   - tentukan apakah masalahnya **definisi taksonomi** atau **pemahaman kasus**,
-   - perbaiki definisi (via versi taksonomi baru) lalu uji ulang 5 kasus.
-
----
-
-## 6. Adjudikasi (1 hari)
-
-Agenda:
-
-1. Bahas setiap kasus yang berbeda label (maks 10 menit/kasus).
-2. Putuskan label final + alasan (catat di `catatan`).
-3. Bila taksonomi kurang: usulkan kode baru — **jangan** langsung dipakai sebelum versi taksonomi diperbarui.
-4. Tandatangani berita acara.
-
-Template log adjudikasi:
-
-| case_id | Label A | Label B | Keputusan | Alasan | Diputuskan oleh |
+| case_id | Darrel | Fatih | Yoeke | Keputusan | Alasan |
 |---|---|---|---|---|---|
-| PP-PUT-xxxxx | KOR_... | KOR_... | KOR_... | ... | ... |
+| | | | | | |
 
 ---
 
-## 7. Sign-off
+## 6. Sign-off
 
 | Item | Kriteria | Status |
 |---|---|---|
-| Kelengkapan | 60/60, `pending = 0` | ☐ |
-| Validator | 0 error, 0 peringatan kode induk | ☐ |
+| Kelengkapan | 60 kasus unik, 72 baris, `pending = 0` | ☐ |
+| Validator | 0 error, 0 warning | ☐ |
 | Kutipan verbatim | 100% substring persis | ☐ |
-| κ | ≥ 0,60 (15 kasus) | ☐ |
-| Reviewer | 100% baris ditinjau | ☐ |
+| κ | ≥ 0,60 (6 kasus kalibrasi, 3 penilai) | ☐ |
+| Reviewer | 100% baris | ☐ |
 | Impor | `import_cbr_annotations.py --strict` sukses | ☐ |
 | Indeks | `annotated_cases = 60` | ☐ |
 
-| Peran | Nama | Tanda tangan | Tanggal |
+| Nama | Peran | Tanda tangan | Tanggal |
 |---|---|---|---|
-| Anotator A | | | |
-| Anotator B | | | |
-| Reviewer | | | |
+| Darrel | Anotator | | |
+| Fatih | Anotator | | |
+| Yoeke | Anotator | | |
 
 ---
 
-## 8. Setelah sign-off
+## 7. Setelah sign-off
 
 ```bash
-python3 scripts/import_cbr_annotations.py --strict
-python3 scripts/build_risk_cbr.py        # rebuild indeks (annotated_cases=60)
+python3 scripts/import_cbr_annotations.py \
+  --csv worksheet_darrel.xlsx worksheet_fatih.xlsx worksheet_yoeke.xlsx --strict
 ```
 
-Lanjut **B4.3** (backend): aktifkan formula penuh PRD §8, evaluasi `Precision@3 ≥ 0,60` pada 20 kueri praktisi, dan ubah label UI menjadi "CBR penuh".
+Lanjut **B4.3**: aktifkan formula CBR penuh PRD §8, evaluasi Precision@3 ≥ 0,60, ubah label UI menjadi "CBR penuh".
