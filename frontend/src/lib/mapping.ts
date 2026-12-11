@@ -28,6 +28,7 @@ export function wpKindOf(p: Profile): WpKind {
     case 'CV': return 'CV'
     case 'Koperasi': return 'Koperasi'
     case 'PT': case 'PT_TBK': case 'PT_PERORANGAN': return 'PT'
+    case 'BUT': return 'BadanUsahaTetap'
     default: return 'Badan'
   }
 }
@@ -77,8 +78,26 @@ export function buildReasonRequest(
       is_penerima_penghasilan_pph23_jasa_sewa: true,
       is_bank_penerima_penghasilan: false,
     } : {}),
-    is_penduduk_indonesia: true,
-    is_subjek_luar_negeri: false,
+    is_penduduk_indonesia: !p.isSPLN,
+    is_subjek_luar_negeri: !!p.isSPLN,
+    ...(p.isPPh23Modal ? { is_penerima_penghasilan_pph23_modal: true, is_bank_penerima_penghasilan: !!p.isBankPenerima } : {}),
+    ...(p.isBankPenerima ? { is_bank_penerima_penghasilan: true } : {}),
+    ...(p.dppPPN ? { has_dpp_ppn: p.dppPPN } : {}),
+    ...(p.jenisPPN === 'non_mewah' ? { is_penyerahan_non_mewah_ppn: true } : {}),
+    ...(p.jenisPPN === 'mewah' ? { is_penyerahan_bkp_mewah: true } : {}),
+    ...(p.jenisPPN === 'strategis' ? { is_penyerahan_bkp_strategis: true } : {}),
+    ...(p.jumlahKendaraan ? { has_jumlah_kendaraan: p.jumlahKendaraan, is_milik_pribadi: p.isMilikPribadi ?? true, ...(p.kapasitasCC ? { has_kapasitas_mesin_cc: p.kapasitasCC } : {}) } : {}),
+    ...(p.jenisSpa === 'kesehatan' ? { is_usaha_spa_kesehatan_tradisional: true } : {}),
+    ...(p.jenisSpa === 'hiburan' ? { is_usaha_hiburan_spa_umum: true } : {}),
+    ...(p.sewaTanahBangunan || p.bungaDeposito || p.jasaKonstruksi || p.pengalihanTanahBangunan || p.isDibawahPTKP ? {
+      penghasilan_final: {
+        ...(p.sewaTanahBangunan ? { sewa_tanah_bangunan: p.sewaTanahBangunan, is_jasa_akomodasi_penginapan: !!p.isJasaPenginapan } : {}),
+        ...(p.bungaDeposito ? { bunga_deposito: p.bungaDeposito, pokok_deposito: p.pokokDeposito ?? 0 } : {}),
+        ...(p.jasaKonstruksi ? { jasa_konstruksi: { jenis: 'NON_KECIL_SBU', nilai_bruto: p.jasaKonstruksi } } : {}),
+        ...(p.pengalihanTanahBangunan ? { pengalihan_tanah_bangunan: { jenis: 'UMUM', nilai: p.pengalihanTanahBangunan } } : {}),
+        ...(p.isDibawahPTKP ? { is_penghasilan_dibawah_ptkp: true } : {}),
+      },
+    } : {}),
     is_memiliki_objek_pbb: p.hasPBB,
     ...(p.hasPBB ? { has_nilai_njop: p.njop, has_njoptkp_pbb: pemda.njoptkp } : {}),
     ...(pemda.id === 'PROV_DKI_JAKARTA' ? { is_domisili_dki: true } : {}),
@@ -128,6 +147,15 @@ export function buildReasonRequest(
       req.has_hari_terpenuhi_tbk = 365
     }
     if (p.bentuk === 'PT_PERORANGAN') req.is_perseroan_perorangan = true
+    if (p.nilaiInvestasi) req.has_nilai_investasi = p.nilaiInvestasi
+    if (p.isIndustriPionir) req.is_industri_pionir = true
+    if (p.isPenanamanModalBaru) req.is_penanaman_modal_baru = true
+    if (p.hasSKF) req.has_surat_keterangan_fiskal = true
+    if (p.isBelumPutusTaxHoliday) req.is_belum_pernah_putus_tax_holiday = true
+    if (p.isTaxAllowance) req.is_bidang_usaha_tax_allowance = true
+    if (p.isLokasiTaxAllowance) req.is_lokasi_provinsi_memenuhi_tax_allowance = true
+    if (p.lokasiProvinsiTA) req.lokasi_provinsi_tax_allowance = p.lokasiProvinsiTA
+    if (p.isPadatKarya) req.is_industri_padat_karya = true
   }
 
   return req

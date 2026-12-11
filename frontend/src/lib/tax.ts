@@ -11,7 +11,7 @@ export type PekUtama = string
 /** 'none' atau ID dari salah satu 30 individu JenisPekerjaan di ontologi */
 export type PekSekunder = 'none' | string
 export type SkemaPilihan = 'final' | 'normal' | 'nppn' | 'tidak'
-export type Bentuk = 'CV' | 'Firma' | 'Koperasi' | 'PT' | 'PT_TBK' | 'PT_PERORANGAN'
+export type Bentuk = 'CV' | 'Firma' | 'Koperasi' | 'PT' | 'PT_TBK' | 'PT_PERORANGAN' | 'BUT'
 
 export interface ComplianceFacts {
   isTerlambatLaporSPT: boolean
@@ -49,6 +49,32 @@ export interface Profile {
   isu: import('./data').Isu
   kodeKBLI: string
   facts: ComplianceFacts
+  // Opsi Lanjutan (opsional, untuk menguji seluruh CQ)
+  isSPLN?: boolean
+  nilaiInvestasi?: number
+  isIndustriPionir?: boolean
+  isPenanamanModalBaru?: boolean
+  hasSKF?: boolean
+  isBelumPutusTaxHoliday?: boolean
+  isTaxAllowance?: boolean
+  isLokasiTaxAllowance?: boolean
+  lokasiProvinsiTA?: string
+  isPadatKarya?: boolean
+  isPPh23Modal?: boolean
+  isBankPenerima?: boolean
+  sewaTanahBangunan?: number
+  isJasaPenginapan?: boolean
+  bungaDeposito?: number
+  pokokDeposito?: number
+  jasaKonstruksi?: number
+  pengalihanTanahBangunan?: number
+  isDibawahPTKP?: boolean
+  dppPPN?: number
+  jenisPPN?: 'none' | 'non_mewah' | 'mewah' | 'strategis'
+  jumlahKendaraan?: number
+  kapasitasCC?: number
+  isMilikPribadi?: boolean
+  jenisSpa?: 'none' | 'kesehatan' | 'hiburan'
 }
 
 export function defaultProfile(role: Tipe = 'OP'): Profile {

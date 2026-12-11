@@ -3,7 +3,7 @@ import type { InferredConceptItem } from '../api/types'
 import { JOB_BY_ID, ONTOLOGY_JOBS, RISKS, ZONE_LABEL, type JobCategory } from '../lib/data'
 import { ALL_KBLI } from '../lib/kbliData'
 import { ALL_PEMDA } from '../lib/pemdaData'
-import { getActiveExtraJobs, isRiskApplicable, normalizeJobId, ptkpNominal, rp, type Bentuk, type ExtraJobItem, type SkemaPilihan } from '../lib/tax'
+import { getActiveExtraJobs, isRiskApplicable, normalizeJobId, ptkpNominal, rp, type Bentuk, type ExtraJobItem, type Profile, type SkemaPilihan } from '../lib/tax'
 import { useApp } from '../state'
 import { StepFooter } from './Layout'
 import {
@@ -437,6 +437,13 @@ export function Step1Assessment() {
                       {PTKP_CODES.map((c) => <option key={c} value={c}>{c} ({rp(ptkpNominal(c))})</option>)}
                     </Select>
                   </Field>
+
+                  <Check
+                    checked={!!S.isSPLN}
+                    onChange={(isSPLN) => patch({ isSPLN })}
+                    title="Subjek Pajak Luar Negeri (SPLN ≤ 183 hari)"
+                    sub="Dikenai pemotongan PPh Pasal 26 Final 20% (CQ-10)."
+                  />
                 </div>
               )
             })() : (
@@ -450,6 +457,7 @@ export function Step1Assessment() {
                     <option value="PT">PT (Perseroan Terbatas Tertutup)</option>
                     <option value="PT_TBK">PT Terbuka (Tbk) - Saham Publik &ge; 40%</option>
                     <option value="PT_PERORANGAN">Perseroan Perorangan (Usaha Mikro Kecil)</option>
+                    <option value="BUT">BUT (Bentuk Usaha Tetap)</option>
                   </Select>
                 </Field>
 
@@ -532,6 +540,88 @@ export function Step1Assessment() {
               )}
             </div>
 
+            {/* OPSI LANJUTAN (COLLAPSIBLE UNTUK SEMUA CQ) */}
+            <details className="mt-4 rounded-xl border border-line bg-[#faf8f9] p-3.5">
+              <summary className="cursor-pointer text-xs font-bold text-wine select-none">
+                Opsi Lanjutan (Investasi Badan, PPh 23, PPh Final 4(2), PPN, PKB &amp; Spa MK)
+              </summary>
+              <div className="mt-3 space-y-4 border-t border-line pt-3 text-xs">
+                {S.tipe === 'BADAN' && (
+                  <div className="space-y-2">
+                    <b className="block text-ink">Fasilitas Investasi Badan (Tax Holiday / Tax Allowance / Padat Karya)</b>
+                    <MoneyField
+                      id="nilaiInvestasi"
+                      label="Nilai Rencana Investasi Baru (Rp)"
+                      value={S.nilaiInvestasi ?? 0}
+                      onChange={(nilaiInvestasi) => patch({ nilaiInvestasi })}
+                      min={0}
+                      max={2_000_000_000_000}
+                      step={50_000_000_000}
+                      hints={['Rp500 M', 'Rp1,5 T']}
+                    />
+                    <Check checked={!!S.isIndustriPionir} onChange={(isIndustriPionir) => patch({ isIndustriPionir })} title="Industri Pionir" />
+                    <Check checked={!!S.isPenanamanModalBaru} onChange={(isPenanamanModalBaru) => patch({ isPenanamanModalBaru })} title="Penanaman Modal Baru" />
+                    <Check checked={!!S.hasSKF} onChange={(hasSKF) => patch({ hasSKF })} title="Memiliki Surat Keterangan Fiskal (SKF)" />
+                    <Check checked={!!S.isBelumPutusTaxHoliday} onChange={(isBelumPutusTaxHoliday) => patch({ isBelumPutusTaxHoliday })} title="Belum Pernah Putus Tax Holiday" />
+                    <Check checked={!!S.isTaxAllowance} onChange={(isTaxAllowance) => patch({ isTaxAllowance })} title="Bidang Usaha Tax Allowance (PP 78/2019)" />
+                    <Check checked={!!S.isLokasiTaxAllowance} onChange={(isLokasiTaxAllowance) => patch({ isLokasiTaxAllowance })} title="Lokasi Provinsi Memenuhi Syarat Tax Allowance" />
+                    <Check checked={!!S.isPadatKarya} onChange={(isPadatKarya) => patch({ isPadatKarya })} title="Industri Padat Karya (PMK 81/2024)" />
+                  </div>
+                )}
+
+                <div className="space-y-2 border-t border-line pt-3">
+                  <b className="block text-ink">PPh Pasal 23 (Modal &amp; Pengecualian Bank)</b>
+                  <Check checked={!!S.isPPh23Modal} onChange={(isPPh23Modal) => patch({ isPPh23Modal })} title="Penerima Penghasilan Modal (Dividen/Bunga/Royalti)" />
+                  <Check checked={!!S.isBankPenerima} onChange={(isBankPenerima) => patch({ isBankPenerima })} title="Entitas adalah Bank (Pengecualian PPh 23)" />
+                </div>
+
+                <div className="space-y-2 border-t border-line pt-3">
+                  <b className="block text-ink">PPh Final Pasal 4(2)</b>
+                  <MoneyField id="sewaTB" label="Sewa Tanah/Bangunan Setahun (Rp)" value={S.sewaTanahBangunan ?? 0} onChange={(sewaTanahBangunan) => patch({ sewaTanahBangunan })} min={0} max={2_000_000_000} step={10_000_000} />
+                  <Check checked={!!S.isJasaPenginapan} onChange={(isJasaPenginapan) => patch({ isJasaPenginapan })} title="Jasa Pelayanan Penginapan/Akomodasi (Dikecualikan)" />
+                  <MoneyField id="bungaDep" label="Bunga Deposito/Tabungan Setahun (Rp)" value={S.bungaDeposito ?? 0} onChange={(bungaDeposito) => patch({ bungaDeposito })} min={0} max={500_000_000} step={5_000_000} />
+                  <MoneyField id="pokokDep" label="Pokok Deposito/Tabungan (Rp)" value={S.pokokDeposito ?? 0} onChange={(pokokDeposito) => patch({ pokokDeposito })} min={0} max={5_000_000_000} step={50_000_000} />
+                  <MoneyField id="jasaKonst" label="Nilai Bruto Jasa Konstruksi (Rp)" value={S.jasaKonstruksi ?? 0} onChange={(jasaKonstruksi) => patch({ jasaKonstruksi })} min={0} max={5_000_000_000} step={50_000_000} />
+                  <MoneyField id="pengalihanTB" label="Nilai Pengalihan Tanah/Bangunan (Rp)" value={S.pengalihanTanahBangunan ?? 0} onChange={(pengalihanTanahBangunan) => patch({ pengalihanTanahBangunan })} min={0} max={5_000_000_000} step={50_000_000} />
+                  <Check checked={!!S.isDibawahPTKP} onChange={(isDibawahPTKP) => patch({ isDibawahPTKP })} title="Total Penghasilan OP di Bawah PTKP" />
+                </div>
+
+                <div className="space-y-2 border-t border-line pt-3">
+                  <b className="block text-ink">PPN (PMK 131/2024 &amp; PP 49/2022)</b>
+                  <MoneyField id="dppPPN" label="DPP PPN Setahun / Transaksi (Rp)" value={S.dppPPN ?? 0} onChange={(dppPPN) => patch({ dppPPN })} min={0} max={10_000_000_000} step={50_000_000} />
+                  <Field label="Jenis Penyerahan BKP/JKP" htmlFor="selPPN">
+                    <Select id="selPPN" value={S.jenisPPN ?? 'none'} onChange={(e) => patch({ jenisPPN: e.target.value as Profile['jenisPPN'] })}>
+                      <option value="none">Tidak Dipilih</option>
+                      <option value="non_mewah">Barang/Jasa Non-Mewah (PPN Efektif 11%)</option>
+                      <option value="mewah">BKP Tergolong Mewah (PPN 12%)</option>
+                      <option value="strategis">BKP Strategis (PPN Dibebaskan)</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="space-y-2 border-t border-line pt-3">
+                  <b className="block text-ink">Pajak Daerah: PKB &amp; PBJT Spa (Putusan MK)</b>
+                  <Field label="Jumlah Kepemilikan Kendaraan (Urutan ke-)" htmlFor="selKendaraan">
+                    <Select id="selKendaraan" value={S.jumlahKendaraan ?? 0} onChange={(e) => patch({ jumlahKendaraan: Number(e.target.value) })}>
+                      <option value={0}>Tidak Ada / Tidak Disimulasikan</option>
+                      <option value={1}>Kendaraan ke-1</option>
+                      <option value={2}>Kendaraan ke-2</option>
+                      <option value={3}>Kendaraan ke-3</option>
+                      <option value={4}>Kendaraan ke-4</option>
+                      <option value={5}>Kendaraan ke-5+</option>
+                    </Select>
+                  </Field>
+                  <Field label="Klasifikasi Usaha Spa (MK 19/PUU-XXII/2024)" htmlFor="selSpa">
+                    <Select id="selSpa" value={S.jenisSpa ?? 'none'} onChange={(e) => patch({ jenisSpa: e.target.value as Profile['jenisSpa'] })}>
+                      <option value="none">Bukan Usaha Spa</option>
+                      <option value="kesehatan">Spa Pelayanan Kesehatan Tradisional (Dikecualikan)</option>
+                      <option value="hiburan">Spa Hiburan Umum (PBJT 40%/50%)</option>
+                    </Select>
+                  </Field>
+                </div>
+              </div>
+            </details>
+
             {/* SKEMA SAAT INI (HANYA JIKA BADAN ATAU OP MEMILIKI USAHA / PEKERJAAN BEBAS) */}
             {(S.tipe === 'BADAN' || s.hasBusinessOrFreelance) && (
               <div className="mt-4">
@@ -540,8 +630,8 @@ export function Step1Assessment() {
                   hint={
                     S.tipe === 'BADAN'
                       ? (S.skema === 'final' && !s.finalEligible
-                          ? '⚠️ Fasilitas PPh Final 0,5% tidak lagi berlaku (kedaluwarsa / omzet > Rp4,8 M). Wajib beralih ke Skema Normal.'
-                          : 'Untuk Badan Usaha, perbandingan hanya antara PPh Final 0,5% (PP 55/2022) dan Skema Normal (NPPN khusus Orang Pribadi).')
+                        ? '⚠️ Fasilitas PPh Final 0,5% tidak lagi berlaku (kedaluwarsa / omzet > Rp4,8 M). Wajib beralih ke Skema Normal.'
+                        : 'Untuk Badan Usaha, perbandingan hanya antara PPh Final 0,5% (PP 55/2022) dan Skema Normal (NPPN khusus Orang Pribadi).')
                       : 'Berlaku untuk penghasilan dari kegiatan usaha / pekerjaan bebas (jika ada).'
                   }
                 >
@@ -651,10 +741,10 @@ export function Step1Assessment() {
                     a.level === 'Tinggi'
                       ? 'bg-err text-white'
                       : a.level === 'Sedang'
-                      ? 'bg-amber-500 text-ink'
-                      : a.level === 'Rendah'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-emerald-600 text-white',
+                        ? 'bg-amber-500 text-ink'
+                        : a.level === 'Rendah'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-emerald-600 text-white',
                   )}>
                     <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
                     {a.level === 'Patuh'
