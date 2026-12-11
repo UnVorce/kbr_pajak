@@ -3,7 +3,7 @@ import type { InferredConceptItem } from '../api/types'
 import { JOB_BY_ID, ONTOLOGY_JOBS, RISKS, ZONE_LABEL, type JobCategory } from '../lib/data'
 import { ALL_KBLI } from '../lib/kbliData'
 import { ALL_PEMDA } from '../lib/pemdaData'
-import { isRiskApplicable, ptkpNominal, rp, type Bentuk, type SkemaPilihan } from '../lib/tax'
+import { getActiveExtraJobs, isRiskApplicable, normalizeJobId, ptkpNominal, rp, type Bentuk, type ExtraJobItem, type SkemaPilihan } from '../lib/tax'
 import { useApp } from '../state'
 import { StepFooter } from './Layout'
 import {
@@ -11,7 +11,7 @@ import {
   SearchSelect, Seg, Select, StepTitle, cn, type SearchOption,
 } from './ui'
 
-const PTKP_CODES = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3']
+const PTKP_CODES = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3', 'K/I/0', 'K/I/1', 'K/I/2', 'K/I/3']
 
 
 const TINGKAT_GROUP: Record<string, string> = {
@@ -42,26 +42,30 @@ export function Step1Assessment() {
     reasoning, cite, setStep,
   } = useApp()
 
-  // 1. Opsi 390 Pemda di dalam SearchSelect dropdown
+  // 1. Opsi Pemda yang berwenang memungut PBB-P2 & memiliki Zona NPPN tunggal (DKI Jakarta + Kab/Kota)
   const pemdaOptions = useMemo<SearchOption[]>(
-    () => ALL_PEMDA.map((p) => ({
-      value: p.id,
-      label: p.nama,
-      sub: `${ZONE_LABEL[p.zona] ?? p.zona} · PBB-P2 ${p.pbbTarif}% · NJOPTKP ${rp(p.njoptkp)}`,
-      group: TINGKAT_GROUP[p.tingkat] ?? 'Pemerintah Daerah',
-      badge: p.tingkat,
-    })),
+    () => ALL_PEMDA
+      .filter((p) => p.id === 'PROV_DKI_JAKARTA' || p.tingkat !== 'PROV')
+      .map((p) => ({
+        value: p.id,
+        label: p.nama,
+        sub: `${ZONE_LABEL[p.zona] ?? p.zona} · PBB-P2 ${p.pbbTarif}% · NJOPTKP ${rp(p.njoptkp)}`,
+        group: TINGKAT_GROUP[p.tingkat] ?? 'Pemerintah Daerah',
+        badge: p.tingkat,
+      })),
     [],
   )
 
-  // 2. Opsi Pekerjaan Utama & Sekunder (tanpa istilah teknis ontologi)
+  // 2. Opsi Pekerjaan Utama (memisahkan badge Aparatur / Pejabat dari Pegawai Tetap)
   const primaryJobOptions = useMemo<SearchOption[]>(
     () => ONTOLOGY_JOBS.map((j) => ({
       value: j.id,
       label: j.label,
-      sub: JOB_SUB_DESC[j.kategori],
+      sub: j.id === 'PNS_TNI_Polri_Pejabat'
+        ? 'Pemotongan PPh 21 mengikuti ketentuan bendahara / instansi pemerintah'
+        : JOB_SUB_DESC[j.kategori],
       group: j.groupLabel,
-      badge: JOB_BADGE[j.kategori],
+      badge: j.id === 'PNS_TNI_Polri_Pejabat' ? 'Aparatur / Pejabat' : JOB_BADGE[j.kategori],
     })),
     [],
   )
@@ -149,9 +153,17 @@ export function Step1Assessment() {
 
   const visibleRisks = RISKS.filter((x) => isRiskApplicable(x, S, s))
   const planItems = [
-    ...a.fired.map((x) => ({ id: x.id, text: x.fix })),
-    { id: 'arsip10', text: 'Arsipkan seluruh bukti transaksi, mutasi bank, dan bukti potong 1721-A1 minimal 10 tahun (UU KUP Ps. 28).' },
-    { id: 'rekon_muka', text: 'Jadwalkan rekonsiliasi bulanan catatan omzet dengan mutasi rekening bank dan sistem Coretax.' },
+    ...a.fired.map((x) => ({ id: x.id, text: x.fix, urgent: true })),
+    {
+      id: 'arsip10',
+      urgent: false,
+      text: S.tipe === 'BADAN'
+        ? 'Arsipkan seluruh bukti transaksi, mutasi bank, faktur pajak, bukti potong PPh 22/23/4(2), dan dokumen pembukuan minimal 10 tahun (UU KUP Ps. 28).'
+        : S.pekUtama === 'PNS_TNI_Polri_Pejabat'
+          ? 'Arsipkan seluruh bukti transaksi, mutasi bank, dan bukti potong 1721-A2 minimal 10 tahun (UU KUP Ps. 28).'
+          : 'Arsipkan seluruh bukti transaksi, mutasi bank, dan bukti potong 1721-A1 minimal 10 tahun (UU KUP Ps. 28).',
+    },
+    { id: 'rekon_muka', urgent: false, text: 'Jadwalkan rekonsiliasi bulanan catatan omzet dengan mutasi rekening bank dan sistem Coretax.' },
   ]
   const completedPlan = planItems.filter((i) => S.plan[i.id]).length
 
@@ -205,107 +217,229 @@ export function Step1Assessment() {
             </Field>
 
             {/* KHUSUS ORANG PRIBADI */}
-            {S.tipe === 'OP' ? (
-              <div>
-                <Field
-                  label="Pekerjaan Utama"
-                  hint="Pilih pekerjaan atau sumber penghasilan utama Anda."
-                >
-                  <SearchSelect
-                    value={S.pekUtama}
-                    options={primaryJobOptions}
-                    onChange={(pekUtama) => patch({ pekUtama, kodeKBLI: '' })}
-                    searchPlaceholder="Cari pekerjaan utama (mis. Pegawai, PNS, Dokter, Pengacara, Kuliner)..."
-                  />
-                </Field>
+            {S.tipe === 'OP' ? (() => {
+              const j1 = JOB_BY_ID[normalizeJobId(S.pekUtama)]
+              const j1IsPegawai = j1 && (
+                j1.kategori === 'PekerjaanPegawaiTetap' ||
+                j1.kategori === 'PekerjaanPegawaiTidakTetap' ||
+                j1.kategori === 'PekerjaanPesertaKegiatan'
+              )
+              const j1IsBizOrFree = j1 && (j1.kategori === 'PekerjaanBebas' || j1.kategori === 'UsahaDagangJasa')
+              const extras = getActiveExtraJobs(S)
+              const hasExtras = extras.length > 0
 
-                <Field
-                  label="Pekerjaan Sekunder / Sampingan"
-                  hint="Pekerjaan bebas tidak diperkenankan menggunakan tarif PPh Final 0,5% (PP 55/2022 Pasal 56 ayat (4))."
-                >
-                  <SearchSelect
-                    value={S.pekSekunder}
-                    options={secondaryJobOptions}
-                    onChange={(pekSekunder) => patch({ pekSekunder, kodeKBLI: '' })}
-                    searchPlaceholder="Cari pekerjaan sampingan (mis. Konsultan, Influencer, E-Commerce, Penulis)..."
-                  />
-                </Field>
+              const updateExtras = (next: ExtraJobItem[]) => {
+                patch({
+                  extraJobs: next,
+                  pekSekunder: next[0]?.jobId ?? 'none',
+                })
+              }
 
-                {/* SPESIFIKASI BIDANG PROFESI / USAHA (HANYA SUB-SPESIFIKASI DARI PEKERJAAN TERPILIH) */}
-                {s.hasBusinessOrFreelance && (
+              return (
+                <div>
+                  {/* 1. PEKERJAAN UTAMA + INPUT NOMINALNYA */}
                   <Field
-                    label="Spesifikasi Bidang Profesi / Usaha"
+                    label="Pekerjaan Utama"
                     hint={
-                      activeKbli
-                        ? `Spesifikasi: ${activeKbli.nama} — Norma wilayah ${pemda.nama}: ${normaFromKbli}%.`
-                        : 'Pilih rincian bidang profesi atau usaha Anda untuk menentukan persentase Norma NPPN.'
+                      j1?.id === 'PNS_TNI_Polri_Pejabat'
+                        ? 'Mekanisme pemotongan PPh 21 mengikuti ketentuan bendahara / instansi pemerintah.'
+                        : j1?.kategori === 'PekerjaanBebas'
+                          ? 'Pekerjaan bebas tidak diperkenankan menggunakan tarif PPh Final 0,5% (PP 55/2022 Pasal 56 ayat (4)).'
+                          : 'Pilih pekerjaan atau sumber penghasilan utama Anda.'
                     }
                   >
                     <SearchSelect
-                      value={S.kodeKBLI}
-                      options={kbliOptions}
-                      onChange={(kodeKBLI) => patch({ kodeKBLI })}
-                      searchPlaceholder="Cari spesifikasi bidang..."
-                      maxVisible={100}
+                      value={S.pekUtama}
+                      options={primaryJobOptions}
+                      onChange={(pekUtama) => patch({ pekUtama, kodeKBLI: '' })}
+                      searchPlaceholder="Cari pekerjaan utama (mis. Pegawai, PNS, Dokter, Pengacara, Kuliner)..."
                     />
                   </Field>
-                )}
 
-                {s.isPegawai && (
-                  <div>
-                    <MoneyField
-                      id="gajiBln"
-                      label="Penghasilan Bruto Gaji Bulanan (Rp)"
-                      value={S.gajiBln}
-                      onChange={(gajiBln) => patch({ gajiBln })}
-                      min={0}
-                      max={100_000_000}
-                      step={250_000}
-                      hints={['Rp3 jt', 'Rp8 jt', 'Rp25 jt', 'Rp100 jt']}
-                      hint="Ketik nominal gaji yang sebenarnya (tidak harus bulat) atau geser slider."
-                    />
-                    <div className="mb-4 rounded-[10px] border border-blue-border bg-blue-bg p-3 text-xs text-blue-text">
-                      <div className="mb-1 flex items-center justify-between">
-                        <b>Pemotongan PPh 21 TER (PP 58/2023): {s.terCat.replace('_', ' ')}</b>
-                        <Pill tone="ok">{terRateDisplay}%</Pill>
+                  {j1IsPegawai && (
+                    <div className="mb-4 rounded-xl border border-line bg-[#faf8f9] p-3.5">
+                      <MoneyField
+                        id="gajiBln"
+                        label="Penghasilan Bruto Gaji Bulanan (Rp)"
+                        value={S.gajiBln}
+                        onChange={(gajiBln) => patch({ gajiBln })}
+                        min={0}
+                        max={100_000_000}
+                        step={250_000}
+                        hints={['Rp3 jt', 'Rp8 jt', 'Rp25 jt', 'Rp100 jt']}
+                        hint="Ketik nominal gaji yang sebenarnya (tidak harus bulat) atau geser slider."
+                      />
+                      <div className="rounded-[10px] border border-blue-border bg-blue-bg p-3 text-xs text-blue-text">
+                        <div className="mb-1 flex items-center justify-between">
+                          <b>Pemotongan PPh 21 TER (PP 58/2023): {s.terCat.replace('_', ' ')}</b>
+                          <Pill tone="ok">{terRateDisplay}%</Pill>
+                        </div>
+                        <div>
+                          Potongan Gaji Bulanan: <b>{rp(terMonthlyDisplay)} / bulan</b> (Total Setahun: <b>{rp(terMonthlyDisplay * 12)}</b>)
+                        </div>
+                        <small className="mt-1 block">
+                          Sesuai status PTKP {S.ptkp}, {j1?.id === 'PNS_TNI_Polri_Pejabat'
+                            ? 'bendahara instansi pemerintah memotong PPh 21 melalui bukti potong 1721-A2.'
+                            : 'pemberi kerja memotong PPh 21 melalui bukti potong 1721-A1.'}
+                        </small>
                       </div>
-                      <div>
-                        Potongan Gaji Bulanan: <b>{rp(terMonthlyDisplay)} / bulan</b> (Total Setahun: <b>{rp(terMonthlyDisplay * 12)}</b>)
-                      </div>
-                      <small className="mt-1 block">
-                        Sesuai status PTKP {S.ptkp}, pemberi kerja memotong PPh 21 melalui bukti potong 1721-A1.
-                      </small>
                     </div>
+                  )}
+
+                  {j1IsBizOrFree && (
+                    <div className="mb-4 rounded-xl border border-line bg-[#faf8f9] p-3.5">
+                      <Field
+                        label="Spesifikasi Bidang Profesi / Usaha Utama (KLU)"
+                        hint={
+                          activeKbli
+                            ? `Spesifikasi: ${activeKbli.nama} — Norma wilayah ${pemda.nama}: ${normaFromKbli}%.`
+                            : 'Pilih rincian bidang profesi atau usaha Anda untuk menentukan persentase Norma NPPN.'
+                        }
+                      >
+                        <SearchSelect
+                          value={S.kodeKBLI}
+                          options={kbliOptions}
+                          onChange={(kodeKBLI) => patch({ kodeKBLI })}
+                          searchPlaceholder="Cari spesifikasi bidang..."
+                          maxVisible={100}
+                        />
+                      </Field>
+                      <MoneyField
+                        id="omzetOP"
+                        label="Peredaran Bruto / Omzet Pekerjaan Utama Setahun (Rp)"
+                        value={S.omzetOP}
+                        onChange={(omzetOP) => patch({ omzetOP })}
+                        min={0}
+                        max={6_000_000_000}
+                        step={5_000_000}
+                        hints={['Rp10 jt', 'Rp100 jt', 'Rp4,8 M (Batas PKP)', 'Rp6 M']}
+                        hint="Ketik nominal omzet setahun secara presisi atau geser slider."
+                      />
+                    </div>
+                  )}
+
+                  {/* 2. PENGHASILAN TAMBAHAN (REPEATABLE CARDS) */}
+                  <div className="mb-4 rounded-xl border border-line bg-white p-3.5">
+                    <Field
+                      label="Apakah Anda memiliki penghasilan tambahan dari pekerjaan lain atau usaha?"
+                    >
+                      <Seg
+                        value={hasExtras ? 'ya' : 'tidak'}
+                        onChange={(val) => {
+                          if (val === 'tidak') updateExtras([])
+                          else if (!hasExtras) {
+                            updateExtras([{ id: `extra_${Date.now()}`, jobId: 'Pedagang_Ritel_Grosir', kodeKBLI: '', omzet: 100_000_000 }])
+                          }
+                        }}
+                        options={[
+                          { value: 'tidak', label: 'Tidak' },
+                          { value: 'ya', label: 'Ya, Ada Tambahan' },
+                        ]}
+                      />
+                    </Field>
+
+                    {hasExtras && (
+                      <div className="mt-3 space-y-3">
+                        {extras.map((item, idx) => {
+                          const exJob = JOB_BY_ID[normalizeJobId(item.jobId)]
+                          const exIsFree = exJob?.kategori === 'PekerjaanBebas'
+                          const exIsBizOrFree = exJob && (exJob.kategori === 'PekerjaanBebas' || exJob.kategori === 'UsahaDagangJasa')
+                          const exKbliList = ALL_KBLI.filter((k) => k.jobs?.includes(item.jobId))
+                          const exKbliOpts: SearchOption[] = [
+                            {
+                              value: '',
+                              label: `Standar ${exJob?.label ?? 'Profesi'}`,
+                              sub: 'Menggunakan tarif norma standar wilayah domisili',
+                              group: 'Standar',
+                              badge: 'Default',
+                            },
+                            ...(exKbliList.length > 0 ? exKbliList : ALL_KBLI.slice(0, 30)).map((k) => {
+                              const pct = pemda.zona === '10_IbuKota_Provinsi' ? k.p1 : pemda.zona === 'IbuKota_Provinsi_Lain' ? k.p2 : k.p3
+                              return {
+                                value: k.kode,
+                                label: k.nama,
+                                sub: `KLU ${k.kode} · Norma ${pct}%`,
+                                group: 'Spesifikasi KLU',
+                                badge: `NPPN ${pct}%`,
+                              }
+                            }),
+                          ]
+
+                          return (
+                            <div key={item.id} className="rounded-xl border border-line bg-[#faf8f9] p-3">
+                              <div className="mb-2 flex items-center justify-between">
+                                <span className="text-xs font-bold text-wine">Pekerjaan / Usaha Tambahan #{idx + 1}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateExtras(extras.filter((x) => x.id !== item.id))}
+                                  className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+
+                              <Field
+                                label="Kategori & Jenis Pekerjaan"
+                                hint={exIsFree ? 'Pekerjaan bebas tidak diperkenankan menggunakan PPh Final 0,5% (PP 55/2022 Ps. 56(4)).' : undefined}
+                              >
+                                <SearchSelect
+                                  value={item.jobId}
+                                  options={primaryJobOptions}
+                                  onChange={(jobId) => updateExtras(extras.map((x) => (x.id === item.id ? { ...x, jobId, kodeKBLI: '' } : x)))}
+                                  searchPlaceholder="Cari pekerjaan/usaha tambahan..."
+                                />
+                              </Field>
+
+                              {exIsBizOrFree && (
+                                <>
+                                  <Field label="Spesifikasi Bidang / KLU">
+                                    <SearchSelect
+                                      value={item.kodeKBLI}
+                                      options={exKbliOpts}
+                                      onChange={(kodeKBLI) => updateExtras(extras.map((x) => (x.id === item.id ? { ...x, kodeKBLI } : x)))}
+                                      searchPlaceholder="Cari KLU..."
+                                      maxVisible={60}
+                                    />
+                                  </Field>
+                                  <MoneyField
+                                    id={`omzet_${item.id}`}
+                                    label="Peredaran Bruto / Omzet Setahun (Rp)"
+                                    value={item.omzet}
+                                    onChange={(omzet) => updateExtras(extras.map((x) => (x.id === item.id ? { ...x, omzet } : x)))}
+                                    min={0}
+                                    max={6_000_000_000}
+                                    step={5_000_000}
+                                    hints={['Rp50 jt', 'Rp200 jt', 'Rp500 jt']}
+                                  />
+                                </>
+                              )}
+                            </div>
+                          )
+                        })}
+
+                        <button
+                          type="button"
+                          onClick={() => updateExtras([...extras, { id: `extra_${Date.now()}`, jobId: 'Konsultan', kodeKBLI: '', omzet: 100_000_000 }])}
+                          className="w-full cursor-pointer rounded-xl border border-dashed border-wine bg-[#faf4f7] py-2 text-xs font-bold text-wine hover:bg-[#f3e6ec]"
+                        >
+                          + Tambah Pekerjaan / Usaha Lain
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
 
-                {s.hasBusinessOrFreelance && (
-                  <MoneyField
-                    id="omzetOP"
-                    label={s.isPegawai
-                      ? 'Peredaran Bruto / Omzet Pekerjaan Sampingan Setahun (Rp)'
-                      : 'Peredaran Bruto / Omzet Usaha atau Pekerjaan Bebas Setahun (Rp)'}
-                    value={S.omzetOP}
-                    onChange={(omzetOP) => patch({ omzetOP })}
-                    min={0}
-                    max={6_000_000_000}
-                    step={5_000_000}
-                    hints={['Rp10 jt', 'Rp100 jt', 'Rp4,8 M (Batas PKP)', 'Rp6 M']}
-                    hint="Ketik nominal omzet setahun secara presisi atau geser slider."
-                  />
-                )}
-
-                <Field
-                  label="Status PTKP (Penghasilan Tidak Kena Pajak)"
-                  htmlFor="selPtkp"
-                  hint="Menentukan kategori TER PPh 21 bulanan dan pengurang penghasilan neto di SPT Tahunan."
-                >
-                  <Select id="selPtkp" value={S.ptkp} onChange={(e) => patch({ ptkp: e.target.value })}>
-                    {PTKP_CODES.map((c) => <option key={c} value={c}>{c} ({rp(ptkpNominal(c))})</option>)}
-                  </Select>
-                </Field>
-              </div>
-            ) : (
+                  <Field
+                    label="Status PTKP (Penghasilan Tidak Kena Pajak)"
+                    htmlFor="selPtkp"
+                    hint="TK = Tidak Kawin, K = Kawin, K/I = Kawin (penghasilan istri digabung), angka = jumlah tanggungan maks. 3."
+                  >
+                    <Select id="selPtkp" value={S.ptkp} onChange={(e) => patch({ ptkp: e.target.value })}>
+                      {PTKP_CODES.map((c) => <option key={c} value={c}>{c} ({rp(ptkpNominal(c))})</option>)}
+                    </Select>
+                  </Field>
+                </div>
+              )
+            })() : (
               /* KHUSUS BADAN USAHA */
               <div>
                 <Field label="Bentuk Badan Usaha" htmlFor="selBentuk">
@@ -355,7 +489,7 @@ export function Step1Assessment() {
                 <Field
                   label="Tahun Pemakaian PPh Final UMKM"
                   htmlFor="selMasa"
-                  hint="Batas waktu: PT maks 3 tahun, CV/Firma maks 4 tahun (PP 55/2022 Ps. 59)."
+                  hint="Batas waktu: PT maks 3 tahun, CV/Firma/Koperasi maks 4 tahun (PP 55/2022 Ps. 59)."
                 >
                   <Select id="selMasa" value={S.masaTahun} onChange={(e) => patch({ masaTahun: Number(e.target.value) })}>
                     <option value={1}>Tahun ke-1 (Aktif)</option>
@@ -391,28 +525,39 @@ export function Step1Assessment() {
                     Besaran Pajak Daerah PBB-P2 Terutang: <b className="text-[15px] text-wine">{rp(pbbTerutang)} / tahun</b>
                     <br />
                     <small className="text-muted">
-                      DPP: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(pemda.njoptkp)}) &times; Tarif Perda {pemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {pemda.nama}).
+                      NJOP Kena Pajak: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(pemda.njoptkp)}) &times; Tarif Perda {pemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {pemda.nama}).
                     </small>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* SKEMA SAAT INI */}
-            <div className="mt-4">
-              <Field label="Skema yang Sedang Diterapkan Saat Ini">
-                <Seg
-                  value={S.skema}
-                  onChange={(skema: SkemaPilihan) => patch({ skema })}
-                  options={[
-                    { value: 'final', label: 'PPh Final 0,5%' },
-                    { value: 'normal', label: 'Skema Normal' },
-                    { value: 'nppn', label: 'NPPN (Norma)' },
-                    { value: 'tidak', label: 'Belum Tahu' },
-                  ]}
-                />
-              </Field>
-            </div>
+            {/* SKEMA SAAT INI (HANYA JIKA BADAN ATAU OP MEMILIKI USAHA / PEKERJAAN BEBAS) */}
+            {(S.tipe === 'BADAN' || s.hasBusinessOrFreelance) && (
+              <div className="mt-4">
+                <Field
+                  label="Skema yang Sedang Diterapkan Saat Ini"
+                  hint={
+                    S.tipe === 'BADAN'
+                      ? (S.skema === 'final' && !s.finalEligible
+                          ? '⚠️ Fasilitas PPh Final 0,5% tidak lagi berlaku (kedaluwarsa / omzet > Rp4,8 M). Wajib beralih ke Skema Normal.'
+                          : 'Untuk Badan Usaha, perbandingan hanya antara PPh Final 0,5% (PP 55/2022) dan Skema Normal (NPPN khusus Orang Pribadi).')
+                      : 'Berlaku untuk penghasilan dari kegiatan usaha / pekerjaan bebas (jika ada).'
+                  }
+                >
+                  <Seg
+                    value={S.tipe === 'BADAN' && S.skema === 'nppn' ? 'normal' : S.skema}
+                    onChange={(skema: SkemaPilihan) => patch({ skema })}
+                    options={[
+                      { value: 'final', label: S.tipe === 'BADAN' && !s.finalEligible ? 'PPh Final 0,5% (Kedaluwarsa)' : 'PPh Final 0,5%' },
+                      { value: 'normal', label: 'Skema Normal' },
+                      ...(S.tipe === 'OP' ? [{ value: 'nppn' as SkemaPilihan, label: 'NPPN (Norma)' }] : []),
+                      { value: 'tidak', label: 'Belum Tahu' },
+                    ]}
+                  />
+                </Field>
+              </div>
+            )}
           </Card>
 
           {/* CHECKLIST INDIKATOR KEPATUHAN & RISIKO FISKAL */}
@@ -512,7 +657,11 @@ export function Step1Assessment() {
                       : 'bg-emerald-600 text-white',
                   )}>
                     <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
-                    {a.level === 'Patuh' ? 'TERTIB & PATUH' : `RISIKO ${a.level.toUpperCase()}`}
+                    {a.level === 'Patuh'
+                      ? 'TERTIB & PATUH'
+                      : a.level === 'Rendah'
+                        ? 'RISIKO RINGAN'
+                        : `RISIKO ${a.level.toUpperCase()}`}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-lt">
@@ -530,7 +679,7 @@ export function Step1Assessment() {
                   ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
                   : 'border-white/10 bg-white/5 text-lt',
               )}>
-                Ringan / Patuh
+                Risiko Ringan / Patuh
               </div>
               <div className={cn(
                 'rounded-xl border p-2.5 text-center text-xs font-bold transition-all',
@@ -538,7 +687,7 @@ export function Step1Assessment() {
                   ? 'border-amber-400 bg-amber-500/30 text-amber-200'
                   : 'border-white/10 bg-white/5 text-lt',
               )}>
-                Sedang (Waspada)
+                Risiko Sedang
               </div>
               <div className={cn(
                 'rounded-xl border p-2.5 text-center text-xs font-bold transition-all',
@@ -546,17 +695,22 @@ export function Step1Assessment() {
                   ? 'border-red-400 bg-red-500/30 text-red-200'
                   : 'border-white/10 bg-white/5 text-lt',
               )}>
-                Tinggi (Kritis)
+                Risiko Tinggi
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-black/25 px-4 py-3">
               <div>
-                <b className="block text-sm">Estimasi Potensi Paparan Sanksi Administrasi KUP</b>
-                <small className="text-xs text-lt">Denda keterlambatan (Ps. 7 KUP) + Bunga/Kenaikan ketetapan (Ps. 13 KUP)</small>
+                <b className="block text-sm">Denda Administratif Tetap KUP</b>
+                <small className="block text-xs text-lt">Denda keterlambatan SPT (Ps. 7 UU KUP)</small>
+                {a.fired.some((f) => f.id !== 'isTerlambatLaporSPT' && f.id !== 'isTerlambatLaporSPTMasaPPN') && (
+                  <small className="mt-0.5 block text-[11px] text-amber-200/90">
+                    + potensi sanksi persentase / jabatan ({a.fired.filter((f) => f.id !== 'isTerlambatLaporSPT' && f.id !== 'isTerlambatLaporSPTMasaPPN').map((f) => f.sanksiRingkas).join(', ')}) bergantung pada pokok pajak terutang.
+                  </small>
+                )}
               </div>
               <div className="text-2xl font-extrabold text-amber-200">
-                {rp(r?.denda_administratif_tetap_idr ? Math.max(a.sanksiEst, r.denda_administratif_tetap_idr) : a.sanksiEst)}
+                {rp(r?.denda_administratif_tetap_idr ?? a.sanksiEst)}
               </div>
             </div>
           </div>
@@ -588,10 +742,12 @@ export function Step1Assessment() {
                     const tone: 'bad' | 'warn' | 'neutral' =
                       rItem.severity === 'Tinggi' ? 'bad' : rItem.severity === 'Sedang' ? 'warn' : 'neutral'
                     return (
-                      <div key={rItem.code} className="rounded-xl border border-line bg-white p-3.5 text-xs">
-                        <div className="mb-1.5 flex items-center justify-between">
+                      <div key={rItem.code} className="rounded-xl border border-line bg-white p-3.5 text-xs overflow-hidden">
+                        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                           <Code>{rItem.code}</Code>
-                          <Pill tone={tone}>{rItem.severity} · {rItem.sanksiRingkas}</Pill>
+                          <Pill tone={tone} className="max-w-full !whitespace-normal break-words text-left leading-snug">
+                            {rItem.severity === 'Tinggi' ? 'Berat' : rItem.severity === 'Rendah' ? 'Ringan' : 'Sedang'} · {rItem.sanksiRingkas}
+                          </Pill>
                         </div>
                         <strong className="block text-[13px]">{rItem.t}</strong>
                         <p className="my-1.5 text-muted"><b>Konsekuensi Hukum:</b> {rItem.aud}</p>
@@ -619,21 +775,34 @@ export function Step1Assessment() {
                 {S.tipe === 'OP' && s.isPegawai && (
                   <li className="flex gap-2">
                     <Code>02</Code>
-                    <span><b>PPh 21 TER Bulanan:</b> Gaji {rp(S.gajiBln)}/bln &rarr; Kategori {s.terCat.replace('_', ' ')} ({terRateDisplay}%) sesuai PP 58/2023.</span>
+                    <span>
+                      <b>PPh Pasal 21 &amp; Bukti Potong:</b> Gaji {rp(S.gajiBln)}/bln &rarr; Kategori {s.terCat.replace('_', ' ')} ({terRateDisplay}%), Neto Setahun {rp(s.gajiNetoSetahun)} (bruto setahun &minus; biaya jabatan maks Rp6 jt) digabung dari Bukti Potong {S.pekUtama === 'PNS_TNI_Polri_Pejabat' ? '1721-A2' : '1721-A1'}.
+                    </span>
                   </li>
                 )}
-                {S.tipe === 'OP' && s.hasBusinessOrFreelance && (
+                {S.tipe === 'OP' && s.nppnItems.length > 0 && (
                   <li className="flex gap-2">
                     <Code>03</Code>
                     <span>
-                      <b>Norma Penghitungan (NPPN):</b> {activeKbli ? activeKbli.nama : s.sekunderLabel ?? s.utamaLabel} &rarr; Norma {s.normaPct}% ({ZONE_LABEL[pemda.zona] ?? pemda.zona}).
+                      <b>NPPN Pekerjaan Bebas ({ZONE_LABEL[pemda.zona] ?? pemda.zona}):</b>{' '}
+                      {s.nppnItems.map((it) => `${it.label} [KLU ${it.kbliKode}: ${it.normaPct}% = ${rp(it.neto)}]`).join(' + ')}
+                      {' '}&rarr; <b>Total Neto: {rp(s.netoNorma)}</b>.
+                    </span>
+                  </li>
+                )}
+                {S.tipe === 'OP' && s.umkmSummary && (
+                  <li className="flex gap-2">
+                    <Code>04</Code>
+                    <span>
+                      <b>Usaha Dagang/Jasa (PP 55/2022):</b> Akumulasi Omzet {rp(s.umkmSummary.totalOmzet)} (Bebas s.d. Rp500 jt: {rp(s.umkmSummary.bebas500Jt)}, Kena 0,5%: {rp(s.umkmSummary.kenaPajak)}).{' '}
+                      <b>{s.umkmSummary.eligiblePP55 ? 'Memenuhi syarat' : 'Tidak memenuhi syarat'}:</b> {s.umkmSummary.alasan}
                     </span>
                   </li>
                 )}
                 {a.fired.map((rItem) => (
                   <li key={rItem.code} className="flex gap-2">
                     <Code>{rItem.code}</Code>
-                    <span>{rItem.t} &rarr; <b>{rItem.sanksiRingkas}</b> ({rItem.severity}).</span>
+                    <span>{rItem.t} &rarr; <b>{rItem.sanksiRingkas}</b> ({rItem.severity === 'Tinggi' ? 'Berat' : rItem.severity === 'Rendah' ? 'Ringan' : 'Sedang'}).</span>
                   </li>
                 ))}
                 <li className="flex gap-2">
@@ -666,7 +835,14 @@ export function Step1Assessment() {
                     checked={!!S.plan[item.id]}
                     onChange={(e) => patch({ plan: { ...S.plan, [item.id]: e.target.checked } })}
                   />
-                  <span>{item.text}</span>
+                  <span className="flex-1">
+                    {item.urgent && (
+                      <span className="mr-1.5 inline-block rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-700">
+                        Prioritas
+                      </span>
+                    )}
+                    {item.text}
+                  </span>
                 </label>
               ))}
             </div>

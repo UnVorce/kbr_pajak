@@ -1,6 +1,6 @@
 import type { NppnZone, ReasonRequest, TaxpayerProperties, WpKind } from '../api/types'
 import { JOB_BY_ID, type PemdaInfo } from './data'
-import { LIMIT_PKP, classifyJobs, isFinalExpired, normalizeJobId, type Profile, type Schemes } from './tax'
+import { LIMIT_PKP, getActiveExtraJobs, isFinalExpired, normalizeJobId, type Profile, type Schemes } from './tax'
 
 /**
  * SATU-SATUNYA tempat form frontend diterjemahkan menjadi kontrak backend (ReasonRequest).
@@ -56,22 +56,27 @@ export function buildReasonRequest(
   }
 
   if (p.tipe === 'OP') {
-    const [status, dep] = p.ptkp.split('/')
-    const { j1, j2, hasMultipleEmployers, hasBusinessOrFreelance } = classifyJobs(p.pekUtama, p.pekSekunder)
-    const jobs = [j1?.id, j2?.id].filter((x): x is string => !!x)
+    const parts = p.ptkp.split('/')
+    const j1 = JOB_BY_ID[normalizeJobId(p.pekUtama)]
+    const extras = getActiveExtraJobs(p).map((e) => JOB_BY_ID[normalizeJobId(e.jobId)]).filter((x): x is NonNullable<typeof x> => !!x)
+    const jobs = [j1?.id, ...extras.map((x) => x.id)].filter((x): x is string => !!x)
+    const extraPegawaiCount = extras.filter(
+      (j) => j.kategori === 'PekerjaanPegawaiTetap' || j.kategori === 'PekerjaanPegawaiTidakTetap',
+    ).length
 
     props.memilikiPekerjaan = Array.from(new Set(jobs))
-    props.isKawin = status === 'K'
-    props.hasJumlahTanggungan = Number(dep)
+    props.isKawin = parts[0] === 'K'
+    props.isPenghasilanIstriDigabung = parts[1] === 'I'
+    props.hasJumlahTanggungan = Number(parts[parts.length - 1] || 0)
     props.isPemberitahuanNPPNTepatWaktu = !p.risks['isPemberitahuanNPPNTelat']
     if (VALID_ZONES.includes(pemda.zona as NppnZone)) props.kelompokWilayahNPPN = pemda.zona as NppnZone
     if (s.isPegawai) {
       props.hasPenghasilanBrutoBulanan = p.gajiBln
-      props.hasJumlahPemberiKerja = hasMultipleEmployers ? 2 : 1
+      props.hasJumlahPemberiKerja = 1 + extraPegawaiCount
     }
-    if (hasBusinessOrFreelance) {
-      props.hasOmzetTahunan = p.omzetOP
-      props.isUMKM_PP55 = p.omzetOP <= LIMIT_PKP && !s.isFreelance
+    if (s.hasBusinessOrFreelance) {
+      props.hasOmzetTahunan = s.omzetSampingan
+      props.isUMKM_PP55 = s.omzetSampingan <= LIMIT_PKP && !s.isFreelance
     }
     const pkp = s.best === 'normal' ? s.pkpNormal : s.pkpNppn
     if (pkp > 0) props.hasPenghasilanKenaPajakTahunan = Math.round(pkp)

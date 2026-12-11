@@ -1,6 +1,7 @@
 import {
   AUTO_RULES, JOB_BY_ID, ONTOLOGY_JOBS, RISKS, type PemdaInfo, type RiskPattern, type Tipe,
 } from './data'
+import { ALL_KBLI } from './kbliData'
 
 export const LIMIT_PKP = 4.8e9
 export const OP_EXEMPTION = 500e6
@@ -20,11 +21,19 @@ export interface ComplianceFacts {
   isBandingDitolak: boolean
 }
 
+export interface ExtraJobItem {
+  id: string
+  jobId: string
+  kodeKBLI: string
+  omzet: number
+}
+
 export interface Profile {
   tipe: Tipe
   pemdaId: string
   pekUtama: PekUtama
   pekSekunder: PekSekunder
+  extraJobs?: ExtraJobItem[]
   gajiBln: number
   omzetOP: number
   omzetBadan: number
@@ -48,6 +57,9 @@ export function defaultProfile(role: Tipe = 'OP'): Profile {
     pemdaId: 'KOTA_SURABAYA',
     pekUtama: 'PegawaiTetap_Swasta',
     pekSekunder: 'Konsultan',
+    extraJobs: [
+      { id: 'extra_1', jobId: 'Konsultan', kodeKBLI: '', omzet: 100_000_000 },
+    ],
     gajiBln: 8_000_000,
     omzetOP: 100_000_000,
     omzetBadan: 1_200_000_000,
@@ -89,8 +101,11 @@ export function normalizeJobId(id: string, allowNone = false): string {
 export const rp = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID')
 
 export function ptkpNominal(code: string) {
-  const [status, dep] = code.split('/')
-  return 54e6 + (status === 'K' ? 4.5e6 : 0) + 4.5e6 * Number(dep)
+  const parts = code.split('/')
+  const isKawin = parts[0] === 'K'
+  const isIstriDigabung = parts[1] === 'I'
+  const dep = Number(parts[parts.length - 1] || 0)
+  return 54e6 + (isKawin ? 4.5e6 : 0) + (isIstriDigabung ? 54e6 : 0) + 4.5e6 * dep
 }
 
 export function calcProgressiveTax(pkp: number) {
@@ -108,7 +123,11 @@ export function calcProgressiveTax(pkp: number) {
 }
 
 export const getTerCategory = (ptkp: string) =>
-  ['TK/0', 'TK/1', 'K/0'].includes(ptkp) ? 'TER_A' : ['TK/2', 'TK/3', 'K/1', 'K/2'].includes(ptkp) ? 'TER_B' : 'TER_C'
+  ['TK/0', 'TK/1', 'K/0', 'K/I/0'].includes(ptkp)
+    ? 'TER_A'
+    : ['TK/2', 'TK/3', 'K/1', 'K/2', 'K/I/1', 'K/I/2'].includes(ptkp)
+      ? 'TER_B'
+      : 'TER_C'
 
 type Band = [number, number][]
 const TER_A: Band = [[5.4e6, 0], [5.65e6, 0.25], [5.95e6, 0.5], [6.3e6, 0.75], [6.75e6, 1], [7.5e6, 1.25], [8.55e6, 1.5], [9.65e6, 1.75], [10.05e6, 2], [10.35e6, 2.25], [10.7e6, 2.5], [11.05e6, 3], [11.6e6, 3.5], [12.5e6, 4], [13.75e6, 5], [15.1e6, 6], [16.95e6, 7], [19.75e6, 8], [24.15e6, 9], [26.45e6, 10]]
@@ -149,6 +168,23 @@ export function classifyJobs(pekUtama: string, pekSekunder: string) {
   }
 }
 
+export interface NppnItemDetail {
+  jobId: string
+  label: string
+  kbliKode: string
+  normaPct: number
+  omzet: number
+  neto: number
+}
+
+export interface UmkmSummary {
+  totalOmzet: number
+  bebas500Jt: number
+  kenaPajak: number
+  eligiblePP55: boolean
+  alasan: string
+}
+
 export interface Schemes {
   tipe: Tipe
   isMultiStream: boolean
@@ -166,6 +202,8 @@ export interface Schemes {
   omzetSampingan: number
   normaPct: number
   netoNorma: number
+  nppnItems: NppnItemDetail[]
+  umkmSummary: UmkmSummary | null
   finalEligible: boolean
   finalReason: string
   finalTax: number
@@ -183,9 +221,44 @@ export interface Schemes {
   laba?: number
 }
 
+export function getActiveExtraJobs(S: Profile): ExtraJobItem[] {
+  if (Array.isArray(S.extraJobs)) return S.extraJobs
+  if (S.pekSekunder && S.pekSekunder !== 'none') {
+    return [{ id: 'extra_legacy', jobId: normalizeJobId(S.pekSekunder, true), kodeKBLI: '', omzet: S.omzetOP }]
+  }
+  return []
+}
+
+function kbliNormaPct(kode: string, zona: string, fallback: number): number {
+  if (!kode) return fallback
+  const k = ALL_KBLI.find((x) => x.kode === kode)
+  if (!k) return fallback
+  return zona === '10_IbuKota_Provinsi' ? k.p1 : zona === 'IbuKota_Provinsi_Lain' ? k.p2 : k.p3
+}
+
 export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: number | null): Schemes {
   if (S.tipe === 'OP') {
-    const { j1, j2, isPegawai, isFreelance, isUsahawan, hasBusinessOrFreelance, isMultiStream } = classifyJobs(S.pekUtama, S.pekSekunder)
+    const j1 = JOB_BY_ID[normalizeJobId(S.pekUtama)]
+    const extras = getActiveExtraJobs(S)
+    const extraJobsResolved = extras.map((ex) => ({
+      ...ex,
+      job: JOB_BY_ID[normalizeJobId(ex.jobId)],
+    })).filter((x) => !!x.job)
+
+    const allJobs = [j1, ...extraJobsResolved.map((x) => x.job)].filter((x): x is NonNullable<typeof x> => !!x)
+
+    const isPegawai = allJobs.some((j) =>
+      j.kategori === 'PekerjaanPegawaiTetap' ||
+      j.kategori === 'PekerjaanPegawaiTidakTetap' ||
+      j.kategori === 'PekerjaanPesertaKegiatan',
+    )
+    const isFreelance = allJobs.some((j) => j.kategori === 'PekerjaanBebas')
+    const isUsahawan = allJobs.some((j) => j.kategori === 'UsahaDagangJasa')
+    const hasBusinessOrFreelance = isFreelance || isUsahawan
+    const hasMultipleEmployers =
+      (j1?.kategori === 'PekerjaanPegawaiTetap' || j1?.kategori === 'PekerjaanPegawaiTidakTetap') &&
+      extraJobsResolved.some((x) => x.job.kategori === 'PekerjaanPegawaiTetap' || x.job.kategori === 'PekerjaanPegawaiTidakTetap')
+    const isMultiStream = (isPegawai && hasBusinessOrFreelance) || (isFreelance && isUsahawan) || hasMultipleEmployers || extraJobsResolved.length > 0
 
     const terCat = getTerCategory(S.ptkp)
     const terRate = isPegawai ? getTerRatePercent(terCat, S.gajiBln) : 0
@@ -195,17 +268,74 @@ export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: num
     const gajiKotor = isPegawai ? S.gajiBln * 12 : 0
     const gajiNeto = Math.max(0, gajiKotor - Math.min(6_000_000, gajiKotor * 0.05))
 
-    const omzet = hasBusinessOrFreelance ? S.omzetOP : 0
-    const normaPct = normaOverride ?? (isFreelance ? pemda.normaBebas : pemda.normaUsaha)
-    const netoNorma = omzet * (normaPct / 100)
+    const j1IsBizOrFree = j1?.kategori === 'PekerjaanBebas' || j1?.kategori === 'UsahaDagangJasa'
+    const extrasBizOrFree = extraJobsResolved.filter((x) => x.job.kategori === 'PekerjaanBebas' || x.job.kategori === 'UsahaDagangJasa')
 
-    const finalEligible = !isFreelance && isUsahawan
+    const omzet = (j1IsBizOrFree ? S.omzetOP : 0) + extrasBizOrFree.reduce((acc, x) => acc + (x.omzet || 0), 0)
+    const normaPct = normaOverride ?? (isFreelance ? pemda.normaBebas : pemda.normaUsaha)
+
+    // Hitung NPPN per item pekerjaan bebas (berdasarkan KLU spesifik + Zona NPPN wilayah domisili)
+    const nppnItems: NppnItemDetail[] = []
+    if (j1?.kategori === 'PekerjaanBebas') {
+      const kbli = S.kodeKBLI || j1.defaultKbli || ''
+      const pct = normaOverride ?? kbliNormaPct(kbli, pemda.zona, pemda.normaBebas)
+      nppnItems.push({
+        jobId: j1.id,
+        label: j1.label,
+        kbliKode: kbli || '-',
+        normaPct: pct,
+        omzet: S.omzetOP,
+        neto: S.omzetOP * (pct / 100),
+      })
+    }
+    for (const ex of extraJobsResolved) {
+      if (ex.job.kategori === 'PekerjaanBebas') {
+        const kbli = ex.kodeKBLI || ex.job.defaultKbli || ''
+        const pct = kbliNormaPct(kbli, pemda.zona, pemda.normaBebas)
+        nppnItems.push({
+          jobId: ex.job.id,
+          label: ex.job.label,
+          kbliKode: kbli || '-',
+          normaPct: pct,
+          omzet: ex.omzet || 0,
+          neto: (ex.omzet || 0) * (pct / 100),
+        })
+      }
+    }
+
+    const netoNorma = nppnItems.length > 0
+      ? nppnItems.reduce((acc, it) => acc + it.neto, 0)
+      : omzet * (normaPct / 100)
+
+    const umkmOmzet =
+      (j1?.kategori === 'UsahaDagangJasa' ? S.omzetOP : 0) +
+      extraJobsResolved.filter((x) => x.job.kategori === 'UsahaDagangJasa').reduce((acc, x) => acc + (x.omzet || 0), 0)
+
+    const umkmSummary: UmkmSummary | null = isUsahawan
+      ? {
+        totalOmzet: umkmOmzet,
+        bebas500Jt: Math.min(OP_EXEMPTION, umkmOmzet),
+        kenaPajak: Math.max(0, umkmOmzet - OP_EXEMPTION),
+        eligiblePP55: umkmOmzet <= LIMIT_PKP && !isFreelance,
+        alasan: isFreelance
+          ? 'Pekerjaan bebas tidak dapat menggunakan PPh Final 0,5% (PP 55/2022 Ps. 56(4)).'
+          : umkmOmzet > LIMIT_PKP
+            ? 'Akumulasi omzet melebihi batas Rp4,8 Miliar/tahun (wajib tarif umum).'
+            : umkmOmzet <= OP_EXEMPTION
+              ? 'Omzet s.d. Rp500 Juta/tahun bebas PPh Final (PP 55/2022).'
+              : 'Memenuhi syarat PPh Final 0,5% atas omzet di atas Rp500 Juta s.d. Rp4,8 Miliar.',
+      }
+      : null
+
+    const finalEligible = !isFreelance && isUsahawan && umkmOmzet <= LIMIT_PKP
     const finalReason = isFreelance
       ? 'Dilarang untuk Pekerjaan Bebas (PP 55/2022 Ps. 56(4)).'
-      : isUsahawan
-        ? 'Layak untuk kegiatan usaha dagang/industri/jasa non-pekerjaan bebas.'
-        : 'Khusus penghasilan usaha dagang/jasa non-profesi.'
-    const finalTax = finalEligible ? Math.max(0, omzet - OP_EXEMPTION) * 0.005 : 0
+      : umkmOmzet > LIMIT_PKP
+        ? 'Akumulasi omzet melebihi batas Rp4,8 Miliar/tahun.'
+        : isUsahawan
+          ? 'Layak untuk kegiatan usaha dagang/industri/jasa non-pekerjaan bebas.'
+          : 'Khusus penghasilan usaha dagang/jasa non-profesi.'
+    const finalTax = finalEligible ? Math.max(0, umkmOmzet - OP_EXEMPTION) * 0.005 : 0
 
     const nppnEligible = omzet <= LIMIT_PKP
     const pkpNppn = Math.max(0, gajiNeto + (nppnEligible ? netoNorma : 0) - ptkpNominal(S.ptkp))
@@ -226,8 +356,9 @@ export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: num
       isUsahawan,
       hasBusinessOrFreelance,
       utamaLabel: j1?.label ?? S.pekUtama,
-      sekunderLabel: j2?.label ?? null,
+      sekunderLabel: extraJobsResolved.length > 0 ? extraJobsResolved.map((x) => x.job.label).join(' + ') : null,
       terCat, terRate, terBulanan, terTahunan, gajiNetoSetahun: gajiNeto, omzetSampingan: omzet, normaPct, netoNorma,
+      nppnItems, umkmSummary,
       finalEligible, finalReason, finalTax,
       normalTax, kurangBayarNormal: Math.max(0, normalTax - terTahunan),
       normalDetail: `Laba bersih (${S.margin}%) + penghasilan pegawai neto, dikurangi PTKP ${S.ptkp}.`,
@@ -268,6 +399,7 @@ export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: num
     tipe: 'BADAN', isMultiStream: false, isPegawai: false, isFreelance: false, isUsahawan: false,
     hasBusinessOrFreelance: true, utamaLabel: S.bentuk, sekunderLabel: null,
     terCat: '', terRate: 0, terBulanan: 0, terTahunan: 0, gajiNetoSetahun: 0, omzetSampingan: 0, normaPct: 0, netoNorma: 0,
+    nppnItems: [], umkmSummary: null,
     laba, finalEligible, finalReason, finalTax, normalTax, kurangBayarNormal: normalTax, normalDetail,
     nppnEligible: false, nppnTax: 0, kurangBayarNppn: 0,
     nppnDetail: 'Badan Usaha wajib menyelenggarakan pembukuan lengkap (tidak berhak NPPN).',
@@ -284,7 +416,7 @@ export const isFinalExpired = (S: Profile) =>
 
 export type RiskLevel = 'Patuh' | 'Rendah' | 'Sedang' | 'Tinggi'
 
-export interface FiredRisk extends Omit<RiskPattern, 'for'> {}
+export interface FiredRisk extends Omit<RiskPattern, 'for'> { }
 
 export interface Assessment {
   fired: (RiskPattern | FiredRisk)[]
@@ -337,47 +469,12 @@ export function assessRisks(S: Profile, s: Schemes): Assessment {
   let sanksiEst = 0
   const isOP = S.tipe === 'OP'
 
-  // Perhitungan estimasi sanksi berdasar aturan hukum ontologi (UU KUP & UU PPh)
-  // Hanya menghitung pelanggaran yang benar-benar relevan dan aktif pada profil saat ini
+  // Hanya menjumlahkan denda nominal tetap yang pasti dari ontologi (hasNominalSanksi)
   if (fired.some((f) => f.id === 'isTerlambatLaporSPT')) {
     sanksiEst += isOP ? 100_000 : 1_000_000 // Pasal 7 ayat (1) UU KUP
   }
   if (fired.some((f) => f.id === 'isTerlambatLaporSPTMasaPPN')) {
     sanksiEst += 500_000 // Pasal 7 ayat (1) UU KUP
-  }
-  if (fired.some((f) => f.id === 'isTidakMenyelenggarakanPembukuanPencatatan')) {
-    // Sanksi Kenaikan 50% Pasal 13 ayat (3) huruf a UU KUP jo. Pasal 14(5) UU PPh (Pemeriksaan Jabatan)
-    // Dasar: Estimasi PPh kurang bayar dari penetapan sepihak norma pemeriksaan
-    const estimasiPphKurangBayar = Math.max(2_000_000, Math.round(omzetActive * 0.30 * 0.15))
-    sanksiEst += Math.round(estimasiPphKurangBayar * 0.50)
-  }
-  if (fired.some((f) => f.id === 'isPemberitahuanNPPNTelat')) {
-    // Gugur hak norma: potensi koreksi tarif pembukuan penuh (Pasal 14 ayat 4 UU PPh)
-    sanksiEst += Math.max(500_000, Math.round(omzetActive * 0.05 * 0.15))
-  }
-  if (fired.some((f) => f.id === 'isTidakSetorPajakDipungut')) {
-    // Sanksi kenaikan 75% Pasal 13(3)b UU KUP (dari estimasi pajak dipungut 2% omzet)
-    sanksiEst += Math.round(omzetActive * 0.02 * 0.75)
-  }
-  if (fired.some((f) => f.id === 'isKurangBayarSKPKB')) {
-    // Sanksi bunga Pasal 13(2) UU KUP (bunga acuan Kemenkeu 1.8% x 12 bulan dari estimasi kurang bayar 5% omzet)
-    sanksiEst += Math.round(omzetActive * 0.05 * 0.018 * 12)
-  }
-  if (fired.some((f) => f.id === 'isKeberatanDitolak')) {
-    // Sanksi denda 30% Pasal 25(9) UU KUP
-    sanksiEst += Math.round(omzetActive * 0.05 * 0.30)
-  }
-  if (fired.some((f) => f.id === 'isBandingDitolak')) {
-    // Sanksi denda 60% Pasal 27(5d) UU KUP
-    sanksiEst += Math.round(omzetActive * 0.05 * 0.60)
-  }
-  if (fired.some((f) => f.id === 'isTransaksiTanpaNPWP')) {
-    // Kenaikan pemotongan 100% Pasal 23(1a) UU PPh
-    sanksiEst += Math.round(omzetActive * 0.02 * 1.0)
-  }
-  if (fired.some((f) => f.id === 'auto_pkp')) {
-    // Potensi penagihan PPN 11% terutang bila belum PKP
-    sanksiEst += Math.round((omzetActive - LIMIT_PKP) * 0.11)
   }
   return { fired, level, sanksiEst, criticalCount, moderateCount, minorCount }
 }
@@ -386,6 +483,6 @@ export function coretaxCodes(S: Profile, best: Schemes['best']) {
   if (best === 'final') return { kap: '411128', kjs: '420', label: 'PPh Final UMKM PP 55/2022 / PP 20/2026' }
   if (best === 'nppn') return { kap: '411125', kjs: '100', label: 'PPh Orang Pribadi Skema Norma (NPPN)' }
   return S.tipe === 'BADAN'
-    ? { kap: '411126', kjs: '100', label: 'PPh Pasal 25/29 Badan (Fasilitas 31E / Normal)' }
-    : { kap: '411125', kjs: '100', label: 'PPh Pasal 25/29 Orang Pribadi' }
+    ? { kap: '411102', kjs: '200', label: 'PPh Pasal 29 Badan Tahunan (Fasilitas 31E / Normal; KJS 100 untuk angsuran masa Ps. 25)' }
+    : { kap: '411125', kjs: '200', label: 'PPh Pasal 29 Orang Pribadi Tahunan (KJS 100 untuk angsuran masa Ps. 25)' }
 }

@@ -175,7 +175,7 @@ export function SearchSelect({
           open ? 'border-wine ring-2 ring-wine/20' : 'border-line hover:border-wine/60',
         )}
       >
-        <span className="min-w-0 flex-1 truncate">
+        <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
           {selected ? (
             <span className="font-semibold text-ink">{selected.label}</span>
           ) : (
@@ -239,9 +239,9 @@ export function SearchSelect({
                         )}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="truncate">{o.label}</div>
+                          <div className="whitespace-normal break-words leading-snug">{o.label}</div>
                           {o.sub && (
-                            <div className={cn('truncate text-[11px]', active ? 'text-mist/80' : 'text-muted')}>
+                            <div className={cn('whitespace-normal break-words leading-snug text-[11px]', active ? 'text-mist/80' : 'text-muted')}>
                               {o.sub}
                             </div>
                           )}

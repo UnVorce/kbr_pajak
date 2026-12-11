@@ -216,7 +216,11 @@ export function Step3Compliance() {
           <h3 className="mb-3.5 text-lg font-bold">Status Kewajiban Yuridis</h3>
           <StatRow
             title="Kewajiban Pengukuhan PKP"
-            sub={isOver ? 'Omzet melampaui ambang Rp4,8 Miliar (Wajib lapor paling lambat akhir bulan berikutnya).' : 'Omzet masih di bawah Rp4,8 Miliar. Tidak diwajibkan memungut PPN 11%.'}
+            sub={
+              isOver
+                ? 'Omzet melampaui Rp4,8 Miliar: wajib mendaftarkan diri sebagai PKP serta memungut/menyetor PPN (SPT Masa PPN dilaporkan akhir bulan berikutnya).'
+                : 'Omzet masih di bawah Rp4,8 Miliar. Tidak diwajibkan memungut PPN 11%.'
+            }
             pill={<Pill tone={isOver ? 'bad' : 'ok'}>{isOver ? 'WAJIB PKP' : 'Non-PKP (Fasilitas Bebas)'}</Pill>}
           />
           <StatRow
@@ -232,7 +236,7 @@ export function Step3Compliance() {
           />
           <StatRow
             title="Kewajiban Pemotong / Pemungut Pajak"
-            sub="Pemotongan PPh 21, PPh 23, PPh 4(2)"
+            sub="Apabila membayarkan objek yang dipotong/dipungut (PPh 21, PPh 23, PPh 4(2))"
             pill={<Pill>Wajib Potput</Pill>}
           />
           <StatRow
@@ -254,7 +258,11 @@ export function Step3Compliance() {
             <DeadlineCard
               day="15"
               mo="Bulanan"
-              title="Penyetoran Pajak Bulanan (PPh Final UMKM / PPh 21 TER / PPh 25)"
+              title={
+                s.finalEligible && (s.best === 'final' || S.skema === 'final')
+                  ? 'Penyetoran Pajak Bulanan (PPh Final UMKM 0,5% / PPh 21 TER)'
+                  : 'Penyetoran Pajak Bulanan (PPh Pasal 25 / PPh 21 TER)'
+              }
               desc="Paling lambat tanggal 15 bulan berikutnya setelah masa pajak berakhir via Kode Billing Coretax (PMK 81/2024)."
             />
             <DeadlineCard
@@ -270,8 +278,8 @@ export function Step3Compliance() {
               title={S.tipe === 'OP' ? `Pelaporan SPT Tahunan Orang Pribadi (${sptForm})` : 'Pelaporan SPT Tahunan PPh Badan (Formulir 1771)'}
               desc={
                 S.tipe === 'OP'
-                  ? 'Paling lambat 3 bulan setelah akhir tahun pajak (31 Maret). Denda keterlambatan: Rp100.000 (UU KUP Ps. 7).'
-                  : 'Paling lambat 4 bulan setelah akhir tahun pajak (30 April). Denda keterlambatan: Rp1.000.000 (UU KUP Ps. 7).'
+                  ? 'Paling lambat 3 bulan setelah akhir tahun pajak (31 Maret). Denda keterlambatan: Rp100.000 (UU KUP Ps. 7 ayat (1)).'
+                  : 'Paling lambat 4 bulan setelah akhir tahun pajak (30 April). Denda keterlambatan: Rp1.000.000 (UU KUP Ps. 7 ayat (1)).'
               }
             />
           </div>
@@ -354,9 +362,15 @@ export function Step4CBR() {
                 <i className="block h-full bg-wine" style={{ width: `${pct}%` }} />
               </div>
               <h4 className="my-2 text-[15px] font-bold leading-snug">{c.judul}</h4>
-              <p className="mb-2 text-xs text-muted">
-                <Pill tone={tone}>{c.hasil}</Pill> · Subjek: {c.tipe} · Sumber: <Code>{c.ref}</Code>
-              </p>
+              <div className="mb-2 space-y-1 text-xs text-muted">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Pill tone={tone}>{c.hasil}</Pill>
+                  <span>· Subjek: <b>{c.tipe}</b></span>
+                </div>
+                <div className="text-[11px] leading-snug text-muted">
+                  Sumber: <span className="font-mono font-medium text-ink break-words">{c.ref}</span>
+                </div>
+              </div>
               <div className="my-2 rounded-lg bg-soft p-3 text-xs leading-relaxed">
                 <b className="mb-0.5 block text-bur">Ratio Decidendi Majelis Hakim:</b>
                 {c.rasio}
@@ -418,7 +432,8 @@ export function Step5Coretax() {
               <b>Kode Jenis Setor (KJS): <Code>{kjs}</Code></b>
             </div>
             <p className="m-0 text-xs text-muted">
-              Keterangan: {label}. Jumlah setor terhitung: <b className="text-ink">{rp(bayar)}</b>.
+              Keterangan: {label}. Estimasi kurang bayar tahunan terhitung: <b className="text-ink">{rp(bayar)} / tahun</b>
+              {s.best === 'normal' && bayar > 0 ? ` (atau estimasi angsuran bulanan Ps. 25: ${rp(Math.round(bayar / 12))} / bln)` : ''}.
             </p>
           </div>
         </CoretaxStep>
@@ -434,8 +449,8 @@ export function Step5Coretax() {
         <CoretaxStep n={5} title="Pelaporan SPT Masa Unifikasi / SPT Tahunan"
           desc={
             S.tipe === 'OP'
-              ? 'Lapor SPT Tahunan Orang Pribadi (Formulir 1770) paling lambat 31 Maret melalui menu Filing e-Form / e-Filing Coretax.'
-              : 'Lapor SPT Tahunan PPh Badan (Formulir 1771) paling lambat 30 April dengan melampirkan Laporan Keuangan Neraca & Laba Rugi.'
+              ? 'Lapor SPT Masa Unifikasi paling lambat tanggal 20 bulan berikutnya (jika ada pemotongan/pemungutan), dan lapor SPT Tahunan Orang Pribadi (Formulir 1770) paling lambat 31 Maret melalui menu Filing Coretax.'
+              : 'Lapor SPT Masa Unifikasi paling lambat tanggal 20 bulan berikutnya, serta lapor SPT Tahunan PPh Badan (Formulir 1771) paling lambat 30 April dengan melampirkan Laporan Keuangan Neraca & Laba Rugi.'
           } />
       </div>
 
@@ -463,7 +478,7 @@ function CoretaxStep({ n, active, title, desc, children }: { n: number; active?:
 
 /* ================= STEP 6: DASAR HUKUM & SPARQL PROVENANCE ================= */
 export function Step6Provenance() {
-  const { cite, backendOnline } = useApp()
+  const { cite, backendOnline, pemda } = useApp()
   const [q, setQ] = useState('')
   const debQ = useDebounced(q, 350)
   const provQ = useProvenance(debQ, backendOnline)
@@ -556,6 +571,23 @@ export function Step6Provenance() {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
+            <tr className="bg-[#faf4f7] hover:bg-[#ece7e9]">
+              <td className="p-3"><Pill tone="ok">Perda Domisili Aktif</Pill></td>
+              <td className="p-3 font-bold">Perda Pajak Daerah ({pemda.nama})</td>
+              <td className="p-3"><Code>{pemda.perda}</Code></td>
+              <td className="p-3">Tarif PBB-P2 daerah: {pemda.pbbTarif}% · NJOPTKP: {rp(pemda.njoptkp)}.</td>
+              <td className="p-3">
+                <button
+                  type="button"
+                  onClick={() => cite({
+                    title: `Perda Pajak Daerah — ${pemda.nama}`,
+                    loc: pemda.perda,
+                    text: `Ketentuan Pajak Daerah dan Retribusi Daerah (PDRD) untuk ${pemda.nama}: Tarif PBB-P2 ditetapkan sebesar ${pemda.pbbTarif}% dengan NJOPTKP sebesar ${rp(pemda.njoptkp)} sesuai Perda ${pemda.perda} jo. UU No. 1 Tahun 2022 (HKPD).`,
+                  })}
+                  className="cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist hover:opacity-85"
+                >Lihat Pasal</button>
+              </td>
+            </tr>
             {PROVENANCE_DOCS.map((d) => (
               <tr key={d.loc} className="hover:bg-[#ece7e9]">
                 <td className="p-3"><Pill>{d.task}</Pill></td>
