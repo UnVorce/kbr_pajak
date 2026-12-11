@@ -1,73 +1,115 @@
-// Tipe ini mencerminkan model pydantic di kbr_pajak/backend/main.py (TaxpayerProperties,
-// ReasonRequest, ReasonResponse). Jika backend berubah, ubah HANYA berkas ini + mapping.ts.
+// Tipe ini mencerminkan model pydantic API v2.0.0 di kbr_pajak/backend/contract_v2.py & main.py.
+// Jika backend berubah, ubah HANYA berkas ini + client.ts + mapping.ts.
 
 export type WpKind =
   | 'PT' | 'CV' | 'Koperasi' | 'Yayasan' | 'BadanUsahaTetap' | 'BUT' | 'Badan' | 'OrangPribadi'
 
 export type NppnZone = '10_IbuKota_Provinsi' | 'IbuKota_Provinsi_Lain' | 'Daerah_Lain'
+export type NppnZoneV2 = '10_IBU_KOTA_PROVINSI' | 'IBU_KOTA_PROVINSI_LAINNYA' | 'DAERAH_LAINNYA'
+export type JenisPekerjaanV2 =
+  | 'PEGAWAI_TETAP'
+  | 'PEGAWAI_TIDAK_TETAP'
+  | 'PESERTA_KEGIATAN'
+  | 'PEKERJA_BEBAS'
+  | 'USAHA_UMKM'
+export type StatusPtkpV2 = 'TK/0' | 'TK/1' | 'TK/2' | 'TK/3' | 'K/0' | 'K/1' | 'K/2' | 'K/3'
 
-export interface TaxpayerProperties {
-  memilikiPekerjaan?: string[]
-  memilikiPenghasilanFinal?: string[]
-  berdomisiliDi?: string[]
-  kodeKBLI?: string
-  lokasiProvinsiTaxAllowance?: string
-  pemdaId?: string
-
-  hasOmzetTahunan?: number
-  hasNilaiInvestasi?: number
-  hasPersentaseSahamPublik?: number
-  hasJumlahPemegangSahamPublik?: number
-  hasHariTerpenuhiTbk?: number
-  hasJumlahKendaraan?: number
-  hasKapasitasMesinCC?: number
-  hasNilaiNJOP?: number
-  hasPersentaseNJOP_PBB?: number
-  hasNJOPTKP_PBB?: number
-  hasDPP_PPN?: number
-
-  isPerseroanTerbuka?: boolean
-  isPerseroanPerorangan?: boolean
-  isIndustriPionir?: boolean
-  isPenanamanModalBaru?: boolean
-  isBidangUsahaTaxAllowance?: boolean
-  isLokasiProvinsiMemenuhiTaxAllowance?: boolean
-  isIndustriPadatKarya?: boolean
-  hasSuratKeteranganFiskal?: boolean
-  isBelumPernahPutusTaxHoliday?: boolean
-  isUMKM_PP55?: boolean
-  hasNPWP?: boolean
-
-  isPendudukIndonesia?: boolean
-  isSubjekLuarNegeri?: boolean
-  isKawin?: boolean
-  hasJumlahTanggungan?: number
-  isPenghasilanIstriDigabung?: boolean
-  hasPenghasilanKenaPajakTahunan?: number
-  hasPenghasilanBrutoBulanan?: number
-  hasJumlahPemberiKerja?: number
-  isPemberitahuanNPPNTepatWaktu?: boolean
-  isTidakMenyelenggarakanPembukuanPencatatan?: boolean
-  kelompokWilayahNPPN?: NppnZone
-
-  isDomisiliDKI?: boolean
-  isMilikPribadi?: boolean
-  isMemilikiObjekPBB?: boolean
-  isUsahaSpaKesehatanTradisional?: boolean
-  isUsahaHiburanSpaUmum?: boolean
-  isTerlambatLaporSPT?: boolean
-  isTerlambatLaporSPTMasaPPN?: boolean
-  isDikecualikanDendaSPT?: boolean
-  isKurangBayarSKPKB?: boolean
-  isTidakSetorPajakDipungut?: boolean
-  isKeberatanDitolak?: boolean
-  isBandingDitolak?: boolean
+export interface PekerjaanInputV2 {
+  nama: string
+  jenis: JenisPekerjaanV2
+  kbli?: string
+  gaji_bulanan?: number
+  omzet_tahunan?: number
+  hpp_tahunan?: number
+  biaya_operasional_tahunan?: number
 }
 
 export interface ReasonRequest {
   wp_id: string
   wp_kind: WpKind
-  properties: TaxpayerProperties
+  tahun_pajak?: number
+
+  pemda_id?: string
+  kelompok_wilayah_nppn?: NppnZoneV2
+  kode_kbli?: string
+  lokasi_provinsi_tax_allowance?: string
+
+  pekerjaan_utama?: PekerjaanInputV2
+  pekerjaan_sekunder?: PekerjaanInputV2
+
+  is_kawin?: boolean
+  has_jumlah_tanggungan?: number
+  status_ptkp?: StatusPtkpV2
+  is_pemberitahuan_nppn_tepat_waktu?: boolean
+  is_penduduk_indonesia?: boolean
+  is_subjek_luar_negeri?: boolean
+
+  is_memiliki_objek_pbb?: boolean
+  has_nilai_njop?: number
+  has_njoptkp_pbb?: number
+  has_persentase_njop_pbb?: number
+
+  is_perseroan_terbuka?: boolean
+  is_perseroan_perorangan?: boolean
+  memiliki_keahlian_khusus?: boolean
+  is_memilih_tarif_umum?: boolean
+  menerima_fasilitas_lain?: boolean
+  omzet_gabungan_grup?: number
+  tahun_terdaftar?: number
+  has_persentase_saham_publik?: number
+  has_jumlah_pemegang_saham_publik?: number
+  has_hari_terpenuhi_tbk?: number
+  is_industri_pionir?: boolean
+  is_penanaman_modal_baru?: boolean
+  has_surat_keterangan_fiskal?: boolean
+  is_belum_pernah_putus_tax_holiday?: boolean
+  has_nilai_investasi?: number
+  is_bidang_usaha_tax_allowance?: boolean
+  is_lokasi_provinsi_memenuhi_tax_allowance?: boolean
+  is_industri_padat_karya?: boolean
+
+  has_npwp?: boolean
+  has_omzet_tahunan?: number
+  has_penghasilan_kena_pajak_tahunan?: number
+  has_penghasilan_bruto_bulanan?: number
+  is_umkm_pp55?: boolean
+  tahun_mulai_pp55?: number
+  is_milik_pribadi?: boolean
+  has_jumlah_kendaraan?: number
+  has_kapasitas_mesin_cc?: number
+  is_domisili_dki?: boolean
+  is_usaha_spa_kesehatan_tradisional?: boolean
+  is_usaha_hiburan_spa_umum?: boolean
+  is_penerima_penghasilan_pph23_jasa_sewa?: boolean
+  is_penerima_penghasilan_pph23_modal?: boolean
+  is_bank_penerima_penghasilan?: boolean
+
+  has_dpp_ppn?: number
+  is_penyerahan_bkp_mewah?: boolean
+  is_penyerahan_non_mewah_ppn?: boolean
+  is_penyerahan_bkp_strategis?: boolean
+
+  kredit_pajak_1721a1?: number
+  jumlah_bukti_potong?: number
+
+  is_tidak_menyelenggarakan_pembukuan_pencatatan?: boolean
+  is_terlambat_lapor_spt?: boolean
+  is_terlambat_lapor_spt_masa_ppn?: boolean
+  is_kurang_bayar_skpkb?: boolean
+  is_tidak_setor_pajak_dipungut?: boolean
+  is_keberatan_ditolak?: boolean
+  is_banding_ditolak?: boolean
+  is_dikecualikan_denda_spt?: boolean
+
+  is_terdaftar_pkp?: boolean
+  is_pisah_harta?: boolean
+  omzet_pasangan?: number
+  is_membebankan_suap_gratifikasi?: boolean
+  has_selisih_ekualisasi?: boolean
+  is_tidak_memotong_pph_pihak_ketiga?: boolean
+  cbr_kueri?: string
+  cbr_klaster?: 'pph_badan' | 'pph_potput' | 'kup_gugatan' | 'ppn' | 'kepabeanan_cukai' | 'pbb'
+  persentase_nppn?: number
 }
 
 export interface JustificationItem {

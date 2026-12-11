@@ -53,6 +53,15 @@ const qs = (o: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : ''
 }
 
+function normalizeConceptItems(items: Record<string, unknown>[] = []): ReasonResponse['tarif'] {
+  return items.map((it) => ({
+    id: String(it.id ?? ''),
+    label: String(it.label ?? it.label_resmi ?? it.nama_kewajiban ?? it.nama_sanksi ?? it.id ?? ''),
+    tarif_persen: typeof it.tarif_persen === 'number' ? it.tarif_persen : null,
+    justifikasi: Array.isArray(it.justifikasi) ? (it.justifikasi as ReasonResponse['tarif'][number]['justifikasi']) : [],
+  }))
+}
+
 export const api = {
   health: () => request<HealthResponse>('/health', undefined, 8_000),
   options: () => request<{ jobs: { id: string; label: string; kategori: string }[]; regions: { id: string; label: string }[]; final_income_objects: { id: string; label: string; kategori: string }[] }>('/options'),
@@ -62,7 +71,16 @@ export const api = {
   kbliSearch: (q: string, limit = 15) =>
     request<{ count: number; results: KbliSummary[] }>(`/kbli${qs({ q, limit })}`),
   kbliDetail: (kode: string) => request<KbliDetail>(`/kbli/${encodeURIComponent(kode)}`),
-  reason: (body: ReasonRequest) => request<ReasonResponse>('/reason', { method: 'POST', body: JSON.stringify(body) }),
+  reason: async (body: ReasonRequest): Promise<ReasonResponse> => {
+    const raw = await request<Record<string, unknown>>('/reason', { method: 'POST', body: JSON.stringify(body) })
+    return {
+      ...(raw as unknown as ReasonResponse),
+      tarif: normalizeConceptItems(raw.tarif as Record<string, unknown>[]),
+      fasilitas: normalizeConceptItems(raw.fasilitas as Record<string, unknown>[]),
+      kewajiban: normalizeConceptItems(raw.kewajiban as Record<string, unknown>[]),
+      sanksi: normalizeConceptItems(raw.sanksi as Record<string, unknown>[]),
+    }
+  },
   provenance: (p: { q?: string; document_id?: string; rule_type?: string; limit?: number }) =>
     request<{ count: number; results: ProvenanceRow[] }>(`/sparql/provenance${qs({ ...p, limit: p.limit ?? 20 })}`),
 }

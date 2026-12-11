@@ -1,13 +1,26 @@
-import type { NppnZone, ReasonRequest, TaxpayerProperties, WpKind } from '../api/types'
-import { JOB_BY_ID, type PemdaInfo } from './data'
+import type {
+  JenisPekerjaanV2, NppnZoneV2, PekerjaanInputV2, ReasonRequest, StatusPtkpV2, WpKind,
+} from '../api/types'
+import { JOB_BY_ID, type JobCategory, type PemdaInfo } from './data'
 import { LIMIT_PKP, getActiveExtraJobs, isFinalExpired, normalizeJobId, type Profile, type Schemes } from './tax'
 
 /**
- * SATU-SATUNYA tempat form frontend diterjemahkan menjadi kontrak backend (ReasonRequest).
- * Pekerjaan utama & sekunder memakai ID individu ontologi asli (30 JenisPekerjaan).
+ * SATU-SATUNYA tempat form frontend diterjemahkan menjadi kontrak backend API v2.0.0 (ReasonRequest).
  */
 
-const VALID_ZONES: NppnZone[] = ['10_IbuKota_Provinsi', 'IbuKota_Provinsi_Lain', 'Daerah_Lain']
+const ZONA_TO_V2: Record<string, NppnZoneV2> = {
+  '10_IbuKota_Provinsi': '10_IBU_KOTA_PROVINSI',
+  IbuKota_Provinsi_Lain: 'IBU_KOTA_PROVINSI_LAINNYA',
+  Daerah_Lain: 'DAERAH_LAINNYA',
+}
+
+const JOB_CAT_TO_V2: Record<JobCategory, JenisPekerjaanV2> = {
+  PekerjaanPegawaiTetap: 'PEGAWAI_TETAP',
+  PekerjaanPegawaiTidakTetap: 'PEGAWAI_TIDAK_TETAP',
+  PekerjaanPesertaKegiatan: 'PESERTA_KEGIATAN',
+  PekerjaanBebas: 'PEKERJA_BEBAS',
+  UsahaDagangJasa: 'USAHA_UMKM',
+}
 
 export function wpKindOf(p: Profile): WpKind {
   if (p.tipe === 'OP') return 'OrangPribadi'
@@ -26,6 +39,27 @@ export function resolveEffectiveKbli(p: Profile): string {
   return j2?.defaultKbli || j1?.defaultKbli || ''
 }
 
+function toStatusPtkpV2(ptkp: string): StatusPtkpV2 | undefined {
+  const parts = ptkp.split('/')
+  const prefix = parts[0] === 'K' ? 'K' : 'TK'
+  const dep = Math.min(3, Math.max(0, Number(parts[parts.length - 1] || 0)))
+  return `${prefix}/${dep}` as StatusPtkpV2
+}
+
+function toPekerjaanInput(jobId: string, kbliOverride: string, gajiBulanan: number, omzetTahunan: number): PekerjaanInputV2 | undefined {
+  const job = JOB_BY_ID[normalizeJobId(jobId)]
+  if (!job) return undefined
+  const jenis = JOB_CAT_TO_V2[job.kategori]
+  const isEmp = jenis === 'PEGAWAI_TETAP' || jenis === 'PEGAWAI_TIDAK_TETAP' || jenis === 'PESERTA_KEGIATAN'
+  const kbli = /^\d{5}$/.test(kbliOverride) ? kbliOverride : (/^\d{5}$/.test(job.defaultKbli) ? job.defaultKbli : undefined)
+  return {
+    nama: job.label,
+    jenis,
+    ...(kbli ? { kbli } : {}),
+    ...(isEmp ? { gaji_bulanan: Math.max(0, gajiBulanan) } : { omzet_tahunan: Math.max(0, omzetTahunan) }),
+  }
+}
+
 export function buildReasonRequest(
   sessionId: string,
   p: Profile,
@@ -33,69 +67,68 @@ export function buildReasonRequest(
   s: Schemes,
 ): ReasonRequest {
   const effectiveKbli = resolveEffectiveKbli(p)
-  const props: TaxpayerProperties = {
-    pemdaId: p.pemdaId,
-    hasNPWP: !p.risks['isTransaksiTanpaNPWP'],
+  const req: ReasonRequest = {
+    wp_id: `WP_${sessionId.replace(/[^A-Za-z0-9_.-]/g, '_') || 'Simulasi_001'}`,
+    wp_kind: wpKindOf(p),
+    tahun_pajak: 2026,
+    pemda_id: p.pemdaId,
+    has_npwp: !p.risks['isTransaksiTanpaNPWP'],
     ...(p.risks['isTransaksiTanpaNPWP'] ? {
-      isPenerimaPenghasilanPPh23_JasaSewa: true,
-      isBankPenerimaPenghasilan: false,
+      is_penerima_penghasilan_pph23_jasa_sewa: true,
+      is_bank_penerima_penghasilan: false,
     } : {}),
-    isPendudukIndonesia: true,
-    isSubjekLuarNegeri: false,
-    isMemilikiObjekPBB: p.hasPBB,
-    ...(p.hasPBB ? { hasNilaiNJOP: p.njop, hasNJOPTKP_PBB: pemda.njoptkp } : {}),
-    ...(pemda.id === 'PROV_DKI_JAKARTA' ? { isDomisiliDKI: true } : {}),
-    ...(effectiveKbli ? { kodeKBLI: effectiveKbli } : {}),
-    ...(p.risks['isTerlambatLaporSPT'] || p.facts?.isTerlambatLaporSPT ? { isTerlambatLaporSPT: true } : {}),
-    ...(p.risks['isTerlambatLaporSPTMasaPPN'] ? { isTerlambatLaporSPTMasaPPN: true } : {}),
-    ...(p.risks['isTidakMenyelenggarakanPembukuanPencatatan'] ? { isTidakMenyelenggarakanPembukuanPencatatan: true } : {}),
-    ...(p.risks['isKurangBayarSKPKB'] || p.facts?.isKurangBayarSKPKB ? { isKurangBayarSKPKB: true } : {}),
-    ...(p.risks['isTidakSetorPajakDipungut'] || p.facts?.isTidakSetorPajakDipungut ? { isTidakSetorPajakDipungut: true } : {}),
-    ...(p.risks['isKeberatanDitolak'] || p.facts?.isKeberatanDitolak ? { isKeberatanDitolak: true } : {}),
-    ...(p.risks['isBandingDitolak'] || p.facts?.isBandingDitolak ? { isBandingDitolak: true } : {}),
+    is_penduduk_indonesia: true,
+    is_subjek_luar_negeri: false,
+    is_memiliki_objek_pbb: p.hasPBB,
+    ...(p.hasPBB ? { has_nilai_njop: p.njop, has_njoptkp_pbb: pemda.njoptkp } : {}),
+    ...(pemda.id === 'PROV_DKI_JAKARTA' ? { is_domisili_dki: true } : {}),
+    ...(effectiveKbli ? { kode_kbli: effectiveKbli } : {}),
+    ...(p.risks['isTerlambatLaporSPT'] || p.facts?.isTerlambatLaporSPT ? { is_terlambat_lapor_spt: true } : {}),
+    ...(p.risks['isTerlambatLaporSPTMasaPPN'] ? { is_terlambat_lapor_spt_masa_ppn: true } : {}),
+    ...(p.risks['isTidakMenyelenggarakanPembukuanPencatatan'] ? { is_tidak_menyelenggarakan_pembukuan_pencatatan: true } : {}),
+    ...(p.risks['isKurangBayarSKPKB'] || p.facts?.isKurangBayarSKPKB ? { is_kurang_bayar_skpkb: true } : {}),
+    ...(p.risks['isTidakSetorPajakDipungut'] || p.facts?.isTidakSetorPajakDipungut ? { is_tidak_setor_pajak_dipungut: true } : {}),
+    ...(p.risks['isKeberatanDitolak'] || p.facts?.isKeberatanDitolak ? { is_keberatan_ditolak: true } : {}),
+    ...(p.risks['isBandingDitolak'] || p.facts?.isBandingDitolak ? { is_banding_ditolak: true } : {}),
   }
 
   if (p.tipe === 'OP') {
     const parts = p.ptkp.split('/')
-    const j1 = JOB_BY_ID[normalizeJobId(p.pekUtama)]
-    const extras = getActiveExtraJobs(p).map((e) => JOB_BY_ID[normalizeJobId(e.jobId)]).filter((x): x is NonNullable<typeof x> => !!x)
-    const jobs = [j1?.id, ...extras.map((x) => x.id)].filter((x): x is string => !!x)
-    const extraPegawaiCount = extras.filter(
-      (j) => j.kategori === 'PekerjaanPegawaiTetap' || j.kategori === 'PekerjaanPegawaiTidakTetap',
-    ).length
+    const extras = getActiveExtraJobs(p)
+    const utama = toPekerjaanInput(p.pekUtama, p.kodeKBLI, p.gajiBln, s.omzetSampingan || p.omzetOP)
+    const firstExtra = extras[0]
+    const sekunder = firstExtra
+      ? toPekerjaanInput(firstExtra.jobId, firstExtra.kodeKBLI || p.kodeKBLI, p.gajiBln, firstExtra.omzet || s.omzetSampingan)
+      : undefined
 
-    props.memilikiPekerjaan = Array.from(new Set(jobs))
-    props.isKawin = parts[0] === 'K'
-    props.isPenghasilanIstriDigabung = parts[1] === 'I'
-    props.hasJumlahTanggungan = Number(parts[parts.length - 1] || 0)
-    props.isPemberitahuanNPPNTepatWaktu = !p.risks['isPemberitahuanNPPNTelat']
-    if (VALID_ZONES.includes(pemda.zona as NppnZone)) props.kelompokWilayahNPPN = pemda.zona as NppnZone
-    if (s.isPegawai) {
-      props.hasPenghasilanBrutoBulanan = p.gajiBln
-      props.hasJumlahPemberiKerja = 1 + extraPegawaiCount
-    }
+    if (utama) req.pekerjaan_utama = utama
+    if (sekunder) req.pekerjaan_sekunder = sekunder
+
+    req.is_kawin = parts[0] === 'K'
+    req.has_jumlah_tanggungan = Number(parts[parts.length - 1] || 0)
+    req.status_ptkp = toStatusPtkpV2(p.ptkp)
+    req.is_pisah_harta = parts[1] === 'I'
+    req.is_pemberitahuan_nppn_tepat_waktu = !p.risks['isPemberitahuanNPPNTelat']
+    if (ZONA_TO_V2[pemda.zona]) req.kelompok_wilayah_nppn = ZONA_TO_V2[pemda.zona]
+    if (s.isPegawai) req.has_penghasilan_bruto_bulanan = p.gajiBln
     if (s.hasBusinessOrFreelance) {
-      props.hasOmzetTahunan = s.omzetSampingan
-      props.isUMKM_PP55 = s.omzetSampingan <= LIMIT_PKP && !s.isFreelance
+      req.has_omzet_tahunan = s.omzetSampingan
+      req.is_umkm_pp55 = s.omzetSampingan <= LIMIT_PKP && !s.isFreelance
     }
     const pkp = s.best === 'normal' ? s.pkpNormal : s.pkpNppn
-    if (pkp > 0) props.hasPenghasilanKenaPajakTahunan = Math.round(pkp)
+    if (pkp > 0) req.has_penghasilan_kena_pajak_tahunan = Math.round(pkp)
   } else {
-    props.hasOmzetTahunan = p.omzetBadan
-    props.hasPenghasilanKenaPajakTahunan = Math.round(p.omzetBadan * (p.margin / 100))
-    props.isUMKM_PP55 = p.omzetBadan <= LIMIT_PKP && !isFinalExpired(p)
+    req.has_omzet_tahunan = p.omzetBadan
+    req.has_penghasilan_kena_pajak_tahunan = Math.round(p.omzetBadan * (p.margin / 100))
+    req.is_umkm_pp55 = p.omzetBadan <= LIMIT_PKP && !isFinalExpired(p)
     if (p.bentuk === 'PT_TBK') {
-      props.isPerseroanTerbuka = true
-      props.hasPersentaseSahamPublik = 45
-      props.hasJumlahPemegangSahamPublik = 350
-      props.hasHariTerpenuhiTbk = 365
+      req.is_perseroan_terbuka = true
+      req.has_persentase_saham_publik = 45
+      req.has_jumlah_pemegang_saham_publik = 350
+      req.has_hari_terpenuhi_tbk = 365
     }
-    if (p.bentuk === 'PT_PERORANGAN') props.isPerseroanPerorangan = true
+    if (p.bentuk === 'PT_PERORANGAN') req.is_perseroan_perorangan = true
   }
 
-  return {
-    wp_id: `WP_${sessionId.replace(/[^A-Za-z0-9_.-]/g, '_') || 'Simulasi_001'}`,
-    wp_kind: wpKindOf(p),
-    properties: props,
-  }
+  return req
 }

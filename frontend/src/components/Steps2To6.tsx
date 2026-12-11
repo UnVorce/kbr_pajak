@@ -50,7 +50,9 @@ export function Step2Schemes() {
           amount={s.finalEligible ? rp(s.finalTax) : '–'}
           extra={<p className="text-[13px] text-muted"><b>Status:</b> {s.finalEligible ? 'Layak Digunakan' : 'Didiskualifikasi'}.</p>}
           pill={<Pill tone={s.finalEligible ? 'ok' : 'bad'}>{s.finalEligible ? 'Praktis Cukup Pencatatan' : 'Tidak Boleh Dipakai'}</Pill>}
-          foot="Pekerjaan bebas didiskualifikasi berdasar Pasal 56(4) PP 55/2022."
+          foot={S.tipe === 'OP'
+            ? 'Pekerjaan bebas didiskualifikasi berdasar Pasal 56(4) PP 55/2022.'
+            : 'Berlaku batas waktu PP 55/2022 (PT: 3 tahun, CV/Firma/Koperasi: 4 tahun).'}
         />
 
         <SchemeCard

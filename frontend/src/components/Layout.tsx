@@ -12,7 +12,7 @@ const STEPS = [
 ]
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { profile, step, setStep, citeData, closeCite } = useApp()
+  const { profile, step, setStep, citeData, closeCite, backendOnline, reasoning } = useApp()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
@@ -47,6 +47,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <span
+              title={backendOnline ? 'Terhubung ke API Reasoning HermiT (v2.0.0)' : 'Mode offline / fallback lokal'}
+              className={cn(
+                'hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold',
+                backendOnline
+                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                  : 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+              )}
+            >
+              <span className={cn('h-1.5 w-1.5 rounded-full', backendOnline ? 'bg-emerald-400' : 'bg-amber-400')} />
+              {backendOnline ? (reasoning.isFetching ? 'HermiT…' : 'BE Online') : 'Offline'}
+            </span>
             <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-mist">
               {profile.tipe === 'OP' ? 'Subjek: Orang Pribadi' : `Subjek: Badan (${profile.bentuk})`}
             </span>
