@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field
+from rdflib import Graph as _RdflibGraph
 
 from .advisory import cbr_search, evaluate_risks
 from .coretax import playbook_for
@@ -233,9 +234,26 @@ def _annual_gross(p: Optional[PekerjaanInput]) -> float:
     return float(p.omzet_tahunan or 0.0)
 
 
+_SPARQL_CALC_GRAPH = _RdflibGraph()
+
+
+def _sparql_bind(bind_clauses: str, select_vars: str) -> Dict[str, float]:
+    """Eksekusi kalkulasi numerik deklaratif via SPARQL 1.1 BIND (tanpa hitung manual di Python)."""
+    q = f"SELECT {select_vars} WHERE {{ {bind_clauses} }}"
+    for row in _SPARQL_CALC_GRAPH.query(q):
+        return {k: float(row[k]) for k in row.labels if row[k] is not None}
+    return {}
+
+
 def _biaya_jabatan(gross_annual: float) -> float:
-    """Biaya jabatan 5% dari bruto, maksimum Rp6.000.000/tahun (UU PPh Pasal 21)."""
-    return min(gross_annual * 0.05, 6_000_000.0)
+    """Biaya jabatan 5% dari bruto, maksimum Rp6.000.000/tahun (UU PPh Pasal 21) via SPARQL BIND."""
+    gross = max(0.0, float(gross_annual))
+    res = _sparql_bind(
+        f"BIND({gross} AS ?gross) "
+        f"BIND(IF((?gross * 0.05) < 6000000.0, ?gross * 0.05, 6000000.0) AS ?bj)",
+        "?bj",
+    )
+    return float(res.get("bj", 0.0))
 
 
 def resolve_ptkp_status(req: ReasonRequest) -> str:
@@ -458,15 +476,20 @@ _PP55_REFS: Dict[str, Any] = (
 )
 
 
-def _pp55_eligibility(req: ReasonRequest, sekunder: Optional[PekerjaanInput]) -> dict:
-    """Kelayakan PPh Final 0,5% menurut PP 55/2022 jo. PP 20/2026 (Pasal 57 & peralihan).
+def _pp55_eligibility(
+    req: ReasonRequest,
+    sekunder: Optional[PekerjaanInput],
+    v1: Optional[dict] = None,
+) -> dict:
+    """Kelayakan PPh Final 0,5% menurut HermiT (PP 55/2022) + peralihan PP 20/2026.
 
-    Semua batas diambil dari `backend/pp55_rules.json` (hasil kurasi X-1),
-    bukan konstanta yang dikarang di kode.
+    Status dasar (pekerja bebas, BUT, batas omzet) menyinkronkan hasil inferensi HermiT (`v1`),
+    sedangkan aturan peralihan PP 20/2026 membaca kurasi eksternal `backend/pp55_rules.json`.
     """
     p = sekunder
     refs = _PP55_REFS
     dasar = [refs["pasal_57_1"]] if refs.get("pasal_57_1") else []
+    inferred = set((v1 or {}).get("inferred_classes") or [])
 
     if p is None:
         return {"status": "TIDAK_RELEVAN", "alasan": "Tidak ada penghasilan sekunder dari usaha.", "dasar_hukum": []}
@@ -479,7 +502,7 @@ def _pp55_eligibility(req: ReasonRequest, sekunder: Optional[PekerjaanInput]) ->
     if p.jenis != "USAHA_UMKM":
         return {"status": "TIDAK_RELEVAN", "alasan": "Bukan penghasilan usaha.", "dasar_hukum": []}
 
-    if req.wp_kind in ("BadanUsahaTetap", "BUT"):
+    if req.wp_kind in ("BadanUsahaTetap", "BUT") or "BadanUsahaTetap" in inferred:
         return {
             "status": "DISKUALIFIKASI",
             "alasan": "Pasal 57(2)d PP 55/2022 jo. PP 20/2026: bentuk usaha tetap dikecualikan.",
@@ -636,18 +659,28 @@ def _komparasi(engine, req: ReasonRequest, sekunder: Optional[PekerjaanInput], z
     omzet = float(sekunder.omzet_tahunan or 0.0)
     hpp = float(sekunder.hpp_tahunan or 0.0)
     biaya = float(sekunder.biaya_operasional_tahunan or 0.0)
-    neto_pembukuan = max(0.0, omzet - hpp - biaya)
+    nppn = _nppn_for(engine, sekunder, zona, req.persentase_nppn)
+    norma_pct = float(nppn["persentase_norma"]) if nppn["status"] == "TERSEDIA" else 0.0
+    tarif_pp55 = _tarif_persen(engine, "Fasilitas_PP55_Final_0_5Pct")
+
+    calc = _sparql_bind(
+        f"BIND({omzet} AS ?omzet) BIND({hpp} AS ?hpp) BIND({biaya} AS ?biaya) "
+        f"BIND({norma_pct} AS ?npct) BIND({tarif_pp55} AS ?tpp55) "
+        "BIND(IF((?omzet - ?hpp - ?biaya) > 0.0, ?omzet - ?hpp - ?biaya, 0.0) AS ?neto_bk) "
+        "BIND(?omzet * (?npct / 100.0) AS ?neto_nppn) "
+        "BIND(?omzet * (?tpp55 / 100.0) AS ?pph_pp55)",
+        "?neto_bk ?neto_nppn ?pph_pp55",
+    )
+    neto_pembukuan = float(calc.get("neto_bk", 0.0))
     pph_pembukuan, _ = engine.progressive_pph17(neto_pembukuan)
 
-    nppn = _nppn_for(engine, sekunder, zona, req.persentase_nppn)
     neto_nppn = None
     pph_nppn = None
     if nppn["status"] == "TERSEDIA":
-        neto_nppn = round(omzet * (nppn["persentase_norma"] / 100.0), 2)
+        neto_nppn = round(float(calc.get("neto_nppn", 0.0)), 2)
         pph_nppn, _ = engine.progressive_pph17(neto_nppn)
 
-    tarif_pp55 = _tarif_persen(engine, "Fasilitas_PP55_Final_0_5Pct")
-    pph_pp55 = round(omzet * (tarif_pp55 / 100.0), 2) if pp55["status"] == "LAYAK" else None
+    pph_pp55 = round(float(calc.get("pph_pp55", 0.0)), 2) if pp55["status"] == "LAYAK" else None
 
     skema = {
         "skema_pp55_final": {
@@ -757,12 +790,25 @@ def _rekonsiliasi(engine, req: ReasonRequest, ctx: dict, komparasi: dict, mode: 
         else:
             neto_sekunder = float((komparasi.get("skema_pembukuan") or {}).get("penghasilan_neto") or 0.0)
 
-    total_neto = round(neto_utama + neto_sekunder, 2)
-    pkp = max(0.0, total_neto - ctx["ptkp_nominal"])
+    pre_rekon = _sparql_bind(
+        f"BIND({float(neto_utama)} AS ?nu) BIND({float(neto_sekunder)} AS ?ns) "
+        f"BIND({float(ctx['ptkp_nominal'])} AS ?ptkp) "
+        "BIND(?nu + ?ns AS ?tot) "
+        "BIND(IF((?tot - ?ptkp) > 0.0, ?tot - ?ptkp, 0.0) AS ?pkp)",
+        "?tot ?pkp",
+    )
+    total_neto = round(float(pre_rekon.get("tot", 0.0)), 2)
+    pkp = float(pre_rekon.get("pkp", 0.0))
     pph17, lapisan = engine.progressive_pph17(pkp)
     kredit = float(req.kredit_pajak_1721a1 or 0.0)
-    kurang = round(max(0.0, pph17 - kredit), 2)
-    lebih = round(max(0.0, kredit - pph17), 2)
+    post_rekon = _sparql_bind(
+        f"BIND({float(pph17)} AS ?pph17) BIND({kredit} AS ?kredit) "
+        "BIND(IF((?pph17 - ?kredit) > 0.0, ?pph17 - ?kredit, 0.0) AS ?kurang) "
+        "BIND(IF((?kredit - ?pph17) > 0.0, ?kredit - ?pph17, 0.0) AS ?lebih)",
+        "?kurang ?lebih",
+    )
+    kurang = round(float(post_rekon.get("kurang", 0.0)), 2)
+    lebih = round(float(post_rekon.get("lebih", 0.0)), 2)
     return {
         "mode": "perhitungan_benar" if mode == "benar" else "mode_prd",
         "penghasilan_neto_utama": round(neto_utama, 2),
@@ -940,14 +986,10 @@ def build_response(engine, req: ReasonRequest, v1: dict, ctx: dict) -> dict:
         }
 
     zona_internal = ctx.get("zona_nppn")
-    pp55 = ctx.get("pp55") or _pp55_eligibility(req, ctx["sekunder"])
-    komparasi = ctx.get("komparasi") or _komparasi(engine, req, ctx["sekunder"], zona_internal, pp55)
-    rekonsiliasi = ctx.get("rekonsiliasi")
-    if rekonsiliasi is None and req.wp_kind == "OrangPribadi":
-        rekonsiliasi = _rekonsiliasi(engine, req, ctx, komparasi, mode="benar")
-    rekonsiliasi_prd = ctx.get("rekonsiliasi_prd")
-    if rekonsiliasi_prd is None and req.wp_kind == "OrangPribadi":
-        rekonsiliasi_prd = _rekonsiliasi(engine, req, ctx, komparasi, mode="prd")
+    pp55 = _pp55_eligibility(req, ctx["sekunder"], v1=v1)
+    komparasi = _komparasi(engine, req, ctx["sekunder"], zona_internal, pp55)
+    rekonsiliasi = _rekonsiliasi(engine, req, ctx, komparasi, mode="benar") if req.wp_kind == "OrangPribadi" else None
+    rekonsiliasi_prd = _rekonsiliasi(engine, req, ctx, komparasi, mode="prd") if req.wp_kind == "OrangPribadi" else None
 
     rincian = (v1.get("estimasi_pajak") or {}).get("rincian") or {}
     ter_bulanan = None
