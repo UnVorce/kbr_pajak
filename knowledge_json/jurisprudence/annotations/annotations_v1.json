@@ -1,0 +1,1235 @@
+{
+  "version": "1.1-final",
+  "imported_at": "2026-12-12T06:12:23.360672+00:00",
+  "mode": "ai_assisted_human_reviewed",
+  "total": 53,
+  "skipped": 7,
+  "annotations": {
+    "PP-PUT-10487": {
+      "case_id": "PP-PUT-10487",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_METODE_NORMA_PEMBUKUAN",
+        "KOR_BIAYA_TIDAK_TERBUKTI"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN"
+      ],
+      "rasio_decidendi": "Pemohon Banding hanya menyampaikan data berupa Buku besar/catatan peredaran usaha tahun 2008 pada saat pemeriksaan sehingga Majelis berpendapat tidak terdapat cukup data untuk menghitung biaya untuk mendapatkan, menagih, dan memelihara penghasilan yang dapat dikurangkan dari penghasilan bruto",
+      "argumen_menang": "dari koreksi Terbanding sebesar Rp.2.445.459.098,00, koreksi sebesar Rp.863.241.983,50 (Rp.1.070.832.109,50 - Rp.207.590.126,00) tetap dipertahankan sedangkan sisanya sebesar Rp.1.582.217.114,50 tidak dapat dipertahankan.",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Isu utama: WP OP wajib pembukuan karena peredaran bruto > Rp600 juta; biaya tidak terbukti sehingga penghasilan bruto dianggap penghasilan neto. Norma tidak berlaku.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-13147": {
+      "case_id": "PP-PUT-13147",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PENDAPATAN_LAIN"
+      ],
+      "fakta_kunci": [
+        "FK_TRANSFER_BUKTI",
+        "FK_ASET_TERCATAT_PIHAK_LAIN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa dalam transaksi pembelian tanah sesuai AJB No 172/2009, Majelis berpendapat Pemohon Banding tidak memperoleh tambahan kekayaan kekayaan neto karena tanah tersebut de jure dan de facto adalah hak milik dan kepunyaan PT. Sintong abadi",
+      "argumen_menang": "Yang melakukan pembayaran atas transaksi tanah sesuai AJB No. 172/2009 sebesar Rp5.260.000.000,00 bukanlah Pemohon Banding melainkan PT. Sintong abadi sesuai Kwitansi/ Tanda Terima Uang yang dibuat oleh Gorianto tanggal 13 April 2009",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Tanah dibeli/dibiayai PT Sintong Abadi; WP OP hanya dipinjam nama. Pembukuan yang ada milik PT, bukan WP, sehingga FK_ADA_PEMBUKUAN tidak dipakai.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-20158": {
+      "case_id": "PP-PUT-20158",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian di atas, Majelis berpendapat bahwa perhitungan yang dilakukan oleh Terbanding hanya didasarkan pada asumsi dan analisa atas data yang tidak didukung dengan bukti yang menguatkan hasil analisanya tersebut;",
+      "argumen_menang": "bahwa berdasarkan sandingan data di atas, Majelis berpendapat bahwa penghasilan yang telah dilaporkan Pemohon Banding dalam SPT PPh Orang Pribadi sama atau lebih besar dari nilai yang tercantum dalam Catatan Penerimaan Uang;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Deepseek pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-2518": {
+      "case_id": "PP-PUT-2518",
+      "klaster": "pph_badan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_BIAYA_PROMOSI"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa dalam persidangan yang dilakukan, Pemohon Banding hanya memberikan penjelasan dan bukti internal tanpa memberikan bukti-bukti pendukung dari pihak ke tiga berupa bukti-bukti pengeluaran kepada pihak ke tiga termasuk rekening Koran dan sebagainya, sehingga Majelis berpendapat bahwa bukti-bukti yang diajukan oleh Pemohon Banding tidak dapat meyakinkan Majelis bahwa biaya sebesar Rp.3.441.188.824,00 adalah benar biaya yang dikeluarkan dalam rangka mendapatkan, menagih dan memelihara penghasilan; bahwa berdasarkan uraian tersebut diatas, Majelis berpendapat bahwa koreksi Penghasilan Neto berupa biaya pemasaran dan promosi sebesar Rp.3.593.288.433,00 yang dilakukan Terbanding tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-25989": {
+      "case_id": "PP-PUT-25989",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PENDAPATAN_LAIN",
+        "KOR_SANKSI"
+      ],
+      "fakta_kunci": [
+        "FK_REKONSILIASI_BANK",
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa Majelis berpendapat pengenaan sanksi administrasi berupa kenaikan 50% dari pajak yang kurang bayar berdasarkan Pasal 13 ayat 3 Undang-Undang Nomor 6 Tahun 1983 tentang Ketentuan Umum dan Tata Cara Perpajakan sebagaimana telah beberapa kali diubah terakhir dengan Undang-Undang Nomor 16 Tahun 2009 telah sesuai, dikarenakan Pemohon Banding tidak memenuhi kewajiban berdasarkan Pasal 28 UU KUP mengenai pencatatan dan Pasal 29 UU KUP yakni kewajiban memperlihatkan dan/atau meminjamkan buku atau catatan, dokumen yang menjadi dasarnya, dan dokumen lain yang berhubungan dengan penghasilan yang diperoleh, kegiatan usaha, pekerjaan bebas Wajib Pajak, atau objek yang terutang pajak;",
+      "argumen_menang": "bahwa berdasarkan data dan keterangan dalam berkas banding dan dalam proses persidangan, bahwa majelis berpendapat bahwa atas penambahan harta berupa uang tunai yang diperoleh Pemohon Banding sebesar Rp.100.000.000,00 adalah merupakan sisa penghasilan Tahun 2012 sehingga tidak dapat dijadikan sebagai dasar koreksi penghasilan neto Tahun 2012 berdasarkan Pasal 4 ayat (1) huruf c Undang-Undang Nomor 7 Tahun 1983 tentang Pajak Penghasilan sebagaimana yang telah diubah terakhir dengan Undang-Undang Nomor 36 Tahun 2008; bahwa berdasarkan hal tersebut, Majelis berkesimpulan bahwa koreksi penghasilan neto yang berasal dari penambahan harta berupa uang tunai sebesar Rp.100.000.000,00 tidak dapat dipertahankan;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-26018": {
+      "case_id": "PP-PUT-26018",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PENDAPATAN_LAIN",
+        "KOR_KREDIT_PAJAK",
+        "KOR_PPH21"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa selanjutnya terkait dengan hasil konfirmasi yang dilakukan oleh Terbanding, dimana hasil pemeriksaan terhadap PT AAA telah diterbitkan SKPKB PPh Pasal 4 ayat (2) atas selisih hutang piutang antara Pemohon Banding dengan PT AAA yang diperlakukan sebagai pembayaran deviden dan telah dibayar, menurut Majelis apabila pembayaran hutang Pemohon Banding telah diperlakukan sebagai penghasilan deviden yang telah dikenakan pajak (PPh Pasal 4 ayat (2)) oleh pihak lawan transaksi, maka jumlah hutang tersebut seharusnya tidak dapat diperhitungkan sebagai penghasilan lain-lain yang dikenakan pajak penghasilan, sehingga akan terjadi pengenaan pajak 2 kali, oleh karena SKPKB PPh Pasal 4 ayat (2) atas penerimaan deviden menurut PT AAA telah dibayar. bahwa berdasarkan uraian fakta-fakta di persidangan, Majelis dapat memberikan penilaian yang cukup atas argumentasi Pemohon Banding, dengan demikian koreksi Terbanding sebesar Rp1.133.660.000,00, tidak dapat dipertahankan.",
+      "argumen_menang": "bahwa di dalam persidangan terungkap fakta-fakta bahwa sampai dengan persidangan berlangsung, bukti potong PPh Pasal 21 sebesar Rp1.481.250 a quo yang hasil konfirmasinya kepada KPP lawan transaksi dijawab tidak ada, tidak dapat ditunjukkan oleh Pemohon Banding, namun menurut Majelis bukti Potong PPh Pasal 21 a quo yang tidak dilaporkan oleh lawan transaksi, tidak serta merta membuat Pemohon Banding tidak dapat mengkreditkan PPh Pasal 21 a quo, karena kewajiban atas pemotongan PPh Pasal 21 dan pelaporannya ada pada pihak lawan transaksi bukan kepada Pemohon Banding, dan KPP lawan transaksi yang seharusnya memberikan penalty atau teguran kepada PT AAA selaku lawan traksaksi.",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-26019": {
+      "case_id": "PP-PUT-26019",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PENDAPATAN_LAIN"
+      ],
+      "fakta_kunci": [
+        "FK_TRANSFER_BUKTI",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan fakta-fakta tersebut, Majelis berpendapat bahwa hutang piutang antara Pemohon Banding dengan PT AAA faktanya memang ada, dan diakui oleh Pemohon Banding sesuai rincian yang dibuat oleh Pemohon Banding a quo , dan masih berlanjut sd tahun 2012 dengan saldo per 31 Desember 2012 sebesar Rp26.433.900.000. Dengan demikian atas hutang Pemohon Banding Tahun 2011 sebesar Rp13.863.900.000 seharusnya masih tercatat dalam Laporan Keuangan PT AAA dan belum pernah dihapuskan.",
+      "argumen_menang": "bahwa berdasarkan uraian fakta-fakta di persidangan, Majelis dapat memberikan penilaian yang cukup atas argumentasi Pemohon Banding, dan dengan demikian menurut Majelis koreksi Trbanding sebesar Rp13.863.900.000, tidak dapat dipertahankan.",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Deepseek pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-28750": {
+      "case_id": "PP-PUT-28750",
+      "klaster": "pph_potput",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI",
+        "KOR_PENDAPATAN_LAIN"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan dokumen dan fakta dalam persidangan diketahui bahwa Pemohon Banding selama proses pemeriksaan berlangsung dan proses keberatan tidak meminjamkan buku, catatan, dokumen yang menjadi dasar pembukuannya, bahwa dengan demikian Majelis berpendapat bahwa sesuai dengan a quo, Terbanding berwenang menghitung penghasilan kena secara jabatan berdasarkan norma penghitungan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-28751": {
+      "case_id": "PP-PUT-28751",
+      "klaster": "pph_potput",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI",
+        "KOR_PENDAPATAN_LAIN"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan dokumen dan fakta dalam persidangan diketahui bahwa Pemohon Banding selama proses pemeriksaan berlangsung dan proses keberatan tidak meminjamkan buku, catatan, dokumen yang menjadi dasar pembukuannya, bahwa dengan demikian Majelis berpendapat bahwa sesuai dengan a quo, Terbanding berwenang menghitung penghasilan kena secara jabatan berdasarkan norma penghitungan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-28784": {
+      "case_id": "PP-PUT-28784",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_FORMAL_SURAT"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa menurut Majelis, penggunaan tanggal dan Nomor Seri Faktur Pajak sebelum tanggal dan Nomor Seri Faktur Pajak tersebut diterbitkan oleh KPP menurut Majelis secara substansi memenuhi persyaratan formal dan material sebagaimana dimaksud dalam ketentuan dalam Pasal 13 ayat (9) Undang-undang PPN dan penjelasannya; bahwa dengan demikian, Majelis berpendapat bahwa 1 (satu) Faktur Pajak yang disengketakan dan yang diterbitkan oleh Penggugat telah memenuhi ketentuan sebagaimana yang diatur dalam Pasal 13 ayat (1a), ayat (5), dan Pasal (9) Undang-undang PPN, Pasal 9 ayat (1), dan Pasal 10 ayat (1) Peraturan Menteri Keuangan Nomor 151/PMK.03/2013, dan Pasal 2, dan Pasal 5 Peraturan Direktur Jenderal Pajak Nomor PER-24/PJ/2012 sebagaimana telah diubah terakhir dengan Peraturan Direktur Jenderal Pajak Nomor PER-08/PJ/2013 tanggal 27 Maret 2013;",
+      "argumen_menang": "bahwa menurut Majelis, lampiran 3 angka 3 huruf c Peraturan Direktur Jenderal Pajak Nomor PER- 24/PJ/2012 sebagaimana telah diubah terakhir dengan Peraturan Direktur Jenderal Pajak Nomor PER-08/PJ/2013 tanggal 27 Maret 2013 mengatur bahwa “Nomor Seri Faktur Pajak digunakan untuk penerbitan Faktur Pajak dalam tahun yang sama “, dan tidak mengatur bahwa Nomor Seri Faktur Pajak tidak boleh digunakan sebelum Nomor Seri Faktur Pajak tersebut diterbitkan oleh KPP; bahwa menurut Majelis, berdasarkan Pasal 13 Undang-undang PPN, dan Peraturan Menteri Keuangan Nomor 151/PMK.03/2013 tidak ada mengatur pendelegasian wewenang kepada Direktur Jenderal Pajak untuk menerbitkan Peraturan atau Surat Edaran untuk mengatur bahwa penggunaan Nomor Seri Faktur Pajak yang mendahului tanggal penerbitan tanggal Nomor Seri Faktur Pajak, hanya dalam Pasal 13 ayat (6) Undang-undang PPN Direktur Jenderal Pajak diberi wewenang untuk dapat menetapkan dokumen tertentu yang kedudukannya dipersamakan dengan Faktur Pajak;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-28785": {
+      "case_id": "PP-PUT-28785",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_FORMAL_SURAT"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa menurut Majelis, penggunaan tanggal dan Nomor Seri Faktur Pajak sebelum tanggal dan Nomor Seri Faktur Pajak tersebut diterbitkan oleh KPP menurut Majelis secara substansi memenuhi persyaratan formal dan material sebagaimana dimaksud dalam ketentuan dalam Pasal 13 ayat (9) Undang-undang PPN dan penjelasannya; bahwa dengan demikian, Majelis berpendapat bahwa 2 (dua) Faktur Pajak yang disengketakan dan yang diterbitkan oleh Penggugat telah memenuhi ketentuan sebagaimana yang diatur dalam Pasal 13 ayat (1a), ayat (5), dan Pasal (9) Undang-undang PPN, Pasal 9 ayat (1), dan Pasal 10 ayat (1) Peraturan Menteri Keuangan Nomor 151/PMK.03/2013, dan Pasal 2, dan Pasal 5 Peraturan Direktur Jenderal Pajak Nomor PER-24/PJ/2012 sebagaimana telah diubah terakhir dengan Peraturan Direktur Jenderal Pajak Nomor PER-17/PJ/2014 tanggal 20 Juni 2014;",
+      "argumen_menang": "bahwa menurut Majelis, lampiran 3 angka 3 huruf c Peraturan Direktur Jenderal Pajak Nomor PER- 24/PJ/2012 sebagaimana telah diubah terakhir dengan Peraturan Direktur Jenderal Pajak Nomor PER-17/PJ/2014 tanggal 20 Juni 2014 mengatur bahwa “Nomor Seri Faktur Pajak digunakan untuk penerbitan Faktur Pajak dalam tahun yang sama “, dan tidak mengatur bahwa Nomor Seri Faktur Pajak tidak boleh digunakan sebelum Nomor Seri Faktur Pajak tersebut diterbitkan oleh KPP; bahwa menurut Majelis, berdasarkan Pasal 13 Undang-undang PPN, dan Peraturan Menteri Keuangan Nomor 151/PMK.03/2013 tidak ada mengatur pendelegasian wewenang kepada Direktur Jenderal Pajak untuk menerbitkan Peraturan atau Surat Edaran untuk mengatur bahwa penggunaan Nomor Seri Faktur Pajak yang mendahului tanggal penerbitan tanggal Nomor Seri Faktur Pajak, hanya dalam Pasal 13 ayat (6) Undang-undang PPN Direktur Jenderal Pajak diberi wewenang untuk dapat menetapkan dokumen tertentu yang kedudukannya dipersamakan dengan Faktur Pajak;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-29207": {
+      "case_id": "PP-PUT-29207",
+      "klaster": "pph_badan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_FAKTUR_PAJAK",
+        "FK_REKONSILIASI_BANK"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_FAKTUR",
+        "BUKTI_REKONSILIASI_BANK"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan fakta persidangan dan pertimbangan hukum tersebut diatas, Majelis berkesimpulan tidak terdapat penjualan kepada INI (INCO), NTS (USD) maupun PT HPFI yang belum dilaporkan oleh Pemohon Banding dan karenanya koreksi Peredaran Usaha sebesar Rp36.697.613.150,00 tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa sesuai PSAK 23 paragraf 13 tersebut di atas Pemohon Banding tidak mengakui pembayaran di muka atas pekerjaan yang belum diselesaikan dan Faktur Pajak terkait uang muka/termin I ini akan diakui pada tahun berikutnya yaitu pada tahun diselesaikannya pekerjaan; bahwa bila dilihat pada rincian uang muka (deffered Income) pada 31 Desember 2013, maka terlihat bahwa kontrak maintenance tersebut telah diakui sebagai pendapatan sesuai dengan pengerjaan maintenance yang telah dilakukan atau secara umum sesuai dengan periode kontrak maintenance;",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-30891": {
+      "case_id": "PP-PUT-30891",
+      "klaster": "pph_badan",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_OMZET_TRANSFER_PRICING"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian dan pertimbangan tersebut Majelis berpendapat koreksi Terbanding atas Peredaran Usaha sebesar Rp1.258.692.296,00 telah didasarkan pada ketentuan yang diatur dalam PER – 32/PJ/2011 Jo PER – 22/PJ/2013, oleh karena itu dipertahankan;",
+      "argumen_menang": "bahwa berdasarkan uraian dan pertimbangan sebagaimana diuraikan sebelumnya, Majelis berpendapat koreksi Terbanding atas Biaya Bunga pinjaman dari afiliasi sebesar Rp28.383.227.637,00 tidak didasarkan pada bukti yang kuat dan berkaitan serta tidak berlandaskan pada peraturan perundang-undangan perpajakan yang berlaku, sehingga harus dibatalkan;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-31291": {
+      "case_id": "PP-PUT-31291",
+      "klaster": "pph_potput",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PPH23"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan hasil uji bukti, transaksi jasa lain (selain deviden) sebesar Rp.109.105.933,00 dilakukan dengan lawan transaksi badan usaha yang ber-NPWP, sehingga Majelis berpendapat tarif yang benar adalah 2%, sehingga tarif 4% yang diterapkan Terbanding tidak tepat sehingga tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa berdasarkan hasil uji bukti, transaksi jasa lain (selain deviden) sebesar Rp.109.105.933,00 dilakukan dengan lawan transaksi badan usaha yang ber-NPWP, sehingga Majelis berpendapat tarif yang benar adalah 2%, sehingga tarif 4% yang diterapkan Terbanding tidak tepat sehingga tidak dapat dipertahankan;",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-33521": {
+      "case_id": "PP-PUT-33521",
+      "klaster": "pph_potput",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI"
+      ],
+      "fakta_kunci": [
+        "FK_REKONSILIASI_BANK",
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian tersebut di atas, Majelis berpendapat tidak terdapat cukup bukti untuk mengabulkan permohonan banding Pemohon Banding; bahwa oleh karenanya Majelis berkesimpulan koreksi Terbanding atas Penghasilan Neto Tahun Pajak 2010 sebesar Rp8.117.202.045 sudah sesuai dengan ketentuan perundang-undangan perpajakan yang berlaku sehingga tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-34474": {
+      "case_id": "PP-PUT-34474",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan hal-hal tersebut di atas, oleh karena atas pengembangan lahan plasma yang dilakukan oleh Pemohon Banding tidak mengakibatkan peralihan kepemilikan atau penguasaan dari petani plasma ke Pemohon Banding dan bahwa kepemilikan, penguasaan dan pemanfaatan atas lahan plasma masih berada pada petani plasma, maka koreksi Terbanding yang menetapkan Pemohon Banding sebagai subjek PBB terutang atas lahan plasma dengan nilai NJOP Tahun Pajak 2009 sebesar Rp130.817.500.000,00 tidak dapat dipertahankan sehingga Majelis berketetapan untuk mengabulkan seluruhnya banding Pemohon Banding;",
+      "argumen_menang": "bahwa Majelis berpendapat dengan adanya pola kemitraan dalam pengembangan lahan plasma, kepemilikan dan manfaat dari kebun plasma tersebut tetap ada pada petani plasma dan tidak beralih kepada Pemohon Banding;",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-34475": {
+      "case_id": "PP-PUT-34475",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan hal-hal tersebut di atas, oleh karena atas pengembangan lahan plasma yang dilakukan oleh Pemohon Banding tidak mengakibatkan peralihan kepemilikan atau penguasaan dari petani plasma ke Pemohon Banding dan bahwa kepemilikan, penguasaan dan pemanfaatan atas lahan plasma masih berada pada petani plasma, maka koreksi Terbanding yang menetapkan Pemohon Banding sebagai subjek PBB terutang atas lahan plasma dengan nilai NJOP Tahun Pajak 2010 sebesar Rp130.817.500.000,00 tidak dapat dipertahankan sehingga Majelis berketetapan untuk mengabulkan seluruhnya banding Pemohon Banding;",
+      "argumen_menang": "bahwa Majelis berpendapat dengan adanya pola kemitraan dalam pengembangan lahan plasma, kepemilikan dan manfaat dari kebun plasma tersebut tetap ada pada petani plasma dan tidak beralih kepada Pemohon Banding;",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-34476": {
+      "case_id": "PP-PUT-34476",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan hal-hal tersebut di atas, oleh karena atas pengembangan lahan plasma yang dilakukan oleh Pemohon Banding tidak mengakibatkan peralihan kepemilikan atau penguasaan dari petani plasma ke Pemohon Banding dan bahwa kepemilikan, penguasaan dan pemanfaatan atas lahan plasma masih berada pada petani plasma, maka koreksi Terbanding yang menetapkan Pemohon Banding sebagai subjek PBB terutang atas lahan plasma dengan nilai NJOP Tahun Pajak 2011 sebesar Rp.190.056.375.000,00 tidak dapat dipertahankan sehingga Majelis berketetapan untuk mengabulkan seluruhnya banding Pemohon Banding;",
+      "argumen_menang": "bahwa Majelis berpendapat dengan adanya pola kemitraan dalam pengembangan lahan plasma, kepemilikan dan manfaat dari kebun plasma tersebut tetap ada pada petani plasma dan tidak beralih kepada Pemohon Banding;",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-34477": {
+      "case_id": "PP-PUT-34477",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan hal-hal tersebut di atas, oleh karena atas pengembangan lahan plasma yang dilakukan oleh Pemohon Banding tidak mengakibatkan peralihan kepemilikan atau penguasaan dari petani plasma ke Pemohon Banding dan bahwa kepemilikan, penguasaan dan pemanfaatan atas lahan plasma masih berada pada petani plasma, maka koreksi Terbanding yang menetapkan Pemohon Banding sebagai subjek PBB terutang atas lahan plasma dengan nilai NJOP Tahun Pajak 2012 sebesar Rp187.328.725.000,00 tidak dapat dipertahankan sehingga Majelis berketetapan untuk mengabulkan seluruhnya banding Pemohon Banding;",
+      "argumen_menang": "bahwa Majelis berpendapat dengan adanya pola kemitraan dalam pengembangan lahan plasma, kepemilikan dan manfaat dari kebun plasma tersebut tetap ada pada petani plasma dan tidak beralih kepada Pemohon Banding;",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-34479": {
+      "case_id": "PP-PUT-34479",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "dengan tidak sebandingnya data pembanding sebagai bahan analisa penentuan Nilai Jual Obyek Pajak, dan dengan menetapkan besarnya Nilai Jual Obyek Pajak setiap tahun Majelis berkesimpulan penetapan Terbanding atas besarnya Nailai Jual Obyek Pajak atas nama Pemohon Banding sebesar Rp9.100,00/m2 tidak sesuai dengan ketentuan",
+      "argumen_menang": "Majelis berkesimpulan Nilai Jual Obyek Pajak untuk Bumi adalah sebesar Rp4.100,00 per m2 dan untuk Bangunan sebesar Rp3.100.000,00 per m2",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Data pembanding Terbanding dinilai tidak sejenis/sebanding dan kenaikan NJOP setiap tahun tanpa dasar; bumi diturunkan ke Rp4.100/m2, bangunan tetap Rp3.100.000/m2.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-35244": {
+      "case_id": "PP-PUT-35244",
+      "klaster": "pbb",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "- bahwa Terbanding dalam menghitung NJOP tanah telah melakukan sesuai dengan ketentuan SE 149/PJ/2010 tanggal 27 Desember 2010 yang merupakan petunjuk pelaksanaan atas Peraturan Direktur Jenderal Pajak Nomor Per-60/PJ/2010 Tentang Pengenaan Pajak Bumi Dan Bangunan Sektor Perkebunan; - bahwa Terbanding telah menyampaikan dokumen transaksi untuk menjadi dasar penghitungan NJOP tanah;",
+      "argumen_menang": "",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-35245": {
+      "case_id": "PP-PUT-35245",
+      "klaster": "pbb",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "- bahwa Terbanding dalam menghitung NJOP tanah telah melakukan sesuai dengan ketentuan SE-149/PJ/2010 tanggal 27 Desember 2010 yang merupakan petunjuk pelaksanaan atas Pertauran Direktur Jenderal Pajak Nomor Per-60/PJ/2010 Tentang Pengenaan Pajak Bumi Dan Bangunan Sektor Perkebunan; - bahwa Terbanding telah menyampaikan dokumen transaksi untuk menjadi dasar penghitungan NJOP tanah;",
+      "argumen_menang": "",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-35251": {
+      "case_id": "PP-PUT-35251",
+      "klaster": "pbb",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PBB_NJOP"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [],
+      "rasio_decidendi": "bahwa dengan demikian, Majelis berpendapat Nilai Jual Obyek Pajak PBB P3 menurut Terbanding sebesar Rp320.600.000.000,00, tetap dipertahankan sebesar Rp181.300.000.000,00, sedangkan sebesar Rp139.300.000.000,00 tidak dapat dipertahankan.",
+      "argumen_menang": "bahwa dengan demikian, Majelis berpendapat Nilai Jual Obyek Pajak PBB P3 menurut Terbanding sebesar Rp320.600.000.000,00, tetap dipertahankan sebesar Rp181.300.000.000,00, sedangkan sebesar Rp139.300.000.000,00 tidak dapat dipertahankan.",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Deepseek pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-36518": {
+      "case_id": "PP-PUT-36518",
+      "klaster": "pph_badan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_KREDIT_PAJAK",
+        "KOR_PPH23"
+      ],
+      "fakta_kunci": [
+        "FK_BUKTI_POTONG",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_POTONG"
+      ],
+      "rasio_decidendi": "Bahwa atas bukti-bukti/dokumen yang disampaikan oleh Pemohon Banding Majelis berkesimpulan, bahwa pemotongan atas PPh Pasal 23 tersebut dilakukan pada Tahun 2012 dan Tahun 2013, sehingga menurut Majelis sesuai dengan ketentuan Pasal 20 ayat (3) Undang-Undang PPh dan Pasal 16 Peraturan Pemerintah Nomor 94 Tahun 2010, bukti pemotongan tersebut dapat diperhitungkan sebagai kredit pajak pada Tahun Pajak 2012 dan 2013 bukan pada Tahun Pajak 2014. Oleh karena itu koreksi Terbanding atas kredit pajak PPh Pasal 23 Tahun Pajak 2014 sebesar Rp4.432.711.086,00 tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-36783": {
+      "case_id": "PP-PUT-36783",
+      "klaster": "pph_badan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_OMZET_TRANSFER_PRICING"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian dan pertimbangan tersebut, Majelis berpendapat dalam melaksanakan ketentuan Pasal 14 angka 3 butir (i) PKP2B antara Pemerintah Indonesia dengan Pemohon Banding, sejak tanggal 1 Januari 2010 Pemohon Banding berhak menerapkan Tarif Pajak Penghasilan Badan dengan Tarif tunggal sebesar 25% sebagaimana diatur dalam Pasal 17 Ayat (2a) Undang-undang Nomor 36 tahun 2008; bahwa berdasarkan uraian dan pertimbangan tersebut pada angka 1) dan 2) tersebut, Majelis berkesimpulan koreksi Terbanding atas penerapan Tarif Pajak Berjenjang, harus dibatalkan;",
+      "argumen_menang": "bahwa berdasarkan uraian tersebut, Majelis berpendapat bahwa Biaya Community Development yang dikeluarkan oleh Pemohon Banding merupakan biaya yang berhubungan langsung dengan kegiatan usaha Pemohon Banding sebagai Kontraktor PKP2B, dalam upayauntuk mendapatkan, menagih, dan memelihara penghasilan, sehingga dapat dikurangkan dari Penghasilan Bruto sebagaimana diatur dalam Lampiran F angka 7 PKP2B Jo. Pasal 6 Ayat (1) huruf a UU PPh; bahwa berdasarkan uraian dan pertimbangan tersebut, Majelis berkesimpulan koreksi Terbanding atas Biaya Community Development sebesar US$156,821,86 tidak didasarkan pada peraturan perundang-undangan perpajakan yang berlaku, sehingga harus dibatalkan seluruhnya;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-36792": {
+      "case_id": "PP-PUT-36792",
+      "klaster": "pph_badan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_OMZET_EKUALISASI",
+        "KOR_OMZET_TRANSFER_PRICING"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_REKONSILIASI_BANK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian dan pertimbangan tersebut, Majelis berpendapat dalam melaksanakan ketentuan Pasal 14 angka 3 butir (i) PKP2B antara Pemerintah Indonesia dengan Pemohon Banding, sejak tanggal 1 Januari 2010 Pemohon Banding berhak menerapkan Tarif Pajak Penghasilan Badan dengan Tarif tunggal sebesar 25% sebagaimana diatur dalam Pasal 17 Ayat (2a) Undang-undang Nomor 36 tahun 2008; bahwa berdasarkan uraian dan pertimbangan tersebut pada angka 1) dan 2) tersebut, Majelis berkesimpulan koreksi Terbanding atas penerapan Tarif Pajak Berjenjang, harus dibatalkan;",
+      "argumen_menang": "bahwa berdasarkan hasil pemeriksaan terhadap dokumen dan bukti-bukti tersebut, Majelis berpendapat atas penjualan ekspor sebesar US$7.767.410,59 telah dilaporkan oleh Pemohon Banding dalam SPT PPh Badan Tahun 2011, sesuai dengan realisasi ekspor yang didukung dengan bukti-bukti yang kuat dan berkaitan; bahwa dalam persidangan, Terbanding telah diberikan waktu yang cukup untuk menunjukkan bukti tertulis adanya hasil konfirmasi dari surveyor yang dijadikan dasar koreksi terhadap Peredaran Usaha oleh Terbanding;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-36811": {
+      "case_id": "PP-PUT-36811",
+      "klaster": "pph_badan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PENDAPATAN_LAIN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa dalam persidangan Pemohon Banding meskipun menyatakan bahwa harga jumlah pengalihan aset kepada PT SAI telah menggunakan harga wajar, namun dalam persidangan Pemohon Banding tidak memberikan penjelasan dan bukti-bukti tentang penentuan harga tersebut serta harga-harga pembanding yang sebanding, sehingga tidak dapat diketahui tentang kewajaran harga penyerahan aset Pemohon Banding kepada PT SAI; bahwa berdasarkan hal-hal tersebut di atas, Majelis berpendapat bahwa koreksi Terbanding atas jumlah Penghasilan Neto PPh Badan Tahun Pajak 2014 yang berasal dari koreksi atas Laba Penjualan Aset sebesar Rp42.559.854.455, tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "AKTIF",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37253": {
+      "case_id": "PP-PUT-37253",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PPH26",
+        "KOR_FORMAL_SURAT"
+      ],
+      "fakta_kunci": [
+        "FK_BUKTI_POTONG",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_POTONG",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa penerbitan STP oleh Tergugat atas kekurangan pokok PPh Pasal 26 berdasarkan Pasal 14 ayat (1) huruf a dan huruf b UU KUP adalah merupakan upaya penerapan hokum yang tidak tepat karena alasan sebagai berikut: a. bahwa penerbitan STP pada tahun 2017 untuk masa pajak pada tahun 2015 adalah bukan termasuk dalam penertian “tahun berjalan”; b. bahwa STP diterbitkan atas kekurangan pokok PPh sebagai akibat dari kesalahan penerapan tarif, bukan merupakan akibat kesalahan hitung atau kesalahan tulis dalam SPT;  bahwa Penggugat dalam SPT Pembetulan juga telah melampirkan formulir DGT 1 sebelum Tergugat melakukan pemeriksaan, sehingga Majelis berpendapat formulir DGT 1 masih bisa digunakan sebagai dokumen pelengkap yang dapa dipertimbangkan Tergugat dalam pemeriksaan;",
+      "argumen_menang": "bahwa tindakan Tergugat dengan tidak mengakui SPT Masa PPh Pasal 23/26 Masa Pajak Desember 2015 Pembetulan ke-1 yang disampaikan pada tanggal 16 Februari 2017 (dengan lampiran fotokopi Surat Keterangan Domisili atau Formulir DGT 1) tidak dibenarkan secara hukum karena terbukti Tergugat belum melakukan tindakan pemeriksaan sebagaimana diatur Pasal 8 ayat (1) UU KUP;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37254": {
+      "case_id": "PP-PUT-37254",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_FORMAL_SURAT"
+      ],
+      "fakta_kunci": [
+        "FK_TRANSFER_BUKTI",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa menurut Majelis, dengan demikian berdasarkan uraian tersebut, mengingat kewajiban perpajakan Penggugat yang harus dibayar Penggugat adalah terhitung sejak diterbitkan Putusan Pengadilan Pajak 7 Juli 2014 sampai dengan terbitnya Putusan Peninjauan Kembali MA a quo, maka Imbalan Bunga atas kelebihan pembayaran pajak sebagaimana diatur dalam Pasal 27 ayat (5c) UU KUP sebesar 2% (dua persen) per bulan untuk paling lama 24 (dua puluh empat) bulan adalah terhitung sejak Putusan Pengadilan Pajak a quo sampai dengan berlakunya Putusan Peninjauan Kembali MA a quo; bahwa Putusan Pengadilan Pajak a quo diterbitkan tanggal 7 Juli 2014, sedangkan Putusan Peninjauan Kembali Mahkamah Agung a quo diterbitkan tanggal 8 Juni 2017, sehingga perkiraan jangka waktu penghitungan imbalan bunga adalah 35 bulan;",
+      "argumen_menang": "bahwa menurut Majelis, mengingat Pasal 77 ayat (1) UU Pengadilan Pajak diatur bahwa (1) Putusan Pengadilan Pajak merupakan putusan akhir dan mempunyai kekuatan hukum tetap, dan Pasal 86 Pengadilan Pajak diatur bahwa Putusan Pengadilan Pajak langsung dapat dilaksanakan dengan tidak memerlukan lagi keputusan pejabat yang berwenang kecuali peraturan perundang-undangan mengatur lain, maka kewajiban pajak terutang dan wajib dibayar oleh Wajib Pajak adalah terhitung sejak berlakunya Putusan Pengadilan Pajak; bahwa menurut Majelis, dengan demikian terkait sengketa a quo, Majelis berkesimpulan atas kelebihan pembayaran pajak yang masih harus dibayar sebagaimana dimaksud dalam Surat Ketetapan Pajak Kurang Bayar (SKPKB) a quo dikembalikan dengan ditambah imbalan bunga sebesar 2% (dua persen) per bulan untuk paling lama 24 (dua puluh empat) bulan terhitung sejak Putusan Pengadilan Pajak yang terkait sampai dengan berlakunya Putusan Peninjauan Kembali MA a quo;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37255": {
+      "case_id": "PP-PUT-37255",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_FORMAL_SURAT"
+      ],
+      "fakta_kunci": [
+        "FK_TRANSFER_BUKTI",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa dengan demikian, Majelis berpendapat Obyek Gugatan a quo berkaitan dengan Imbalan Bunga atas kelebihan pembayaran Surat Tagihan Pajak Nomor: 00001/110/09/418/14 tanggal 15 September 2014 Masa Pajak Januari s.d. Desember 2009 sebesar Rp.1.775.771.395, yang merupakan Sanksi Administrasi berupa Denda sesuai Pasal 27 ayat (5d) UU KUP, bukan sanksi berdasarkan Pasal 14 ayat (4) dan/atau Pasal 19 ayat (1), dan atas STP a quo telah dibatalkan secara Jabatan oleh Tergugat dengan Keputusan Direktur Jenderal Pajak Nomor KEP-00543/NKEB/WPJ.08/2018 tanggal 2 Mei 2018 sehingga Majelis berpendapat Gugatan a quo tidak memenuhi kriteria pemenuhan Imbalan Bunga sebagaimana diatur berdasarkan ketentuan Pasal 27A ayat (1a) UU KUP dan Pasal 27A Ayat (2) UU KUP; bahwa dengan demikian, Majelis berpendapat Keputusan Tergugat yang menolak permohonan Imbalan Bunga a quo telah benar dan sesuai dengan ketentuan perundang- undangan yang berlaku dan Majelis berpendapat untuk menolak Gugatan Penggugat a quo;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37256": {
+      "case_id": "PP-PUT-37256",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_DALUWARSA"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_TERLAMBAT_LAPOR",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan fakta hukum dan peraturan perundang-undangan tersebut di atas, Majelis berpendapat: 1. PEB Nomor 000000-003170-20151113-000046 dengan persetujuan ekspor oleh pejabat yang berwenang dari Direktorat Jenderal Bea dan Cukai pada tanggal 13 November 2015 yang dilaporkan dalam SPT PPN Pembetulan ke-2 Masa Pajak Desember 2015 pada tanggal 29 April 2016, merupakan surat pembetulan sebagaimana diatur Pasal 8 ayat (1) UU KUP, 2. bahwa PEB Nomor 000000-003170-20151113-000046 tangal 13 November 2015 dilaporkan melalui SPT PPN Pembetulan ke-2 Masa Pajak Desember 2015 tidak sesuai dengan masa penerbitan Faktur Pajak, sehingga sudah tepat Tergugat mengenakan sanksi administrasi berupa denda sebesar 2% (dua persen) dari Dasar Pengenaan Pajak sesuai Pasal 14 ayat (4) UU KUP, PER-10/PP/2010 dan Peraturan Direktur Jenderal Pajak Nomor PER-25/PJ/2014 tentang Perubahan Kedua Atas Peraturan Direktur Jenderal Pajak Nomor PER-44/PJ/2010;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37257": {
+      "case_id": "PP-PUT-37257",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_SANKSI",
+        "KOR_DALUWARSA"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_TERLAMBAT_LAPOR",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan fakta hukum dan peraturan perundang-undangan tersebut di atas, Majelis berpendapat: 1. PEB Nomor 070000-001243-20160512-012066 dengan persetujuan ekspor oleh pejabat yang berwenang dari Direktorat Jenderal Bea dan Cukai pada tanggal 31 Mei 2016 yang dilaporkan dalam SPT PPN Pembetulan ke-1 Masa Pajak Mei 2016 pada tanggal 25 Juli 2017, bukan merupakan surat pembetulan sebagaimana diatur Pasal 8 ayat (1) UU KUP, 2. bahwa PEB Nomor 070000-001243-20160512-012066 tangal 31 Mei 2016 dilaporkan melalui SPT PPN Pembetulan ke-1 Masa Pajak Mei 2016 tidak sesuai dengan masa penerbitan Faktur Pajak, sehingga sudah tepat Tergugat mengenakan sanksi administrasi berupa denda sebesar 2% (dua persen) dari Dasar Pengenaan Pajak sesuai Pasal 14 ayat (4) UU KUP, PER-10/PP/2010 dan Peraturan Direktur Jenderal Pajak Nomor PER- 25/PJ/2014 tentang Perubahan Kedua atas Peraturan Direktur Jenderal Pajak Nomor PER- 44/PJ/2010;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37258": {
+      "case_id": "PP-PUT-37258",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PPN_MASUKAN",
+        "KOR_FORMAL_SURAT",
+        "KOR_DALUWARSA"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa Penggugat mengkerditkan Faktur Pajak nomor 010.003-15.41091456 tanggal 19 Agustus 2015 melalui pembetulan SPT Masa PPN Masa Pajak Oktober 2015 sehingga Penggugat telah mengkreditkan Pajak Masukan tersebut melalui pembetulan SPT Masa PPN bukan pada Masa Pajak yang bersangkutan sebagaimana diatur dalam Pasal 9 ayat (9) Undang-Undang PPN. Dengan demikian koreksi positif Tergugat atas Pajak Masukan yang Dapat Dikreditkan telah sesuai dengan Peraturan Perundang-undangan perpajakan yang berlaku;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37259": {
+      "case_id": "PP-PUT-37259",
+      "klaster": "kup_gugatan",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PPN_MASUKAN",
+        "KOR_FORMAL_SURAT",
+        "KOR_DALUWARSA"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa Penggugat mengkerditkan Faktur Pajak nomor 010.004-15.16367755 tanggal 22 Oktober 2015 melalui pembetulan SPT Masa PPN Masa Pajak Januari 2016 sehingga Penggugat telah mengkreditkan Pajak Masukan tersebut melalui pembetulan SPT Masa PPN bukan pada Masa Pajak yang bersangkutan sebagaimana diatur dalam Pasal 9 ayat (9) Undang-Undang PPN. Dengan demikian koreksi positif Tergugat atas Pajak Masukan yang Dapat Dikreditkan telah sesuai dengan Peraturan Perundang-undangan perpajakan yang berlaku",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Gemini pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37352": {
+      "case_id": "PP-PUT-37352",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian tersebut diatas, Majelis berkesimpulan bahwa Pemohon Banding tidak melakukan kegiatan usaha jasa perantara di bidang keasuransian oleh karenanya pendapatan diskon asuransi yang diterima oleh Pemohon Banding sebesar Rp.6.196.915.560,00 bukan merupakan imbalan atas penyerahan jasa yang terutang Pajak Pertambahan Nilai, dengan demikian Majelis berpendapat koreksi Terbanding atas Dasar Pengenaan Pajak Pajak Pertambahan Nilai atas Penyerahan yang PPN-nya harus dipungut sendiri berupa pendapatan diskon asuransi sebesar Rp.6.196.915.560,00 tidak benar karenanya tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa walaupun Pemohon Banding memperoleh selisih antara nilai premi yang ditagih dari Debutur (pelanggan) dengan nilai premi yang dibayarkan kepada perusahaan asuransi dan dicatat sebagai penghasilan diskon asuransi, namun tidak dapat diartikan bahwa diskon asuransi ini merupakan imbalan jasa perantara dari perusahaan asuransi karena selisih ini diperoleh sebagai bagian dari kegiatan pembiayaan yang merupakan satu paket;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37353": {
+      "case_id": "PP-PUT-37353",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan uraian tersebut diatas, Majelis berkesimpulan bahwa Pemohon Banding tidak melakukan kegiatan usaha jasa perantara di bidang keasuransian oleh karenanya pendapatan diskon asuransi yang diterima oleh Pemohon Banding sebesar Rp.6.369.583.912,00 bukan merupakan imbalan atas penyerahan jasa yang terutang Pajak Pertambahan Nilai, dengan demikian Majelis berpendapat koreksi Terbanding atas Dasar Pengenaan Pajak Pajak Pertambahan Nilai atas Penyerahan yang PPN-nya harus dipungut sendiri berupa pendapatan diskon asuransi sebesar Rp.6.369.583.912,00 tidak benar karenanya tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa walaupun Pemohon Banding memperoleh selisih antara nilai premi yang ditagih dari Debutur (pelanggan) dengan nilai premi yang dibayarkan kepada perusahaan asuransi dan dicatat sebagai penghasilan diskon asuransi, namun tidak dapat diartikan bahwa diskon asuransi ini merupakan imbalan jasa perantara dari perusahaan asuransi karena selisih ini diperoleh sebagai bagian dari kegiatan pembiayaan yang merupakan satu paket;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37354": {
+      "case_id": "PP-PUT-37354",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN",
+        "KOR_PPN_MASUKAN"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_REKONSILIASI_BANK",
+        "FK_TRANSFER_BUKTI"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa memperhatikan bukti-bukti dan dokumen tersebut diatas, maka seluruh penjualan atau peredaran bruto Pemohon Banding telah diakui oleh Terbanding, sehingga koreksi Terbanding terhadap Dasar Pengenaan Pajak PPN tidaklah tepat, sehingga Majelis berpendapat koreksi Negatif Terbanding atas Dasar Pengenaan Pajak sebesar (Rp11.160.370.628,00), tidak dapat dipertahankan.",
+      "argumen_menang": "bahwa berdasarkan bukti-bukti dan dokumen yang diserahkan Pemohon Banding, terbukti bahwa Pemohon Banding melakukan pembelian atau impor barang dari GWS Pty Ltd Australia, dan menjual barang tersebut kepada PT FI ;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37355": {
+      "case_id": "PP-PUT-37355",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN",
+        "KOR_PPN_MASUKAN"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_REKONSILIASI_BANK",
+        "FK_TRANSFER_BUKTI"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa memperhatikan bukti-bukti dan dokumen tersebut diatas, maka seluruh penjualan atau peredaran usaha bruto Pemohon Banding telah diakui oleh Terbanding, sehingga koreksi Terbanding terhadap Dasar Pengenaan Pajak PPN tidaklah tepat, sehingga Majelis berpendapat koreksi Negatip Terbanding atas Dasar Pengenaan Pajak sebesar (Rp8.365.118.344,00), tidak dapat dipertahankan.",
+      "argumen_menang": "bahwa berdasarkan bukti-bukti dan dokumen yang diserahkan Pemohon Banding, terbukti bahwa Pemohon Banding melakukan pembelian atau impor barang dari GWS Pty Ltd Australia, dan menjual barang tersebut kepada PT FI ;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37374": {
+      "case_id": "PP-PUT-37374",
+      "klaster": "ppn",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "Oleh karenanya koreksi Terbanding atas Reklas DPP Penyerahan yang PPN-nya tidak dipungut menjadi DPP Penyerahan Yang PPN-nya harus dipungut sendiri sebesar Rp191.761.250,00 tetap dipertahankan",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Selisih BKP yang dikirim vs diterima (BC 4.0) membuat reklas DPP menjadi PPN yang harus dipungut sendiri tetap dipertahankan; banding ditolak.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37375": {
+      "case_id": "PP-PUT-37375",
+      "klaster": "ppn",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "Oleh karenanya koreksi Terbanding atas Reklas DPP Penyerahan yang PPN-nya tidak dipungut menjadi DPP Penyerahan Yang PPN-nya harus dipungut sendiri sebesar Rp2.574.788,00 tetap dipertahankan",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Selisih BKP yang dikirim vs diterima (BC 4.0) membuat reklas DPP menjadi PPN yang harus dipungut sendiri tetap dipertahankan; banding ditolak.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37376": {
+      "case_id": "PP-PUT-37376",
+      "klaster": "ppn",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "Oleh karenanya koreksi Terbanding atas Reklas DPP Penyerahan yang PPN-nya tidak dipungut menjadi DPP Penyerahan Yang PPN-nya harus dipungut sendiri sebesar Rp43.225.325,00 tetap dipertahankan",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Selisih BKP yang dikirim vs diterima (BC 4.0) membuat reklas DPP menjadi PPN yang harus dipungut sendiri tetap dipertahankan; banding ditolak.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37378": {
+      "case_id": "PP-PUT-37378",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PPN_KELUARAN",
+        "KOR_PPN_MASUKAN"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan perjanjian Pemohon Banding dengan Suez Environment besarnya fee adalah 0,470 % dari net revenue PT PLJ; bahwa berdasarkan hal tersebut di atas maka besarnya fee baru dapat dihitung setelah tahun buku 2008 berakhir",
+      "argumen_menang": "Koreksi yang tidak dapat dipertahankan Rp 343.501.559,00",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. PPN Keluaran: fee baru dapat dihitung setelah tahun buku, tagihan September 2008 diterima; DPP turun. PPN Masukan sewa mobil tetap dikoreksi karena tidak terbukti terkait 3M.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37425": {
+      "case_id": "PP-PUT-37425",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_REKONSILIASI_BANK",
+        "FK_TRANSFER_BUKTI"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan pemeriksaan tersebut di atas, Majelis berpendapat bahwa nilai transaksi barang impor yang diberitahukan Pemohon Banding dalam PIB Nomor 119722 tanggal 18 Maret 2017 sebesar CIF AUD68,932.01 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-3999/KPU.01/2017 tanggal 19 Juni 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP-007300/NOTUL/KPU-TP/BD.02/2017 tanggal 14 April 2017 sebesar CIF USD76,447.75 tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa berdasarkan pemeriksaan Majelis terhadap Surat Permohonan Trust Receipt Nomor 114/FIN-ABU/VI/2017 tanggal 7 Juni 2017 dan Bukti Pengeluaran Kas/Bank tanggal 8 Juni 2017 diketahui bahwa Pemohon Banding telah melakukan pembayaran sebesar AUD301,405.64 kepada supplier Agricomm Trading Australia, Pty., Ltd., pada tanggal 6 Juni 2017 pada kurs AUD1.00 = Rp10.027,62 sehingga setara dengan Rp3.022.381.224,00, keterangan: Payment Invoice No. 58578, 58579, dan 58936; bahwa berdasarkan pemeriksaan Majelis terhadap Rekening Koran Bank Mandiri an. Pemohon Banding, Account Nomor 101-00-0720277-1, currency: AUD, periode bulan Juni 2017 diketahui bahwa pihak bank telah mencatat mutasi debit pada rekening Pemohon Banding pada tanggal 6 Juni 2017 sebesar AUD301,405.64 Keterangan: Setoran ke GL IF106TNL001185;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37426": {
+      "case_id": "PP-PUT-37426",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_REKONSILIASI_BANK",
+        "FK_TRANSFER_BUKTI"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan pemeriksaan tersebut di atas, Majelis berpendapat bahwa nilai transaksi barang impor yang diberitahukan Pemohon Banding dalam PIB Nomor 164317 tanggal 13 April 2017 sebesar CIF AUD66,093.39 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP- 4013/KPU.01/2017 tanggal 19 Juni 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP- 007302/NOTUL/KPU-TP/BD.02/2017 tanggal 14 April 2017 sebesar CIF AUD76,734.9913 tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa berdasarkan pemeriksaan Majelis terhadap Rekening Koran Bank Mandiri an. Pemohon Banding, Account Nomor 101-00-0720277-1, currency: AUD, periode bulan Juni 2017 diketahui bahwa pihak bank telah mencatat mutasi debit pada rekening Pemohon Banding pada tanggal 6 Juni 2017 sebesar AUD304,684.89 Keterangan: IF106TNL001168CTO.TOI/4051/2017;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37427": {
+      "case_id": "PP-PUT-37427",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa Majelis telah meminta kepada Pemohon Banding untuk menyampaikan data pembukuan terkait transaksi barang impor dimaksud, namun sampai dengan persidangan dinyatakan cukup Pemohon Banding hanya menyerahkan General Ledger dan Buku Hutang; bahwa berdasarkan pemeriksaan tersebut di atas, Majelis berpendapat bahwa Pemohon Banding tidak dapat membuktikan kebenaran nilai transaksi barang impor yang diberitahukan dalam PIB Nomor 182144 tanggal 26 April 2017 sebesar CIF AUD86,856.56 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-4143/KPU.01/2017 tanggal 20 Juni 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP-008188/NOTUL/KPU-TP/BD.02/2017 tanggal 27 April 2017 sebesar CIF AUD92,390.12 tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37428": {
+      "case_id": "PP-PUT-37428",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa berdasarkan pemeriksaan Majelis terhadap dokumen-dokumen transaksi yang dilampirkan di dalam persidangan diketahui bahwa Pemohon Banding tidak menyerahkan bukti- bukti pembayaran Bukti Pengekuaran Kas/Bank, Permohonan Trust Receipt, dan Rekening Koran namun hanya menyerahkan Sales Contract, Commercial Invoice, Bill of Lading, Polis Asuransi, Form AANZ, serta General Ledger dan Buku Hutang, sehingga tidak diketahui rincian pembayaran dan tujuan pembayarannya; bahwa berdasarkan pemeriksaan tersebut di atas, Majelis berpendapat bahwa Pemohon Banding tidak dapat membuktikan kebenaran nilai transaksi barang impor yang diberitahukan dalam PIB Nomor 182134 tanggal 26 April 2017 sebesar CIF AUD35,335.19 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-4142/KPU.01/2017 tanggal 20 Juni 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP-008216/NOTUL/KPU-TP/BD.02/2017 tanggal 27 April 2017 sebesar CIF AUD38,281.41 tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37429": {
+      "case_id": "PP-PUT-37429",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "TOLAK",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_PEMBUKUAN_TIDAK_LENGKAP",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa Majelis telah meminta kepada Pemohon Banding untuk menyampaikan data pembukuan terkait transaksi barang impor dimaksud, namun sampai dengan persidangan dinyatakan cukup Pemohon Banding hanya menyerahkan General Ledger dan Buku Hutang; bahwa berdasarkan pemeriksaan tersebut di atas, Majelis berpendapat bahwa Pemohon Banding tidak dapat membuktikan kebenaran nilai transaksi barang impor yang diberitahukan dalam PIB Nomor 192000 tanggal 2 Mei 2017 sebesar CIF AUD95,580.86 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-4156/KPU.01/2017 tanggal 20 Juni 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam SPTNP Nomor SPTNP- 008713/NOTUL/KPU-TP/BD.02/2017 tanggal 3 Mei 2017 sebesar CIF AUD106,335.91 tetap dipertahankan;",
+      "argumen_menang": "",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37431": {
+      "case_id": "PP-PUT-37431",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_ADA_PEMBUKUAN",
+        "FK_REKONSILIASI_BANK",
+        "FK_TRANSFER_BUKTI"
+      ],
+      "bukti_penentu": [
+        "BUKTI_PEMBUKUAN",
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa ketentuan dalam Peraturan Menteri Keuangan Nomor: 160/PMK.04/2010 tanggal 1 September 2010 sebagaimana telah diubah dengan Peraturan Menteri Keuangan Nomor 34/PMK.04/2016 tanggal 03 Maret 2016 Pasal 13 dan 14 tidak mengatur harga satuan yang diambil dari internet sehingga penetapan Terbanding tidak sesuai dengan Peraturan Menteri Keuangan Nomor: 160/PMK.04/2010 a quo;",
+      "argumen_menang": "bahwa berdasarkan pemeriksaan Majelis terhadap Aplikasi for Fund Transfer BCA tanggal 16 Agustus 2017 diketahui bahwa Pemohon Banding melakukan pembayaran sebesar USD28,097.30, kepada supplier P. P. J Machinery Limited Partnership pada kurs USD1.00 = Rp13.380,00 sehingga total pembayaran setara dengan Rp375.941.874,00 dan dikenakan biaya bank sebesar Rp50.000,00 sehingga total sebesar Rp375.991.874,00; bahwa berdasarkan pemeriksaan Majelis terhadap Rekening Koran BCA, an. Pemohon Banding, Rekening Nomor 6840228051 periode bulan Agustus 2017, currency IDR diketahui bahwa pada tanggal 16 Agustus 2017 pihak Bank BCA telah mencatat mutasi debit sebesar Rp375.991.874,00, keterangan: Tarikan Tunai 0414966-0;",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37432": {
+      "case_id": "PP-PUT-37432",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SELURUHNYA",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_TRANSFER_BUKTI",
+        "FK_REKONSILIASI_BANK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_REKONSILIASI_BANK",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa dengan demikian nilai pabean yang diberitahukan dalam PIB Nomor: 249898 tanggal 5 Juni 2017 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-5936/KPU.01/2017 tanggal 6 September 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP- 013611/NOTUL/KPU-TP/BD.02/2017 tanggal 4 Juli 2017 sebesar CIF CNY504,882.98 tidak dapat dipertahankan;",
+      "argumen_menang": "bahwa dengan demikian nilai pabean yang diberitahukan dalam PIB Nomor: 249898 tanggal 5 Juni 2017 merupakan harga yang sebenarnya atau yang seharusnya dibayar, sehingga penetapan yang dilakukan oleh Terbanding dengan Keputusan Nomor KEP-5936/KPU.01/2017 tanggal 6 September 2017, tentang Penetapan yang dilakukan oleh Pejabat Bea dan Cukai dalam Surat Penetapan Tarif dan/atau Nilai Pabean (SPTNP) Nomor SPTNP- 013611/NOTUL/KPU-TP/BD.02/2017 tanggal 4 Juli 2017 sebesar CIF CNY504,882.98 tidak dapat dipertahankan;",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "Dipakai draf Deepseek pilihan reviewer.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37433": {
+      "case_id": "PP-PUT-37433",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa oleh karenanya Majelis berpendapat, penetapan Tarif dan Nilai Pabean untuk 64 jenis barang berupa (alat-alat listrik, barang-barang dari plastic, alat-alat tulis, dll.) negara asal China, oleh Pejabat Kantor Pelayanan Utama Bea dan Cukai Tipe A Tanjung Priok sesuai SPTNP Nomor SPTNP-017041/NOTUL/KPU-TP/BD.02/2017 tanggal 11 Agustus 2017 yang ditetapkan lain dengan Keputusan Terbanding Nomor KEP-7471/KPU.01/2017 tanggal 20 Oktober 2017 tidak seluruhnya dapat dipertahankan;",
+      "argumen_menang": "bahwa menurut pemeriksaan Majelis, semua PIB yang digunakan sebagai pembanding tidak memenuhi ketentuan Pasal 11 Ayat (2) huruf b, yaitu spesifikasi barang pembanding SEKRETARIATPENGADILAN PAJAK tidak ada (tidak jelas), hanya persamaan nama, sehingga menghasilkan penetapan yang tidak pasti, dan untuk itu Majelis mengembalikan ke Nilai Pabean yang diberitahukan di dalam PIB Nomor 328696 tanggal 27 Juli 2017.",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37434": {
+      "case_id": "PP-PUT-37434",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa uraian jenis barang pada kolom 7 SKA yang menyebut: \"Five Hundred And Sixty Two (562) Rolls Of 100% Polyester Grey Fabrics 86-90 GSM Width 242-245 Cm Type Of Goods: Grey Fabric\" dengan origin criteria pada kolom 8 \"WO\" yang berbeda dengan Laporan Hasil Pengujian dan Identifikasi Barang Nomor LHPIB-663/WBC.07/BPIB.0301/2017 tanggal 1 Agustus 2017 yang menyimpulkan: \"Contoh uji merupakan kain tenunan lainnya dari serat stapel sintetik jenis polyester (66,54%) dicampur terutama atau semata-mata dengan filamen buatan jenis polyester (33,46%), dikelantang, dengan berat 97,06 Gram/M2, yaitu berbeda gramasinya, tidak menyebabkan origin criteria-nya diragukan.",
+      "argumen_menang": "bahwa importasi yang diberitahukan dengan PIB Nomor 308484 tanggal 17 Juli 2017 dilengkapi dengan Form E Nomor Nomor E171303002730020 tanggal 5 Juli 2017 dan berdasarkan Peraturan Menteri Keuangan Nomor 26/PMK.010/2017 tentang Penetapan Tarif Bea Masuk Dalam Rangka Asean-China Free Trade Area (ACFTA) pembebanan bea masuk untuk pos tarif 5515.12.00 adalah 0%.",
+      "rezim_hukum": "DICABUT",
+      "annotator": "AI:gemini",
+      "reviewer": "AUTO",
+      "catatan": "auto-accept (dua provider sepakat)",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37441": {
+      "case_id": "PP-PUT-37441",
+      "klaster": "ppn",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_PPN_MASUKAN"
+      ],
+      "fakta_kunci": [
+        "FK_FAKTUR_PAJAK",
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_FAKTUR",
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa mengingat atas koreksi Pajak Masukan dapat ditelusuri arus uang dan arus barangnya, maka Majelis berpendapat koreksi Terbanding atas Pajak Masukan sebesar Rp.6.000.000,00 tidak dapat dipertahankan",
+      "argumen_menang": "bahwa berdasarkan pemeriksaan dalam persidangan, Majelis berkesimpulan untuk mengabulkan sebagian permohonan banding Pemohon Banding",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Koreksi PPN Masukan Rp8.345.470 tidak dapat dipertahankan karena arus uang/barang terbukti; koreksi kompensasi Rp195.309.013 tetap.",
+      "sumber": "ai_assisted"
+    },
+    "PP-PUT-37510": {
+      "case_id": "PP-PUT-37510",
+      "klaster": "kepabeanan_cukai",
+      "amar_kategori": "KABUL_SEBAGIAN",
+      "jenis_koreksi": [
+        "KOR_NILAI_PABEAN"
+      ],
+      "fakta_kunci": [
+        "FK_SURAT_KEPUTUSAN"
+      ],
+      "bukti_penentu": [
+        "BUKTI_LAIN"
+      ],
+      "rasio_decidendi": "bahwa menurut Majelis karena barang impor telah dilengkapi persyaratan preferensi tarif AC-FTA berupa Surat Keterangan Asal (SKA) Form E yang menjelaskan identitas barangnya, telah dicap/stempel, telah ditandatangani oleh Pejabat berwenang China, dan telah dikeluarkan dari Negara China dan dokumen pengangkut berupa Bill of Lading juga diterbitkan dari Negara China yang memuat barang impor berasal dari negara China, oleh karenanya Majelis berpendapat bahwa Form E tersebut adalah sah dan mempunyai hak untuk mendapat preferensi tarif bea masuk",
+      "argumen_menang": "pos tarif 6402.99.90 (pos 1-4 dan pos 6-11 ) dengan pembebanan bea masuk 0% (ACFTA) dan pos tarif 6401.92.00 (pos 12-13) dengan pembebanan bea masuk 15% (ACFTA)",
+      "rezim_hukum": "DIUBAH",
+      "annotator": "AI+manusia",
+      "reviewer": "Fatih",
+      "catatan": "PDF asli diingest. Form E sah sehingga preferensi ACFTA diberikan; pos 5 diklasifikasikan ke 6401.99.90 dengan BM 5%. Tagihan turun dari Rp50.660.000 menjadi Rp1.040.000.",
+      "sumber": "ai_assisted"
+    }
+  },
+  "taxonomy_version": "1.1",
+  "frozen_at": "2026-12-12T06:45:00.258730+00:00",
+  "frozen_by": "Fatih",
+  "rejected": 7,
+  "checksum_sha256": "885ad8688c3933f9a5120f5f3a96b1b052489a24d7dbee8f59cd4467891285d9",
+  "catatan": "60 kasus diputuskan: 53 diterima, 7 ditolak. Anotasi AI-assisted; seluruh kasus review sudah diputuskan manusia. Sampling auto-accept 6 kasus diperiksa otomatis; sign-off manusia tetap dicatat di laporan QA."
+}

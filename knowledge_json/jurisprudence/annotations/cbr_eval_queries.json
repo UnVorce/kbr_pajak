@@ -1,0 +1,198 @@
+[
+  {
+    "id": "Q01",
+    "query": "PPN atas reklasifikasi DPP penyerahan ke Kawasan Berikat yang semula tidak dipungut menjadi harus dipungut sendiri karena selisih jumlah barang dengan BC 4.0",
+    "klaster": "ppn",
+    "kor": ["KOR_PPN_KELUARAN"],
+    "fk": ["FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-37374": 2, "PP-PUT-37375": 2, "PP-PUT-37376": 2}
+  },
+  {
+    "id": "Q02",
+    "query": "Pajak Masukan atas sewa mobil yang tidak terbukti berhubungan langsung dengan kegiatan usaha dan tidak didukung surat tugas",
+    "klaster": "ppn",
+    "kor": ["KOR_PPN_MASUKAN"],
+    "fk": ["FK_FAKTUR_PAJAK", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-37378": 2, "PP-PUT-37441": 2, "PP-PUT-37258": 1, "PP-PUT-37259": 1}
+  },
+  {
+    "id": "Q03",
+    "query": "Koreksi PPN Keluaran atas pendapatan diskon asuransi yang diterima perusahaan pembiayaan",
+    "klaster": "ppn",
+    "kor": ["KOR_PPN_KELUARAN"],
+    "fk": ["FK_ADA_PEMBUKUAN", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-37352": 2, "PP-PUT-37353": 2, "PP-PUT-37354": 1, "PP-PUT-37355": 1}
+  },
+  {
+    "id": "Q04",
+    "query": "Pengkreditan Pajak Masukan atas PEB ekspor yang dilaporkan tidak sesuai masa pajak dan sanksi denda 2 persen",
+    "klaster": "kup_gugatan",
+    "kor": ["KOR_SANKSI", "KOR_DALUWARSA"],
+    "fk": ["FK_FAKTUR_PAJAK", "FK_TERLAMBAT_LAPOR", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-37256": 2, "PP-PUT-37257": 2, "PP-PUT-37258": 1, "PP-PUT-37259": 1}
+  },
+  {
+    "id": "Q05",
+    "query": "Koreksi peredaran usaha karena hubungan istimewa dan transfer pricing pada perusahaan grup",
+    "klaster": "pph_badan",
+    "kor": ["KOR_OMZET_TRANSFER_PRICING"],
+    "fk": ["FK_ADA_PEMBUKUAN", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-30891": 2, "PP-PUT-36783": 2, "PP-PUT-36792": 2}
+  },
+  {
+    "id": "Q06",
+    "query": "Selisih ekualisasi peredaran usaha SPT PPh badan dengan data bank dan SPT PPN",
+    "klaster": "pph_badan",
+    "kor": ["KOR_OMZET_EKUALISASI"],
+    "fk": ["FK_ADA_PEMBUKUAN", "FK_REKONSILIASI_BANK"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-29207": 2, "PP-PUT-33521": 2, "PP-PUT-36792": 1}
+  },
+  {
+    "id": "Q07",
+    "query": "Biaya promosi dan jamuan tanpa daftar nominatif sehingga tidak dapat dibebankan",
+    "klaster": "pph_badan",
+    "kor": ["KOR_BIAYA_PROMOSI"],
+    "fk": ["FK_PEMBUKUAN_TIDAK_LENGKAP", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-2518": 2, "PP-PUT-10487": 1}
+  },
+  {
+    "id": "Q08",
+    "query": "Kredit pajak PPh Pasal 23 yang dipotong pada tahun pajak berbeda dengan tahun pengkreditan",
+    "klaster": "pph_badan",
+    "kor": ["KOR_KREDIT_PAJAK", "KOR_PPH23"],
+    "fk": ["FK_BUKTI_POTONG", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-36518": 2, "PP-PUT-26018": 1}
+  },
+  {
+    "id": "Q09",
+    "query": "Laba penjualan aset mesin yang dikoreksi sebagai penghasilan lain di luar usaha",
+    "klaster": "pph_badan",
+    "kor": ["KOR_PENDAPATAN_LAIN"],
+    "fk": ["FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-36811": 2, "PP-PUT-25989": 1, "PP-PUT-26018": 1}
+  },
+  {
+    "id": "Q10",
+    "query": "WP orang pribadi distributor memakai Norma Penghitungan Neto padahal peredaran bruto melebihi Rp600 juta dan pembukuan tidak memadai",
+    "klaster": "pph_potput",
+    "kor": ["KOR_METODE_NORMA_PEMBUKUAN"],
+    "fk": ["FK_PEMBUKUAN_TIDAK_LENGKAP"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-10487": 2, "PP-PUT-20158": 1, "PP-PUT-28750": 1, "PP-PUT-28751": 1}
+  },
+  {
+    "id": "Q11",
+    "query": "Tanah atas nama WP orang pribadi tetapi pembelian dibiayai dan aset dicatat oleh perusahaan atau pihak lain",
+    "klaster": "pph_potput",
+    "kor": ["KOR_PENDAPATAN_LAIN"],
+    "fk": ["FK_TRANSFER_BUKTI", "FK_ASET_TERCATAT_PIHAK_LAIN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-13147": 2, "PP-PUT-26019": 2, "PP-PUT-25989": 1}
+  },
+  {
+    "id": "Q12",
+    "query": "Koreksi penghasilan neto orang pribadi berdasarkan catatan penerimaan uang dan data bank",
+    "klaster": "pph_potput",
+    "kor": ["KOR_OMZET_EKUALISASI"],
+    "fk": ["FK_PEMBUKUAN_TIDAK_LENGKAP", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-20158": 2, "PP-PUT-28750": 2, "PP-PUT-28751": 2, "PP-PUT-33521": 1}
+  },
+  {
+    "id": "Q13",
+    "query": "Koreksi penghasilan lain dan sanksi administrasi pada WP orang pribadi",
+    "klaster": "pph_potput",
+    "kor": ["KOR_PENDAPATAN_LAIN", "KOR_SANKSI"],
+    "fk": ["FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-25989": 2, "PP-PUT-26018": 2, "PP-PUT-28750": 1, "PP-PUT-28751": 1}
+  },
+  {
+    "id": "Q14",
+    "query": "Koreksi NJOP PBB sektor perkebunan karena data pembanding dianggap tidak sejenis atau tidak sebanding",
+    "klaster": "pbb",
+    "kor": ["KOR_PBB_NJOP"],
+    "fk": ["FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-34479": 2, "PP-PUT-35244": 2, "PP-PUT-35245": 2, "PP-PUT-35251": 2,
+      "PP-PUT-34474": 1, "PP-PUT-34475": 1, "PP-PUT-34476": 1, "PP-PUT-34477": 1
+    }
+  },
+  {
+    "id": "Q15",
+    "query": "NJOP PBB atas lahan plasma yang dikembangkan perusahaan inti dan tidak mengalihkan kepemilikan",
+    "klaster": "pbb",
+    "kor": ["KOR_PBB_NJOP"],
+    "fk": ["FK_ADA_PEMBUKUAN", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-34474": 2, "PP-PUT-34475": 2, "PP-PUT-34476": 2, "PP-PUT-34477": 2
+    }
+  },
+  {
+    "id": "Q16",
+    "query": "Penetapan nilai pabean atas impor daging beku dari Australia dengan data pembanding yang berbeda",
+    "klaster": "kepabeanan_cukai",
+    "kor": ["KOR_NILAI_PABEAN"],
+    "fk": ["FK_ADA_PEMBUKUAN", "FK_REKONSILIASI_BANK", "FK_TRANSFER_BUKTI"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-37425": 2, "PP-PUT-37426": 2, "PP-PUT-37427": 1,
+      "PP-PUT-37428": 1, "PP-PUT-37429": 1
+    }
+  },
+  {
+    "id": "Q17",
+    "query": "Penetapan nilai pabean atas impor barang elektronik dan mesin dengan bukti transfer serta rekonsiliasi bank",
+    "klaster": "kepabeanan_cukai",
+    "kor": ["KOR_NILAI_PABEAN"],
+    "fk": ["FK_TRANSFER_BUKTI", "FK_REKONSILIASI_BANK"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-37431": 2, "PP-PUT-37432": 2, "PP-PUT-37433": 1, "PP-PUT-37434": 1
+    }
+  },
+  {
+    "id": "Q18",
+    "query": "Preferensi tarif ACFTA dengan Form E dan direct consignment pada impor barang dari China",
+    "klaster": "kepabeanan_cukai",
+    "kor": ["KOR_NILAI_PABEAN"],
+    "fk": ["FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {"PP-PUT-37510": 2, "PP-PUT-37433": 1, "PP-PUT-37434": 1}
+  },
+  {
+    "id": "Q19",
+    "query": "Gugatan atas sanksi administrasi, daluwarsa penetapan, dan pengurangan STP",
+    "klaster": "kup_gugatan",
+    "kor": ["KOR_SANKSI", "KOR_DALUWARSA"],
+    "fk": ["FK_FAKTUR_PAJAK", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-37255": 2, "PP-PUT-37256": 2, "PP-PUT-37257": 2,
+      "PP-PUT-37258": 2, "PP-PUT-37259": 2, "PP-PUT-28784": 1, "PP-PUT-28785": 1
+    }
+  },
+  {
+    "id": "Q20",
+    "query": "Permohonan imbalan bunga atas kelebihan pembayaran pajak setelah putusan Pengadilan Pajak",
+    "klaster": "kup_gugatan",
+    "kor": ["KOR_FORMAL_SURAT", "KOR_SANKSI"],
+    "fk": ["FK_TRANSFER_BUKTI", "FK_SURAT_KEPUTUSAN"],
+    "regulasi": [],
+    "relevant": {
+      "PP-PUT-37254": 2, "PP-PUT-37255": 1,
+      "PP-PUT-28784": 1, "PP-PUT-28785": 1
+    }
+  }
+]

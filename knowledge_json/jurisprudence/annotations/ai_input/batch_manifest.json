@@ -1,0 +1,47 @@
+{
+  "total_batch": 6,
+  "batches": [
+    {
+      "batch": "batch_01",
+      "klaster": "kepabeanan_cukai",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_01.json",
+      "prompt": "config/prompts/cbr_annotate_batch_01.md"
+    },
+    {
+      "batch": "batch_02",
+      "klaster": "kup_gugatan",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_02.json",
+      "prompt": "config/prompts/cbr_annotate_batch_02.md"
+    },
+    {
+      "batch": "batch_03",
+      "klaster": "pbb",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_03.json",
+      "prompt": "config/prompts/cbr_annotate_batch_03.md"
+    },
+    {
+      "batch": "batch_04",
+      "klaster": "pph_badan",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_04.json",
+      "prompt": "config/prompts/cbr_annotate_batch_04.md"
+    },
+    {
+      "batch": "batch_05",
+      "klaster": "pph_potput",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_05.json",
+      "prompt": "config/prompts/cbr_annotate_batch_05.md"
+    },
+    {
+      "batch": "batch_06",
+      "klaster": "ppn",
+      "jumlah": 10,
+      "input": "knowledge_json/jurisprudence/annotations/ai_input/batch_06.json",
+      "prompt": "config/prompts/cbr_annotate_batch_06.md"
+    }
+  ]
+}

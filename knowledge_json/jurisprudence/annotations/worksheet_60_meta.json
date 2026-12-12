@@ -13,6 +13,6 @@
     "KABUL_SEBAGIAN": 15,
     "KABUL_SELURUHNYA": 24
   },
-  "taxonomy_version": "1.0",
+  "taxonomy_version": "1.1",
   "worksheet": "data/jurisprudence/annotations/worksheet_60.csv"
 }

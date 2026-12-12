@@ -1,0 +1,1510 @@
+{
+  "generated_at": "2026-12-12T06:46:20.708368+00:00",
+  "cases": 53,
+  "formula": {
+    "stage1": "0.70 bm25 + 0.20 klaster + 0.10 regulasi",
+    "full": "0.20 klaster + 0.30 wupalmer + 0.25 idf_jaccard_fk + 0.10 regulasi + 0.15 bm25; x0.85 rezim DICABUT/DIUBAH"
+  },
+  "loo": {
+    "queries": 53,
+    "stage1_p3": 0.9182,
+    "full_p3": 0.9811,
+    "stage1_ndcg3": 0.8152,
+    "full_ndcg3": 0.9172,
+    "stage1_mrr": 0.9686,
+    "full_mrr": 1.0
+  },
+  "queries20": {
+    "queries": 20,
+    "stage1_p3": 0.5833,
+    "full_p3": 0.8,
+    "stage1_ndcg3": 0.6337,
+    "full_ndcg3": 0.8917,
+    "stage1_mrr": 0.75,
+    "full_mrr": 1.0
+  },
+  "loo_rows": [
+    {
+      "query": "PP-PUT-10487",
+      "relevant": 5,
+      "stage1_top3": [
+        "PP-PUT-13147",
+        "PP-PUT-20158",
+        "PP-PUT-26019"
+      ],
+      "full_top3": [
+        "PP-PUT-20158",
+        "PP-PUT-28750",
+        "PP-PUT-28751"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.2960819109658652,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 0.5,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-13147",
+      "relevant": 6,
+      "stage1_top3": [
+        "PP-PUT-10487",
+        "PP-PUT-20158",
+        "PP-PUT-26018"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-26019",
+        "PP-PUT-25989"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.15969697161989949,
+      "full_ndcg3": 0.8821211986607034,
+      "stage1_mrr": 0.3333333333333333,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-20158",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-26019",
+        "PP-PUT-13147"
+      ],
+      "full_top3": [
+        "PP-PUT-28750",
+        "PP-PUT-28751",
+        "PP-PUT-33521"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.38268031849431083,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-2518",
+      "relevant": 5,
+      "stage1_top3": [
+        "PP-PUT-36783",
+        "PP-PUT-36792",
+        "PP-PUT-30891"
+      ],
+      "full_top3": [
+        "PP-PUT-36811",
+        "PP-PUT-10487",
+        "PP-PUT-36783"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 0.7039180890341347,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-25989",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-26019",
+        "PP-PUT-26018",
+        "PP-PUT-20158"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-28750",
+        "PP-PUT-28751"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8826803184943108,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-26018",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-26019",
+        "PP-PUT-20158",
+        "PP-PUT-13147"
+      ],
+      "full_top3": [
+        "PP-PUT-26019",
+        "PP-PUT-36811",
+        "PP-PUT-25989"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-26019",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-20158",
+        "PP-PUT-25989"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-13147",
+        "PP-PUT-25989"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8519590445170673,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-28750",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-28751",
+        "PP-PUT-33521",
+        "PP-PUT-25989"
+      ],
+      "full_top3": [
+        "PP-PUT-28751",
+        "PP-PUT-20158",
+        "PP-PUT-33521"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8826803184943108,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-28751",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-28750",
+        "PP-PUT-26019",
+        "PP-PUT-25989"
+      ],
+      "full_top3": [
+        "PP-PUT-28750",
+        "PP-PUT-20158",
+        "PP-PUT-26018"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.8826803184943108,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-28784",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-28785",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "full_top3": [
+        "PP-PUT-28785",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-28785",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-28784",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "full_top3": [
+        "PP-PUT-28784",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-29207",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-36792",
+        "PP-PUT-30891",
+        "PP-PUT-36811"
+      ],
+      "full_top3": [
+        "PP-PUT-36792",
+        "PP-PUT-30891",
+        "PP-PUT-36783"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.6993694869720469,
+      "full_ndcg3": 0.8322824782867448,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-30891",
+      "relevant": 6,
+      "stage1_top3": [
+        "PP-PUT-36792",
+        "PP-PUT-36783",
+        "PP-PUT-2518"
+      ],
+      "full_top3": [
+        "PP-PUT-36783",
+        "PP-PUT-36792",
+        "PP-PUT-29207"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-31291",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-36518",
+        "PP-PUT-36811",
+        "PP-PUT-25989"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-36518",
+        "PP-PUT-36811"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.7984848580994974,
+      "full_ndcg3": 0.7224242270408039,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-33521",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-28750",
+        "PP-PUT-28751",
+        "PP-PUT-10487"
+      ],
+      "full_top3": [
+        "PP-PUT-28750",
+        "PP-PUT-28751",
+        "PP-PUT-20158"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8826803184943108,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-34474",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-34475",
+        "PP-PUT-34476",
+        "PP-PUT-34477"
+      ],
+      "full_top3": [
+        "PP-PUT-34475",
+        "PP-PUT-34476",
+        "PP-PUT-34477"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-34475",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34476",
+        "PP-PUT-34477"
+      ],
+      "full_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34476",
+        "PP-PUT-34477"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-34476",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34475",
+        "PP-PUT-34477"
+      ],
+      "full_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34475",
+        "PP-PUT-34477"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-34477",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34475",
+        "PP-PUT-34476"
+      ],
+      "full_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34475",
+        "PP-PUT-34476"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-34479",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-35251",
+        "PP-PUT-35244",
+        "PP-PUT-35245"
+      ],
+      "full_top3": [
+        "PP-PUT-35251",
+        "PP-PUT-35244",
+        "PP-PUT-35245"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-35244",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-35245",
+        "PP-PUT-35251",
+        "PP-PUT-34474"
+      ],
+      "full_top3": [
+        "PP-PUT-35245",
+        "PP-PUT-35251",
+        "PP-PUT-34479"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-35245",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-35244",
+        "PP-PUT-35251",
+        "PP-PUT-34479"
+      ],
+      "full_top3": [
+        "PP-PUT-35244",
+        "PP-PUT-35251",
+        "PP-PUT-34479"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-35251",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-34479",
+        "PP-PUT-35244",
+        "PP-PUT-35245"
+      ],
+      "full_top3": [
+        "PP-PUT-34479",
+        "PP-PUT-35244",
+        "PP-PUT-35245"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-36518",
+      "relevant": 6,
+      "stage1_top3": [
+        "PP-PUT-36811",
+        "PP-PUT-31291",
+        "PP-PUT-26018"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-31291",
+        "PP-PUT-36811"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.6387878864795979,
+      "full_ndcg3": 0.7984848580994974,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-36783",
+      "relevant": 6,
+      "stage1_top3": [
+        "PP-PUT-36792",
+        "PP-PUT-30891",
+        "PP-PUT-2518"
+      ],
+      "full_top3": [
+        "PP-PUT-30891",
+        "PP-PUT-36792",
+        "PP-PUT-29207"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-36792",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-36783",
+        "PP-PUT-30891",
+        "PP-PUT-2518"
+      ],
+      "full_top3": [
+        "PP-PUT-36783",
+        "PP-PUT-29207",
+        "PP-PUT-30891"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.5,
+      "full_ndcg3": 0.6480409554829326,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-36811",
+      "relevant": 11,
+      "stage1_top3": [
+        "PP-PUT-36518",
+        "PP-PUT-31291",
+        "PP-PUT-29207"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-36518",
+        "PP-PUT-28750"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.23463936301137822,
+      "full_ndcg3": 0.8519590445170673,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37253",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37258",
+        "PP-PUT-37259",
+        "PP-PUT-37256"
+      ],
+      "full_top3": [
+        "PP-PUT-37258",
+        "PP-PUT-37259",
+        "PP-PUT-28785"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37254",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37255",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "full_top3": [
+        "PP-PUT-37255",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37255",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37254",
+        "PP-PUT-37256",
+        "PP-PUT-37257"
+      ],
+      "full_top3": [
+        "PP-PUT-37254",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37256",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37257",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "full_top3": [
+        "PP-PUT-37257",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37257",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37256",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "full_top3": [
+        "PP-PUT-37256",
+        "PP-PUT-37258",
+        "PP-PUT-37259"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37258",
+      "relevant": 12,
+      "stage1_top3": [
+        "PP-PUT-37259",
+        "PP-PUT-37256",
+        "PP-PUT-37257"
+      ],
+      "full_top3": [
+        "PP-PUT-37259",
+        "PP-PUT-28785",
+        "PP-PUT-28784"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37259",
+      "relevant": 12,
+      "stage1_top3": [
+        "PP-PUT-37258",
+        "PP-PUT-37256",
+        "PP-PUT-37257"
+      ],
+      "full_top3": [
+        "PP-PUT-37258",
+        "PP-PUT-28785",
+        "PP-PUT-28784"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7346393630113782,
+      "full_ndcg3": 0.7346393630113782,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37352",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37353",
+        "PP-PUT-37374",
+        "PP-PUT-37375"
+      ],
+      "full_top3": [
+        "PP-PUT-37353",
+        "PP-PUT-37374",
+        "PP-PUT-37375"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37353",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37352",
+        "PP-PUT-37374",
+        "PP-PUT-37375"
+      ],
+      "full_top3": [
+        "PP-PUT-37352",
+        "PP-PUT-37374",
+        "PP-PUT-37375"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37354",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37355",
+        "PP-PUT-37378",
+        "PP-PUT-34479"
+      ],
+      "full_top3": [
+        "PP-PUT-37355",
+        "PP-PUT-37378",
+        "PP-PUT-37441"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8670870086853021,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37355",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37354",
+        "PP-PUT-37378",
+        "PP-PUT-34479"
+      ],
+      "full_top3": [
+        "PP-PUT-37354",
+        "PP-PUT-37378",
+        "PP-PUT-37441"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8670870086853021,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37374",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37375",
+        "PP-PUT-37376",
+        "PP-PUT-37352"
+      ],
+      "full_top3": [
+        "PP-PUT-37375",
+        "PP-PUT-37376",
+        "PP-PUT-37352"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37375",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37376",
+        "PP-PUT-37352"
+      ],
+      "full_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37376",
+        "PP-PUT-37352"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37376",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37375",
+        "PP-PUT-37352"
+      ],
+      "full_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37375",
+        "PP-PUT-37352"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37378",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-37354",
+        "PP-PUT-37355",
+        "PP-PUT-37352"
+      ],
+      "full_top3": [
+        "PP-PUT-37441",
+        "PP-PUT-37354",
+        "PP-PUT-37355"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 0.7653606369886217,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37425",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37426",
+        "PP-PUT-37428"
+      ],
+      "full_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37431",
+        "PP-PUT-37432"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.6480409554829326,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37426",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37425",
+        "PP-PUT-37429"
+      ],
+      "full_top3": [
+        "PP-PUT-37425",
+        "PP-PUT-37431",
+        "PP-PUT-37432"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.6480409554829326,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37427",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37425",
+        "PP-PUT-37428"
+      ],
+      "full_top3": [
+        "PP-PUT-37428",
+        "PP-PUT-37429",
+        "PP-PUT-37426"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.617319681505689,
+      "full_ndcg3": 0.8826803184943108,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37428",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37425",
+        "PP-PUT-37429"
+      ],
+      "full_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37429",
+        "PP-PUT-37425"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8519590445170673,
+      "full_ndcg3": 0.8826803184943108,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37429",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37426",
+        "PP-PUT-37428"
+      ],
+      "full_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37428",
+        "PP-PUT-37426"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8519590445170673,
+      "full_ndcg3": 0.8826803184943108,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37431",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37427",
+        "PP-PUT-37426",
+        "PP-PUT-37433"
+      ],
+      "full_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37425",
+        "PP-PUT-37432"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.6480409554829326,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37432",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37427",
+        "PP-PUT-37433"
+      ],
+      "full_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37431",
+        "PP-PUT-37425"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37433",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37434",
+        "PP-PUT-37426",
+        "PP-PUT-37427"
+      ],
+      "full_top3": [
+        "PP-PUT-37434",
+        "PP-PUT-37510",
+        "PP-PUT-37427"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8519590445170673,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37434",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37510",
+        "PP-PUT-37433",
+        "PP-PUT-37432"
+      ],
+      "full_top3": [
+        "PP-PUT-37510",
+        "PP-PUT-37433",
+        "PP-PUT-37427"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37441",
+      "relevant": 10,
+      "stage1_top3": [
+        "PP-PUT-29207",
+        "PP-PUT-37378",
+        "PP-PUT-37354"
+      ],
+      "full_top3": [
+        "PP-PUT-37378",
+        "PP-PUT-37354",
+        "PP-PUT-37355"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.5307212739772434,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 0.5,
+      "full_mrr": 1.0
+    },
+    {
+      "query": "PP-PUT-37510",
+      "relevant": 9,
+      "stage1_top3": [
+        "PP-PUT-37434",
+        "PP-PUT-37433",
+        "PP-PUT-37427"
+      ],
+      "full_top3": [
+        "PP-PUT-37434",
+        "PP-PUT-37433",
+        "PP-PUT-37427"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    }
+  ],
+  "query_rows": [
+    {
+      "id": "Q01",
+      "query": "PPN atas reklasifikasi DPP penyerahan ke Kawasan Berikat yang semula tidak dipungut menjadi harus dipungut sendiri karena selisih jumlah barang dengan BC 4.0",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37375",
+        "PP-PUT-37376"
+      ],
+      "full_top3": [
+        "PP-PUT-37374",
+        "PP-PUT-37375",
+        "PP-PUT-37376"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q02",
+      "query": "Pajak Masukan atas sewa mobil yang tidak terbukti berhubungan langsung dengan kegiatan usaha dan tidak didukung surat tugas",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-37441",
+        "PP-PUT-36792",
+        "PP-PUT-30891"
+      ],
+      "full_top3": [
+        "PP-PUT-37441",
+        "PP-PUT-37378",
+        "PP-PUT-37258"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.5316519652587917,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q03",
+      "query": "Koreksi PPN Keluaran atas pendapatan diskon asuransi yang diterima perusahaan pembiayaan",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-37352",
+        "PP-PUT-37353",
+        "PP-PUT-37378"
+      ],
+      "full_top3": [
+        "PP-PUT-37352",
+        "PP-PUT-37353",
+        "PP-PUT-37374"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.8670870086853021,
+      "full_ndcg3": 0.8670870086853021,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q04",
+      "query": "Pengkreditan Pajak Masukan atas PEB ekspor yang dilaporkan tidak sesuai masa pajak dan sanksi denda 2 persen",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-37441",
+        "PP-PUT-37510",
+        "PP-PUT-28784"
+      ],
+      "full_top3": [
+        "PP-PUT-37256",
+        "PP-PUT-37257",
+        "PP-PUT-28784"
+      ],
+      "stage1_p3": 0.0,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.0,
+      "full_ndcg3": 0.8670870086853021,
+      "stage1_mrr": 0.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q05",
+      "query": "Koreksi peredaran usaha karena hubungan istimewa dan transfer pricing pada perusahaan grup",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-36792",
+        "PP-PUT-29207",
+        "PP-PUT-30891"
+      ],
+      "full_top3": [
+        "PP-PUT-30891",
+        "PP-PUT-36792",
+        "PP-PUT-36783"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7039180890341347,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q06",
+      "query": "Selisih ekualisasi peredaran usaha SPT PPh badan dengan data bank dan SPT PPN",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-30891",
+        "PP-PUT-36811",
+        "PP-PUT-29207"
+      ],
+      "full_top3": [
+        "PP-PUT-29207",
+        "PP-PUT-36792",
+        "PP-PUT-30891"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.26582598262939583,
+      "full_ndcg3": 0.6993694869720469,
+      "stage1_mrr": 0.3333333333333333,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q07",
+      "query": "Biaya promosi dan jamuan tanpa daftar nominatif sehingga tidak dapat dibebankan",
+      "relevant": 2,
+      "stage1_top3": [
+        "PP-PUT-2518",
+        "PP-PUT-36783",
+        "PP-PUT-36792"
+      ],
+      "full_top3": [
+        "PP-PUT-2518",
+        "PP-PUT-36811",
+        "PP-PUT-10487"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.7601875334318685,
+      "full_ndcg3": 0.9502344167898356,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q08",
+      "query": "Kredit pajak PPh Pasal 23 yang dipotong pada tahun pajak berbeda dengan tahun pengkreditan",
+      "relevant": 2,
+      "stage1_top3": [
+        "PP-PUT-36518",
+        "PP-PUT-31291",
+        "PP-PUT-36811"
+      ],
+      "full_top3": [
+        "PP-PUT-36518",
+        "PP-PUT-26018",
+        "PP-PUT-31291"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.7601875334318685,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q09",
+      "query": "Laba penjualan aset mesin yang dikoreksi sebagai penghasilan lain di luar usaha",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-36811",
+        "PP-PUT-29207",
+        "PP-PUT-36792"
+      ],
+      "full_top3": [
+        "PP-PUT-36811",
+        "PP-PUT-26018",
+        "PP-PUT-28750"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.6387878864795979,
+      "full_ndcg3": 0.8403030283801005,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q10",
+      "query": "WP orang pribadi distributor memakai Norma Penghitungan Neto padahal peredaran bruto melebihi Rp600 juta dan pembukuan tidak memadai",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-10487",
+        "PP-PUT-13147",
+        "PP-PUT-20158"
+      ],
+      "full_top3": [
+        "PP-PUT-10487",
+        "PP-PUT-20158",
+        "PP-PUT-28750"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.7984848580994974,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q11",
+      "query": "Tanah atas nama WP orang pribadi tetapi pembelian dibiayai dan aset dicatat oleh perusahaan atau pihak lain",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-36811",
+        "PP-PUT-10487",
+        "PP-PUT-13147"
+      ],
+      "full_top3": [
+        "PP-PUT-13147",
+        "PP-PUT-26018",
+        "PP-PUT-26019"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.26582598262939583,
+      "full_ndcg3": 0.7974779478881874,
+      "stage1_mrr": 0.3333333333333333,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q12",
+      "query": "Koreksi penghasilan neto orang pribadi berdasarkan catatan penerimaan uang dan data bank",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-10487",
+        "PP-PUT-13147",
+        "PP-PUT-20158"
+      ],
+      "full_top3": [
+        "PP-PUT-20158",
+        "PP-PUT-28750",
+        "PP-PUT-28751"
+      ],
+      "stage1_p3": 0.3333333333333333,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.23463936301137822,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 0.3333333333333333,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q13",
+      "query": "Koreksi penghasilan lain dan sanksi administrasi pada WP orang pribadi",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-10487",
+        "PP-PUT-13147",
+        "PP-PUT-20158"
+      ],
+      "full_top3": [
+        "PP-PUT-26018",
+        "PP-PUT-36811",
+        "PP-PUT-26019"
+      ],
+      "stage1_p3": 0.0,
+      "full_p3": 0.3333333333333333,
+      "stage1_ndcg3": 0.0,
+      "full_ndcg3": 0.5316519652587917,
+      "stage1_mrr": 0.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q14",
+      "query": "Koreksi NJOP PBB sektor perkebunan karena data pembanding dianggap tidak sejenis atau tidak sebanding",
+      "relevant": 8,
+      "stage1_top3": [
+        "PP-PUT-35245",
+        "PP-PUT-35244",
+        "PP-PUT-34474"
+      ],
+      "full_top3": [
+        "PP-PUT-35251",
+        "PP-PUT-35245",
+        "PP-PUT-34479"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.8826803184943108,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q15",
+      "query": "NJOP PBB atas lahan plasma yang dikembangkan perusahaan inti dan tidak mengalihkan kepemilikan",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-35245",
+        "PP-PUT-34474",
+        "PP-PUT-34475"
+      ],
+      "full_top3": [
+        "PP-PUT-34474",
+        "PP-PUT-34475",
+        "PP-PUT-34476"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 0.5307212739772434,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 0.5,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q16",
+      "query": "Penetapan nilai pabean atas impor daging beku dari Australia dengan data pembanding yang berbeda",
+      "relevant": 5,
+      "stage1_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37427",
+        "PP-PUT-37425"
+      ],
+      "full_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37425",
+        "PP-PUT-37431"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 0.6666666666666666,
+      "stage1_ndcg3": 0.9651954696014428,
+      "full_ndcg3": 0.8670870086853021,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q17",
+      "query": "Penetapan nilai pabean atas impor barang elektronik dan mesin dengan bukti transfer serta rekonsiliasi bank",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-37426",
+        "PP-PUT-37432",
+        "PP-PUT-37433"
+      ],
+      "full_top3": [
+        "PP-PUT-37432",
+        "PP-PUT-37426",
+        "PP-PUT-37425"
+      ],
+      "stage1_p3": 0.6666666666666666,
+      "full_p3": 0.3333333333333333,
+      "stage1_ndcg3": 0.4683480347412084,
+      "full_ndcg3": 0.5316519652587917,
+      "stage1_mrr": 0.5,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q18",
+      "query": "Preferensi tarif ACFTA dengan Form E dan direct consignment pada impor barang dari China",
+      "relevant": 3,
+      "stage1_top3": [
+        "PP-PUT-37510",
+        "PP-PUT-37434",
+        "PP-PUT-37433"
+      ],
+      "full_top3": [
+        "PP-PUT-37510",
+        "PP-PUT-37434",
+        "PP-PUT-37433"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q19",
+      "query": "Gugatan atas sanksi administrasi, daluwarsa penetapan, dan pengurangan STP",
+      "relevant": 7,
+      "stage1_top3": [
+        "PP-PUT-37256",
+        "PP-PUT-37257",
+        "PP-PUT-37258"
+      ],
+      "full_top3": [
+        "PP-PUT-37258",
+        "PP-PUT-37259",
+        "PP-PUT-28784"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 0.8826803184943108,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    },
+    {
+      "id": "Q20",
+      "query": "Permohonan imbalan bunga atas kelebihan pembayaran pajak setelah putusan Pengadilan Pajak",
+      "relevant": 4,
+      "stage1_top3": [
+        "PP-PUT-37254",
+        "PP-PUT-37255",
+        "PP-PUT-28784"
+      ],
+      "full_top3": [
+        "PP-PUT-37254",
+        "PP-PUT-37255",
+        "PP-PUT-28784"
+      ],
+      "stage1_p3": 1.0,
+      "full_p3": 1.0,
+      "stage1_ndcg3": 1.0,
+      "full_ndcg3": 1.0,
+      "stage1_mrr": 1.0,
+      "full_mrr": 1.0
+    }
+  ]
+}
