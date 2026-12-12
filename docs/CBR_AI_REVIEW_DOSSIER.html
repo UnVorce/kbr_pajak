@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier Review CBR — 0 Kasus</title>
+<style>
+  :root {
+    --ink:#130303; --burgundy:#3C051E; --wine:#5A0334; --mist:#DBDBDB;
+    --bg:#faf8f9; --card:#ffffff; --muted:#6b6b6b;
+    --green:#E2EFDA; --yellow:#FFF2CC; --orange:#FCE4D6; --red:#F8D7DA;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; color:var(--burgundy); }
+  .sub { color:var(--muted); margin-bottom:18px; font-size:14px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { background:var(--card); border:1px solid var(--mist); border-radius:10px;
+    padding:10px 14px; font-size:13px; }
+  .stat b { font-size:18px; display:block; color:var(--wine); }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .filters button { border:1px solid var(--mist); background:var(--card); color:var(--ink);
+    padding:7px 12px; border-radius:999px; font-size:12px; cursor:pointer; }
+  .filters button.active { background:var(--burgundy); color:#fff; border-color:var(--burgundy); }
+  .card { background:var(--card); border:1px solid var(--mist); border-left:4px solid var(--wine);
+    border-radius:12px; padding:16px; margin-bottom:14px; }
+  .card[data-reasons*="confidence"] { border-left-color:#d99a2b; }
+  .card[data-reasons*="jenis koreksi"] { border-left-color:#b02a37; }
+  .card header { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .card h3 { margin:0; font-size:16px; color:var(--burgundy); }
+  .meta { font-size:12px; color:var(--muted); margin-top:3px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .badge { font-size:11px; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .tone-warn { background:var(--orange); }
+  .tone-danger { background:var(--red); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+  section { background:#fcfbfc; border:1px solid #eee; border-radius:10px; padding:12px; }
+  section h4 { margin:0 0 8px; font-size:13px; color:var(--wine); }
+  .conf { font-weight:400; color:var(--muted); font-size:11px; }
+  .field { font-size:12px; margin:4px 0; display:flex; gap:6px; flex-wrap:wrap; }
+  .field > span:first-child { color:var(--muted); min-width:44px; }
+  .code { background:#f1eef0; border:1px solid #e2dde0; border-radius:6px; padding:1px 6px;
+    font-family: ui-monospace, monospace; font-size:11px; }
+  .muted { color:var(--muted); }
+  details { margin-top:8px; }
+  summary { cursor:pointer; font-size:12px; color:var(--wine); }
+  blockquote { margin:8px 0 0; padding:8px 10px; background:#fff; border-left:3px solid var(--mist);
+    font-size:12px; line-height:1.55; max-height:260px; overflow:auto; }
+  footer { margin-top:12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    align-items:center; font-size:12px; }
+  footer a { color:var(--wine); }
+  .decision { color:var(--muted); }
+  .blank { color:#bbb; letter-spacing:2px; }
+  .hint { background:var(--yellow); border:1px solid #ecd9a3; border-radius:10px; padding:10px 14px;
+    font-size:13px; margin-bottom:18px; }
+  @media print { .filters,.hint { display:none; } .card { break-inside:avoid; } body { background:#fff; } }
+</style></head>
+<body><div class="wrap">
+  <h1>Dossier Review CBR — 0 Kasus Prioritas</h1>
+  <div class="sub">Gemini 4 Hydrogen (XHigh) vs DeepSeek V4.1 Flash (#max) · kebijakan review <b>label</b> · 60 kasus</div>
+  <div class="hint"><b>Tidak ada kasus pending.</b> Semua kasus sudah diputuskan.
+  Lihat semua label final di <a href="CBR_ANNOTATION_BROWSER.html">Browser Anotasi CBR</a>.</div>
+  <div class="stats">
+    <div class="stat"><b>0</b>review</div>
+    <div class="stat"><b>0</b>confidence rendah</div>
+    <div class="stat"><b>0</b>label KOR beda</div>
+    <div class="stat"><b>0</b>fakta kunci beda</div>
+  </div>
+  <div class="filters">
+    <button class="active" data-f="all">Semua</button>
+    <button data-f="jenis koreksi">Label KOR beda</button>
+    <button data-f="fakta kunci">Fakta kunci beda</button>
+    <button data-f="confidence">Confidence rendah</button>
+  </div>
+  
+</div>
+<script>
+  const btns = document.querySelectorAll('.filters button');
+  const cards = document.querySelectorAll('.card');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active')); b.classList.add('active');
+    const f = b.dataset.f;
+    cards.forEach(c => {
+      c.style.display = (f === 'all' || (c.dataset.reasons || '').includes(f)) ? '' : 'none';
+    });
+  }));
+</script>
+</body></html>

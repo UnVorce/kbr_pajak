@@ -1,41 +1,65 @@
 {
-  "total_kasus": 60,
-  "annotator_A": 38,
-  "annotator_B": 37,
-  "overlap": 15,
-  "per_klaster": {
-    "kepabeanan_cukai": 10,
-    "kup_gugatan": 10,
-    "pbb": 10,
-    "pph_badan": 10,
-    "pph_potput": 10,
-    "ppn": 10
+  "annotators": {
+    "A": "Darrel",
+    "B": "Fatih",
+    "C": "Yoeke"
   },
-  "estimasi_jam_A": [
-    12.5,
-    25.5
-  ],
-  "estimasi_jam_B": [
-    12.2,
-    24.8
-  ],
-  "target_mingguan_per_orang": 10,
-  "minggu_estimasi": 3.8,
-  "overlap_ids": [
-    "PP-PUT-25989",
-    "PP-PUT-28751",
-    "PP-PUT-30891",
-    "PP-PUT-34476",
-    "PP-PUT-35173",
-    "PP-PUT-35251",
-    "PP-PUT-36617",
-    "PP-PUT-36811",
-    "PP-PUT-37253",
-    "PP-PUT-37257",
-    "PP-PUT-37354",
-    "PP-PUT-37375",
-    "PP-PUT-37406",
-    "PP-PUT-37428",
-    "PP-PUT-37433"
-  ]
+  "total_kasus_unik": 60,
+  "core_cases": {
+    "kepabeanan_cukai": "PP-PUT-37427",
+    "kup_gugatan": "PP-PUT-35197",
+    "pbb": "PP-PUT-34476",
+    "pph_badan": "PP-PUT-30891",
+    "pph_potput": "PP-PUT-20158",
+    "ppn": "PP-PUT-37354"
+  },
+  "per_annotator": {
+    "Darrel": 24,
+    "Fatih": 24,
+    "Yoeke": 24
+  },
+  "peran": {
+    "Darrel": {
+      "utama": 20,
+      "kalibrasi": 4
+    },
+    "Fatih": {
+      "utama": 20,
+      "kalibrasi": 4
+    },
+    "Yoeke": {
+      "utama": 20,
+      "kalibrasi": 4
+    }
+  },
+  "overlap_kasus": 6,
+  "estimasi_jam": {
+    "Darrel": [
+      7.9,
+      16.1
+    ],
+    "Fatih": [
+      7.9,
+      16.1
+    ],
+    "Yoeke": [
+      7.9,
+      16.1
+    ]
+  },
+  "reviewer": "kolektif (Darrel, Fatih, Yoeke)",
+  "files": {
+    "Darrel": {
+      "csv": "worksheet_A.csv",
+      "xlsx": "worksheet_darrel.xlsx"
+    },
+    "Fatih": {
+      "csv": "worksheet_B.csv",
+      "xlsx": "worksheet_fatih.xlsx"
+    },
+    "Yoeke": {
+      "csv": "worksheet_C.csv",
+      "xlsx": "worksheet_yoeke.xlsx"
+    }
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "kebijakan_review": "label",
+  "kasus_dibandingkan": 60,
+  "valid_kedua_provider": 60,
+  "auto_accept": 28,
+  "perlu_review": 32,
+  "persentase_kor_utama_sama": 1.0,
+  "cohen_kappa_kor_utama": null,
+  "rata_jaccard_kor": 0.8889,
+  "rata_jaccard_fk": 0.9417,
+  "missing_gemini": [],
+  "missing_deepseek": []
+}

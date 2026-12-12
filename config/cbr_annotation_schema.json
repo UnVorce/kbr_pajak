@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CBR Annotation",
+  "type": "object",
+  "required": ["case_id", "jenis_koreksi", "fakta_kunci", "bukti_penentu", "rasio_decidendi", "argumen_menang", "rezim_hukum", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {"type": "string", "minLength": 3},
+    "jenis_koreksi": {
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": {"type": "string", "pattern": "^KOR_[A-Z0-9_]+$"},
+      "uniqueItems": true
+    },
+    "fakta_kunci": {
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": {"type": "string", "pattern": "^FK_[A-Z0-9_]+$"},
+      "uniqueItems": true
+    },
+    "bukti_penentu": {
+      "type": "array", "maxItems": 3,
+      "items": {"type": "string", "pattern": "^BUKTI_[A-Z0-9_]+$"},
+      "uniqueItems": true
+    },
+    "rasio_decidendi": {"type": "string"},
+    "argumen_menang": {"type": "string"},
+    "rezim_hukum": {"type": "string", "enum": ["AKTIF", "DIUBAH", "DICABUT", "PERLU_VERIFIKASI"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "alasan_singkat": {"type": "string"}
+  }
+}

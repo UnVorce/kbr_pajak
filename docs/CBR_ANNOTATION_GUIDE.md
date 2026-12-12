@@ -49,13 +49,15 @@ Jangan memakai kode yang belum ada.
 
 Lihat **[`CBR_ANNOTATION_CHECKLIST.md`](CBR_ANNOTATION_CHECKLIST.md)**. Ringkasnya:
 
-| Peran | Kasus | Berkas |
+| Anotator | Kasus | Berkas |
 |---|---|---|
-| Anotator A (Pilar 3) | 38 (30 utama + 8 overlap) | `assignment_A.csv` |
-| Anotator B (praktisi) | 37 (30 utama + 7 overlap) | `assignment_B.csv` |
-| Reviewer | 60 (sign-off) | `worksheet_60.csv` |
+| Darrel | 24 (20 utama + 4 kalibrasi) | `worksheet_darrel.xlsx` |
+| Fatih | 24 (20 utama + 4 kalibrasi) | `worksheet_fatih.xlsx` |
+| Yoeke | 24 (20 utama + 4 kalibrasi) | `worksheet_yoeke.xlsx` |
+| Reviewer | kolektif bertiga | sheet `Anotasi` |
 
-15 kasus overlap dikerjakan dua orang secara independen untuk menghitung Cohen's κ.
+6 kasus kalibrasi (1 per klaster) dianotasi ketiganya untuk menghitung pairwise Cohen's κ + Fleiss' κ.
+XLSX sudah memuat dropdown, pewarnaan, proteksi kolom konteks, dan sheet ringkasan progres.
 
 ## 3. Cara mengisi worksheet
 
@@ -64,8 +66,8 @@ sudah terisi sebagai konteks.
 
 | Kolom | Isi | Aturan |
 |---|---|---|
-| `jenis_koreksi` | satu/lebih kode, dipisah `;` | minimal 1 kode daun |
-| `fakta_kunci` | satu/lebih kode, dipisah `;` | minimal 1 kode daun |
+| `jenis_koreksi_1..3` | pilih dari dropdown (XLSX) / pisah `;` (CSV) | minimal 1 kode daun |
+| `fakta_kunci_1..3` | pilih dari dropdown (XLSX) / pisah `;` (CSV) | minimal 1 kode daun |
 | `rasio_decidendi` | 1–2 kalimat **kutipan persis** dari `pertimbangan_majelis` | **substring persis** (validator menolak parafrase) |
 | `argumen_menang` | kutipan persis alasan pemohon menang | wajib untuk amar `KABUL_*` |
 | `bukti_penentu` | kode bukti, dipisah `;` | opsional |
@@ -85,17 +87,16 @@ sudah terisi sebagai konteks.
 ## 4. Validasi & impor
 
 ```bash
-# cek progres + error (boleh dijalankan kapan saja)
-python3 scripts/validate_cbr_annotations.py
+# cek progres per orang (CSV atau XLSX)
+python3 scripts/validate_cbr_annotations.py --csv worksheet_darrel.xlsx
 
-# wajib 60/60 sebelum dianggap selesai
-python3 scripts/validate_cbr_annotations.py --strict
+# kappa tiga penilai (pairwise + Fleiss)
+python3 scripts/validate_cbr_annotations.py --csv worksheet_darrel.xlsx \
+  --others worksheet_fatih.xlsx worksheet_yoeke.xlsx
 
-# uji kesepakatan antar-anotator (15 kasus double-annotate)
-python3 scripts/validate_cbr_annotations.py --second worksheet_60_annotatorB.csv
-
-# impor ke bentuk kanonik + rebuild indeks CBR
-python3 scripts/import_cbr_annotations.py --strict
+# impor + rebuild indeks
+python3 scripts/import_cbr_annotations.py \
+  --csv worksheet_darrel.xlsx worksheet_fatih.xlsx worksheet_yoeke.xlsx --strict
 ```
 
 Hasil impor:

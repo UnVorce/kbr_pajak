@@ -1,0 +1,18 @@
+{
+  "provider": "gemini",
+  "perlu_verifikasi": 12,
+  "files": [
+    "batch_01.jsonl",
+    "batch_02.jsonl",
+    "batch_03.jsonl",
+    "batch_04.jsonl",
+    "batch_05.jsonl",
+    "batch_06.jsonl"
+  ],
+  "records": 60,
+  "expected": 60,
+  "missing": [],
+  "extra": [],
+  "errors": [],
+  "ok": true
+}

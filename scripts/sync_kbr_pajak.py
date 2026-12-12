@@ -16,6 +16,8 @@ from __future__ import annotations
 import argparse
 import filecmp
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +84,13 @@ EXTRA_FILES = [
     ("docs/PRD_CORRECTIONS.md", "docs/PRD_CORRECTIONS.md"),
     ("docs/CBR_ANNOTATION_GUIDE.md", "docs/CBR_ANNOTATION_GUIDE.md"),
     ("docs/CBR_ANNOTATION_CHECKLIST.md", "docs/CBR_ANNOTATION_CHECKLIST.md"),
+    ("docs/CBR_AI_ASSISTED_WORKFLOW.md", "docs/CBR_AI_ASSISTED_WORKFLOW.md"),
+    ("docs/CBR_AI_REVIEW_DOSSIER.html", "docs/CBR_AI_REVIEW_DOSSIER.html"),
+    ("docs/CBR_AI_REVIEW_DOSSIER.md", "docs/CBR_AI_REVIEW_DOSSIER.md"),
+    ("docs/CBR_ANNOTATION_BROWSER.html", "docs/CBR_ANNOTATION_BROWSER.html"),
+    ("docs/CBR_ANNOTATION_QA.md", "docs/CBR_ANNOTATION_QA.md"),
+    ("docs/CBR_FULL_EVALUATION.md", "docs/CBR_FULL_EVALUATION.md"),
+    ("docs/CBR_AI_PILOT_REPORT.md", "docs/CBR_AI_PILOT_REPORT.md"),
     ("docs/DEPLOYMENT.md", "docs/DEPLOYMENT.md"),
     ("docker-compose.yml", "docker-compose.yml"),
     ("Makefile", "Makefile"),
@@ -238,6 +247,13 @@ def main() -> int:
         shutil.copy2(src, target)
         total_copied += 1
         print(f"  [backend] backend/{fname} disalin")
+
+    # Prompt batch memuat path relatif; regenerasi di layout kbr_pajak (knowledge_json/).
+    try:
+        subprocess.run([sys.executable, "scripts/prepare_ai_batches.py"], cwd=KBR, check=True, capture_output=True, timeout=120)
+        print("  [prompts] prompt batch disesuaikan untuk layout kbr_pajak")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  [SKIP] prepare_ai_batches: {exc}")
 
     print(f"Sinkron selesai: copied={total_copied} unchanged={total_unchanged} pruned={total_pruned}")
     return 0
