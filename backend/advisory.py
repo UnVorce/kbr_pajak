@@ -218,8 +218,8 @@ def cbr_search(
                 "klaster": s["klaster_sim"],
                 "regulasi": round(s["reg_sim"], 4),
             },
-            "pokok_sengketa": (c.get("pokok_sengketa") or "")[:600],
-            "pertimbangan_majelis": (c.get("pertimbangan_majelis") or "")[:600],
+            "pokok_sengketa": (c.get("pokok_sengketa") or "").strip(),
+            "pertimbangan_majelis": (c.get("pertimbangan_majelis") or "").strip(),
             "cited_regulations": c.get("cited_regulations") or [],
             "source_url": c.get("source_url"),
         })

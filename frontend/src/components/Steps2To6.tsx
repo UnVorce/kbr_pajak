@@ -493,14 +493,17 @@ export function Step4CBR() {
                   <div className="mt-2 rounded-lg bg-white p-2.5 text-[12px] leading-relaxed text-muted">
                     <b className="mb-0.5 block text-bur">Ratio Decidendi / Pertimbangan Majelis Hakim:</b>
                     {(() => {
-                      const raw = (m.pertimbangan_majelis || '').trim()
+                      const raw = (m.pertimbangan_majelis || '').trim().replace(/^[:;\-–—.\s]+/, '')
                       if (raw.length < 25) {
                         return `Majelis Hakim memutus ${m.amar_kategori || 'putusan'} atas sengketa ${m.jenis_pajak} (${m.putusan_nomor}). Ringkasan pertimbangan lengkap tersedia pada dokumen putusan resmi di bawah.`
                       }
                       const txt = raw.charAt(0).toUpperCase() + raw.slice(1)
-                      if (txt.endsWith('.')) return txt
-                      const lastDot = Math.max(txt.lastIndexOf('.'), txt.lastIndexOf(';'))
-                      return lastDot > 80 ? txt.slice(0, lastDot + 1) : `${txt}...`
+                      if (/[.;]$/.test(txt) && !/\d\.$/.test(txt)) return txt
+                      let lastBreak = -1
+                      for (const match of txt.matchAll(/(?<!\d)[.;](?=\s|$)/g)) {
+                        if (match.index !== undefined) lastBreak = match.index
+                      }
+                      return lastBreak > 80 ? txt.slice(0, lastBreak + 1) : `${txt}...`
                     })()}
                   </div>
                   <details className="mt-2 rounded-lg border border-line bg-white p-2 text-[11.5px]">
