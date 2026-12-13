@@ -64,71 +64,56 @@ def _job_names(req) -> List[str]:
 
 
 def evaluate_risks(req, v1: dict, ctx: dict, pp55: dict) -> List[dict]:
-    """Kembalikan hanya pola yang terindikasi (deterministik, berbasis fakta request + inferensi)."""
+    """Kembalikan hanya pola yang terindikasi (diputuskan 100% di SWRL `mod_kup_risiko`, diperkaya katalog)."""
     cat = _by_id(_load_catalog())
     rincian = ((v1.get("estimasi_pajak") or {}).get("rincian")) or {}
     omzet = float(ctx.get("omzet_bisnis") or 0.0)
     if req.has_omzet_tahunan is not None:
         omzet = max(omzet, float(req.has_omzet_tahunan))
     omzet_pasangan = float(req.omzet_pasangan or 0.0)
-    jenis = _job_names(req)
+    alasan_pp55 = (pp55 or {}).get("alasan") or ""
 
-    def add(pola_id: str, indikator: str, dampak: Optional[float] = None) -> None:
+    indikator_map = {
+        "RP-01": f"Omzet Rp{omzet:,.0f} > Rp4,8 M dan status belum PKP.",
+        "RP-02": "WP orang pribadi pekerjaan bebas menerapkan PPh Final 0,5%.",
+        "RP-03": "NPPN digunakan tanpa pemberitahuan tepat waktu.",
+        "RP-04": alasan_pp55 or "Badan telah melewati masa berlaku atau terdiskualifikasi dari PP 55/2022.",
+        "RP-05": f"Omzet gabungan grup Rp{float(req.omzet_gabungan_grup or omzet):,.0f} > Rp4,8 M.",
+        "RP-06": f"Omzet gabungan suami-istri Rp{omzet + omzet_pasangan:,.0f} > Rp4,8 M.",
+        "RP-07": "Terdapat pengeluaran suap/gratifikasi yang dibebankan sebagai biaya (Pasal 20A PP 20/2026).",
+        "RP-08": "Terdapat keterlambatan penyetoran/pelaporan SPT.",
+        "RP-09": "Terdapat selisih ekualisasi omzet SPT vs arus uang/SPT PPN.",
+        "RP-10": "Pembayaran jasa pihak ketiga tanpa pemotongan PPh 23/21.",
+    }
+
+    out: List[dict] = []
+    for rp in v1.get("indikasi_risiko") or []:
+        pola_id = rp.get("kode")
+        if not pola_id:
+            continue
         src = cat.get(pola_id)
         if not src:
-            return
+            continue
+        dampak = float(rp.get("dampak_idr") or 0.0)
+        if pola_id == "RP-01" and rincian.get("ppn_terutang_idr"):
+            dampak_out = round(float(rincian["ppn_terutang_idr"]), 2)
+        elif pola_id == "RP-08":
+            d_val = dampak if dampak > 0 else float(rincian.get("denda_administratif_tetap_idr") or 0.0)
+            dampak_out = round(d_val, 2) if d_val > 0 else None
+        else:
+            dampak_out = round(dampak, 2) if dampak > 0 else None
+
         out.append({
             "pola_id": pola_id,
             "nama": src["nama"],
             "status": "TERINDIKASI",
             "tingkat_risiko": src["tingkat_risiko"],
-            "indikator_terdeteksi": indikator,
-            "estimasi_dampak_idr": round(dampak, 2) if dampak else None,
+            "indikator_terdeteksi": indikator_map.get(pola_id, rp.get("judul") or src["nama"]),
+            "estimasi_dampak_idr": dampak_out,
             "rekomendasi": src["rekomendasi"],
             "grounding_status": src["grounding_status"],
             "dasar_hukum": src["dasar_hukum"],
         })
-
-    out: List[dict] = []
-
-    if omzet > 4_800_000_000 and not req.is_terdaftar_pkp:
-        add("RP-01", f"Omzet Rp{omzet:,.0f} > Rp4,8 M dan status belum PKP.", rincian.get("ppn_terutang_idr"))
-
-    if req.is_umkm_pp55 and ("PEKERJA_BEBAS" in jenis or "OP_PekerjaBebas" in (v1.get("inferred_classes") or [])):
-        add("RP-02", "WP orang pribadi pekerjaan bebas menerapkan PPh Final 0,5%.")
-
-    if "OP_NPPN_Gugur_TelatLapor" in (v1.get("inferred_classes") or []) or (
-        "PEKERJA_BEBAS" in jenis and not req.is_pemberitahuan_nppn_tepat_waktu
-    ):
-        add("RP-03", "NPPN digunakan tanpa pemberitahuan tepat waktu.")
-
-    alasan = (pp55 or {}).get("alasan") or ""
-    alasan_l = alasan.lower()
-    if (
-        req.is_umkm_pp55
-        and req.wp_kind in ("PT", "CV", "Koperasi", "Firma", "Badan")
-        and (pp55 or {}).get("status") == "DISKUALIFIKASI"
-        and (any(k in alasan for k in ("Pasal 57(1)", "Pasal 57(2)f", "Pasal 57(4)")) or "masa peralihan" in alasan_l)
-    ):
-        add("RP-04", alasan)
-
-    if req.omzet_gabungan_grup is not None and float(req.omzet_gabungan_grup) > 4_800_000_000:
-        add("RP-05", f"Omzet gabungan grup Rp{float(req.omzet_gabungan_grup):,.0f} > Rp4,8 M.")
-
-    if req.is_pisah_harta and (omzet + omzet_pasangan) > 4_800_000_000:
-        add("RP-06", f"Omzet gabungan suami-istri Rp{omzet + omzet_pasangan:,.0f} > Rp4,8 M.")
-
-    if req.is_membebankan_suap_gratifikasi:
-        add("RP-07", "Terdapat pengeluaran suap/gratifikasi yang dibebankan sebagai biaya.")
-
-    if req.is_terlambat_lapor_spt or req.is_terlambat_lapor_spt_masa_ppn:
-        add("RP-08", "Terdapat keterlambatan penyetoran/pelaporan SPT.", rincian.get("denda_administratif_tetap_idr"))
-
-    if req.has_selisih_ekualisasi:
-        add("RP-09", "Terdapat selisih ekualisasi omzet SPT vs arus uang/SPT PPN.")
-
-    if req.is_tidak_memotong_pph_pihak_ketiga:
-        add("RP-10", "Pembayaran jasa pihak ketiga tanpa pemotongan PPh 23/21.")
 
     return out
 

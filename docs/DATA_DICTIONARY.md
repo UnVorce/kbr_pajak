@@ -79,63 +79,48 @@ Kode bagian (`BAGIAN`) pada `source_locator`:
 
 ---
 
-## 4. Kamus Ontologi OWL 2 `SROIQ(D)` (`http://www.semanticweb.org/ontology/kbr_pajak#`)
+## 4. Kamus Ontologi OWL 2 `SROIQ(D)` Modular (`http://www.semanticweb.org/ontology/kbr_pajak#`)
 
-### 4.1 Hirarki Kelas (`120` Kelas di `kbr_pajak_tbox.owl`)
+### 4.1 Hirarki Kelas (`271` Kelas TBox & Entitas/Transaksi di `kbr_pajak_tbox.owl` & `ontology/modules/*.owl`)
 
 | Kelompok | Kelas & Subkelas |
 |---|---|
-| **Wajib Pajak Badan (`Badan`)** | `BadanDalamNegeri`, `BadanHukumIndonesia` (`PT`, `Koperasi`), `CV`, `Yayasan`, `BadanUsahaTetap` (`BUT`), `BadanTerbukaTbk`, `BadanNonTbk`, `BadanUMKM`, `BadanLayakPasal31E`, `BadanLayakTaxAllowance`, `BadanLayakPadatKarya`, `LayakTaxHoliday` (`50Pct_5Thn`, `100Pct_5Thn`, `7Thn`, `10Thn`, `15Thn`, `20Thn`) |
-| **Wajib Pajak Orang Pribadi (`OrangPribadi`)** | `OP_SubjekDalamNegeri`, `OP_SubjekLuarNegeri`, `OP_PenerimaPPh21_PegawaiTetap` (`OP_TER_Kategori_A`, `OP_TER_Kategori_B`, `OP_TER_Kategori_C`, `OP_MultiPemberiKerja`), `OP_PenerimaPPh21_TidakTetap`, `OP_PesertaKegiatan`, `OP_PekerjaBebas` (`OP_PekerjaBebas_LayakNPPN`, `OP_NPPN_Gugur_TelatLapor`), `OP_PelakuUsahaNonProfesi` (`OP_UMKM_Bebas_500Jt`, `OP_UMKM_Final_PP55`), `OP_WajibPembukuan`, `OP_PPh17_Layer1_5Pct`..`Layer5_35Pct` |
-| **Wajib Pajak Lintas Subjek & Daerah** | `SubjekPajakAktif`, `UMKM`, `PengusahaKenaPajak`, `WajibPajakUMKM`, `WajibPajakNonUMKM`, `WP_TidakSelenggarakanPembukuan`, `WP_Wilayah_DKI`, `WP_Wilayah_Jabar`, `WP_Wilayah_Surabaya`, `WP_Wilayah_Semarang`, `WP_Wilayah_Bali`, `WP_Wilayah_Nasional_NonDKI`, `WP_Wilayah_NonDKI_Kendaraan`, `Badan_PemilikKendaraanDKI`, `OP_PemilikKendaraanDKI` (`Ke1`..`Ke5Plus`), `Badan_PemilikKendaraanJabar`, `OP_KendaraanKe1..5Plus_Jabar`, `WP_PBB_Surabaya_L1..L6`, `OP_Kendaraan_Bali_Max200cc/Over200cc`, `PenerimaPPh23_NonBank_JasaSewa/Modal`, `WP_PPh23_TanpaNPWP` |
-| **Pekerjaan & Wilayah** | `JenisPekerjaan` (`PekerjaanPegawai` -> `PekerjaanPegawaiTetap`, `PekerjaanPegawaiTidakTetap`, `PekerjaanPesertaKegiatan`; `PekerjaanBebas`; `UsahaDagangJasa`) berisi `30` individu profesi; `WilayahDaerah` (`6` nominal: `5` daerah pilot + `Wilayah_Nasional_NonDKI`) |
-| **Katalog Output (`83` item)** | `TarifPajak` (`TarifProgresif`, `TarifFinal`), `FasilitasPerpajakan` (`PP55UMKM`), `KewajibanPajak`, `SanksiAdministratif`, `DomainPajak` (`9` nominal), `ObjekPajak` |
-| **Dokumen & Aturan Reifikasi** | `DokumenHukum` (`Regulasi` -> `UndangUndang`, `PeraturanPemerintah`, `PeraturanMenteriKeuangan`, `PeraturanDirjenPajak`, `PeraturanDaerah`; `Pasal`; `PutusanMK`; `SEMA_TUN`), `AturanHukum` (`Kewajiban`, `Hak`, `Larangan`, `Pengecualian`, `Sanksi`, `BatasWaktu`, `AturanTarif`, `Definisi`, `Prosedur`, `Kelayakan`) |
+| **Wajib Pajak Badan (`Badan`)** | `BadanDalamNegeri`, `BadanHukumIndonesia` (`PT`, `Koperasi`), `CV`, `Yayasan`, `BadanUsahaTetap` (`BUT`), `BadanTerbukaTbk`, `BadanNonTbk`, `BadanUMKM`, `BadanLayakPasal31E`, `BadanLayakTaxAllowance`, `BadanLayakPadatKarya`, `LayakTaxHoliday` (`50Pct_5Thn`, `100Pct_5Thn`, `7Thn`, `10Thn`, `15Thn`, `20Thn`), `WP_Wajib_TPDoc`, `WP_Wajib_CbCR`, `WP_Kena_PillarTwo_15Pct`, `WP_Berstatus_KurangBayar_PPh29`, `WP_Berstatus_LebihBayar_PPh28A` |
+| **Wajib Pajak Orang Pribadi (`OrangPribadi`)** | `OP_SubjekDalamNegeri`, `OP_SubjekLuarNegeri`, `OP_PenerimaPPh21_PegawaiTetap` (`OP_TER_Kategori_A`, `OP_TER_Kategori_B`, `OP_TER_Kategori_C`, `OP_MultiPemberiKerja`, `WP_Terkena_PPh21_DTP`), `OP_PenerimaPPh21_TidakTetap`, `OP_PesertaKegiatan`, `OP_PekerjaBebas` (`OP_PekerjaBebas_LayakNPPN`, `OP_NPPN_Gugur_TelatLapor`), `OP_PelakuUsahaNonProfesi` (`OP_UMKM_Bebas_500Jt`, `OP_UMKM_Final_PP55`), `OP_WajibPembukuan`, `OP_PPh17_Layer1_5Pct`..`Layer5_35Pct` |
+| **Entitas Transaksi & Fiskal (6 Domain)** | `SumberPenghasilan` (`7` subkelas), `PosLaporanFiskal` (`AsetFiskal` + `6` kelompok umur/`Kelompok*`, `PosKoreksiFiskal` + `9` jenis koreksi incl. `PosSuapGratifikasi`, `PosBiayaPromosi`, `PosBungaPinjamanDER`, `PosVokasi200`, `PosKompensasiKerugian`, `KreditPajakTahunan`), `TransaksiPajak` (`TransaksiPPN` `8` subkelas incl. `PenyerahanMewah` & `PerolehanBKPJKP`; `TransaksiPemotonganPPh` `7` subkelas PPh 21 Pesangon/Pensiun/22/23/26/15/4(2); `TransaksiPerolehanProperti` BPHTB; `TransaksiPajakDaerahLain` `9` subkelas BBNKB/PBJT/Listrik/Hiburan/Reklame/PAT/MBLB/Walet/Rokok), `ObjekPBB` (`ObjekPBB_P2`, `ObjekPBB_P3L` + `6` sektor), `KendaraanBermotor`, `EvaluasiKepatuhanKUP` (`EvaluasiSanksiBungaKUP` `6` pasal, `EvaluasiPP55`, `EvaluasiTransferPricing`, `EvaluasiPillarTwo`, `EvaluasiRekonsiliasi`), `SkemaKomparasi` (`SkemaPP55`, `SkemaNPPN`, `SkemaPembukuan`), `PolaRisiko`, `TemuanRisikoWP`, `ParameterFiskal` |
+| **Pekerjaan & Wilayah** | `JenisPekerjaan` (`32` individu profesi) · `WilayahDaerah` (`6` nominal: `5` daerah pilot + `Wilayah_Nasional_NonDKI`) |
+| **Katalog Output (`201` item)** | `TarifPajak` (`TarifProgresif`, `TarifFinal`, `TarifPPnBM`), `FasilitasPerpajakan` (`PP55UMKM`), `KewajibanPajak`, `SanksiAdministratif`, `DomainPajak` (`9` nominal kanonik), `ObjekPajak` (`ObjekPenghasilanFinal` `13` objek) |
+| **Dokumen & Aturan Reifikasi** | `DokumenHukum` (`Regulasi`, `Pasal`, `PutusanMK`, `SEMA_TUN`), `AturanHukum` (`Kewajiban`, `Hak`, `Larangan`, `Pengecualian`, `Sanksi`, `BatasWaktu`, `AturanTarif`, `Definisi`, `Prosedur`, `Kelayakan`) |
 
-### 4.2 Object Properties (`17` Properti)
+### 4.2 Object Properties (`51` Properti) & Data Properties (`406` Properti)
 
-| Properti | Domain | Range | Karakteristik `SROIQ` |
-|---|---|---|---|
-| `diaturDalam` | `AturanHukum` | `Regulasi` | Inverse `mengatur`; **PropertyChain** `[diaturDalamPasal, bagianDariRegulasi]` ($\mathcal{R},\mathcal{I}$) |
-| `diaturDalamPasal` | `AturanHukum` | `Pasal` | Inverse `memuatAturan`; `Asymmetric`, `Irreflexive` ($\mathcal{R},\mathcal{I}$) |
-| `bagianDariRegulasi` | `Pasal` | `Regulasi` | Inverse `memilikiPasal`; `Asymmetric`, `Irreflexive` ($\mathcal{R},\mathcal{I}$) |
-| `merujukDokumen` | `DokumenHukum` | `DokumenHukum` | `TransitiveProperty` ($\mathcal{S}$) |
-| `memilikiPekerjaan` | `OrangPribadi` | `JenisPekerjaan` | Menautkan WP OP ke `30` profesi resmi (multi-peran aman) |
-| `berdomisiliDi` | `WajibPajak` | `WilayahDaerah` | Menautkan WP ke salah satu dari `5` Perda pilot |
-| `didasarkanPadaAturan` | `Thing` | `AturanHukum` | Penaut katalog ke aturan sumber |
-| `terdampakPutusanMK` / `merujukSEMA` | `AturanHukum` | `PutusanMK` / `SEMA_TUN` | Lapisan yurisprudensi |
-| `termasukDomain` | `Thing` | `DomainPajak` | Klasifikasi domain |
-| `dikenaiTarif`, `memilikiFasilitas`, `memilikiKewajiban`, `berisikoSanksi` | `WajibPajak` | Katalog Output | Hasil inferensi SWRL |
+- **`51` Object Properties `SROIQ`:** mempertahankan relasi inti (`diaturDalam` via **PropertyChain** `[diaturDalamPasal, bagianDariRegulasi]`, inverse `mengatur`/`memuatAturan`/`memilikiPasal`, `merujukDokumen` `TransitiveProperty`, `mencabutRegulasi` `Asymmetric`/`Irreflexive`, `memilikiPekerjaan`, `berdomisiliDi`, `terdampakPutusanMK`, `merujukSEMA`) serta menambahkan tautan entitas/linked-list ke WP (`hasSumberPenghasilan`, `hasTransaksiPPN`, `hasTransaksiPotput`, `hasPosKoreksiFiskal`, `hasAsetFiskal`, `hasPosKompensasiKerugian`, `hasKreditPajakTahunan`, `hasEvaluasiPP55`, `hasEvaluasiTP`, `hasEvaluasiPillarTwo`, `hasSkemaKomparasi`, `hasEvaluasiRekonsiliasi`, `hasObjekPBB`, `hasKendaraan`, `hasTransaksiProperti`, `hasTransaksiDaerahLain`, `hasEvaluasiSanksiKUP`, `memilikiIndikasiRisiko`, plus pointer `urutan*Berikutnya`).
+- **`406` Data Properties:** mencakup input profil WP, input parameter tiap entitas/transaksi di keenam domain, bendera *guard* OWA, properti akumulasi *linked-list* (`akum*`), dan properti hasil komputasi SWRL (`hasil*`) yang dibaca langsung via SPARQL 1.1 `SELECT`.
 
-### 4.3 Data Properties (`62` Properti Fungsional)
+### 4.3 `569` Aturan SWRL di `6` Modul Domain (`src/ontology_swrl_rules.py` & `src/swrl_engine.py`)
 
-- **Profil Kuantitatif (`15`):** `hasOmzetTahunan` (`float`), `hasNilaiInvestasi` (`float`), `hasPersentaseSahamPublik` (`float`), `hasJumlahPemegangSahamPublik` (`int`), `hasHariTerpenuhiTbk` (`int`), `hasJumlahKendaraan` (`int`), `hasKapasitasMesinCC` (`int`), `hasNilaiNJOP` (`float`), `hasPersentaseNJOP_PBB` (`float`), `hasNJOPTKP_PBB` (`float`), `hasDPP_PPN` (`float`), `hasJumlahTanggungan` (`int`), `hasPenghasilanKenaPajakTahunan` (`float`, berlaku untuk OP & Badan), `hasPenghasilanBrutoBulanan` (`float`), `hasJumlahPemberiKerja` (`int`).
-- **Profil Status & Aktivitas (`36`):** `isPerseroanTerbuka`, `isPerseroanPerorangan`, `isIndustriPionir`, `isPenanamanModalBaru`, `isBidangUsahaTaxAllowance`, `isLokasiProvinsiMemenuhiTaxAllowance`, `isIndustriPadatKarya`, `hasSuratKeteranganFiskal`, `isBelumPernahPutusTaxHoliday`, `isUMKM_PP55`, `hasNPWP`, `isPendudukIndonesia`, `isSubjekLuarNegeri`, `isKawin`, `isPenghasilanIstriDigabung`, `isPemberitahuanNPPNTepatWaktu`, `isTidakMenyelenggarakanPembukuanPencatatan`, `kelompokWilayahNPPN` (`str`), `isPenyerahanNonMewahPPN`, `isPenyerahanBKP_Mewah`, `isPenyerahanBKPStrategis`, `isPenerimaPenghasilanPPh23_JasaSewa`, `isPenerimaPenghasilanPPh23_Modal`, `isBankPenerimaPenghasilan`, `isDomisiliDKI`, `isMilikPribadi`, `isMemilikiObjekPBB`, `isUsahaSpaKesehatanTradisional`, `isUsahaHiburanSpaUmum`, `isTerlambatLaporSPT`, `isTerlambatLaporSPTMasaPPN`, `isDikecualikanDendaSPT`, `isKurangBayarSKPKB`, `isTidakSetorPajakDipungut`, `isKeberatanDitolak`, `isBandingDitolak`.
-- **Provenance & Katalog (`11`):** `hasTarifPersen` (`float`), `hasNominalSanksi` (`float`), `hasRuleId`, `hasSourceLocator`, `hasSourceQuote`, `hasStatusValidasi`, `hasCatatanMKSEMA`, `hasDocumentId`, `hasJudul`, `hasAmarKategori`, `hasKaidahStatus` (`str`).
-
-### 4.4 `78` Aturan SWRL DL-Safe (Ringkasan Kelompok)
-
-| Kelompok | Jumlah Rules | Cakupan |
-|---|---|---|
-| PPh Badan, Tbk, Pasal 31E, BUT, UMKM, Tax Holiday, Tax Allowance & Padat Karya | `17` | `19%`, `22%`, `31E 11%`, `BUT 20%`, `PP55 0,5%`, `OP Bebas 500jt`, transisi `>4,8M`, `6` tier Tax Holiday + masa transisi 2 thn, `Tax Allowance 30%` (`PP 78/2019`), `Padat Karya 60%` (`PMK 81/2024`) |
-| PPh OP (`PMK-2023-168`, `PP-2023-58`, `UU HPP`, `PER-17/PJ/2015`) | `15` | `TER A/B/C`, Harian, `PPh 26 20%`, Pekerja Bebas (`DPP 50%`, larangan PP 55, `NPPN`, gugur NPPN bila telat lapor), Pembukuan `≥4,8M`, multi pemberi kerja, `5` layer Pasal 17 (`5%`–`35%`) |
-| PPN & Pemotongan PPh 23 | `8` | PKP, PPN `12%` (Mewah) vs Efektif `11%` (Non-Mewah), BKP Strategis, PPh 23 `2%`/`15%`/Bank/Non-NPWP `+100%` |
-| Pajak Daerah (`5` Perda Pilot + HKPD) & MK | `25` | PBB DKI/Semarang/Surabaya (6 lapis), PKB DKI (Badan `2%`, OP `2%–6%`), Jabar (`1,12%–3,12%` + Opsen), Bali (`≤200cc`/`>200cc`), Opsen HKPD generik non-DKI (`66%`), PBJT DKI `40%`/Surabaya `50%` vs `MK-2024-19-PUU-XXII` |
-| Administrasi KUP & Sanksi + SEMA | `13` | NIK-NPWP, SPT, tenggat 3/4 bln, denda SPT (`OP 100rb`, `Badan 1jt`, `PPN 500rb`, pengecualian `7(2)`), SKPKB (`bunga` & `75%`), norma pemeriksaan `Pasal 14(5)`, Keberatan `30%`, Banding `60%` |
+| Modul OWL | Cakupan SWRL Utama |
+|---|---|
+| `mod_pph_op_21` | `TER A/B/C`, `PPh 21 DTP` (`PMK 105/2025` & `PMK 6/2026`), `PPh 21 Pesangon & Pensiun` (`PP 68/2009`), `NPPN`, multi-sumber, best-scheme picker komparasi (`PP55`/`NPPN`/`Pembukuan`), rekonsiliasi 2 mode (`benar`/`prd`), `5` lapis Pasal 17 (`5%–35%`), bebas `≤ Rp500jt` |
+| `mod_pph_badan_fiskal` | `19% Tbk`, `22%`, `Pasal 31E`, `Tax Holiday` 6 tier, `Tax Allowance`, `Padat Karya`, `BUT 20%`, koreksi fiskal lengkap (Suap PP 20/2026, Promosi nominatif, Piutang, Natura, Sumbangan 5%, `DER 4:1`, `Vokasi 200%`), penyusutan `GL`/`SM`, kompensasi rugi 5 thn, kredit PPh 22/23/24/25 -> PPh 29/28A/PPh 25, TP Doc `PMK 172/2023`, `Pillar Two 15%` (`PMK 136/2024`), dan seluruh transisi `PP 55` jo. `PP 20/2026` |
+| `mod_pph_potput_khusus` | `PPh 22` (`12` tarif + non-NPWP `+100%`), `PPh 23` (`8` objek + non-NPWP `+100%` + Bank), `PPh 26` (`20%` vs `P3B SKD DGT`), `PPh 15` (`5` norma pelayaran/penerbangan/KPDLN), `PPh Final 4(2)` lengkap (Sewa, Deposito, DHE USD/IDR/SDA PP 22/2024, Konstruksi 7 tarif PP 9/2022, Pengalihan TB, Kripto `PMK 50/2025`, Fintech P2P `PMK 69/2022`, Migas PI) |
+| `mod_ppn_ppnbm` | `PPN 12%` Mewah, `Nilai Lain 11/12` (`11%`), `Ekspor 0%`, `KMS` (`2,2%`), `Besaran Tertentu`, `KBL DTP`, `PMSE PMK 37/2025`, `PPnBM` (`15%–75%`), `PM Kreditable` vs 5 penolak faktur/3M/sedan/3 bulan, serta netting `PK - PM` |
+| `mod_pbb_pusat_daerah` | `PBB-P3L` (`6` sektor Perkebunan/Perhutanan/Migas/Panas Bumi/Minerba/Lainnya NJKP `40%/20%`, NJOPTKP Rp8jt, tarif `0,5%`), `PBB-P2` daerah + bracket Surabaya, multi-kendaraan `PKB + Opsen 66%`, `BPHTB`, `BBNKB + Opsen`, `PBJT Umum/Listrik Industri 3%/Mandiri 1,5%/Hiburan` + `Putusan MK 19/PUU-XXII/2025`, `Reklame`, `PAT`, `MBLB + Opsen 25%`, `Walet`, `Pajak Rokok` |
+| `mod_kup_risiko` | Denda SPT tetap (`OP 100rb`, `Badan 1jt`, `Masa PPN 500rb`, pengecualian Pasal 7(2)), norma pemeriksaan `Pasal 14(5)`, sanksi bunga dinamis KUP (`8(5a)`, `9(2b)`, `13(2b)` cap 24 bln, `13(3c)`, `14(5a)`, `19`) berbasis `Param_SukuBungaKMK_Default`, Keberatan 30%/Banding 60% (`SEMA`), serta seluruh pemicu & dampak rupiah **`RP-01..RP-10`** |
 
 ---
 
 ## 5. Kontrak API FastAPI (`backend/main.py`) & Modul Step B–C
 
-- **`ontology/kbr_ter_pph21.ttl` (`127` bracket TER PPh 21 dari `PP-2023-58`):** `TER_A` (`44` bracket), `TER_B` (`40` bracket), `TER_C` (`41` bracket), dan `TER_Harian` (`2` bracket), divalidasi kontinuitas penuh batas bawah/atas & keselarasan terbilang Indonesia.
-- **`ontology/kbr_kbli.ttl` (`1.453` konsep W3C SKOS `skos:Concept`):** memuat kode KLU/KBLI 5-digit dari `PER-17/PJ/2015` Lampiran I (`1.431` NPPN OP), II (`1.433` Pemeriksaan OP), III (`1.429` Pemeriksaan Badan), `PP-2019-78` Lampiran I & II (`168` bidang usaha Tax Allowance beserta syarat provinsi/kecuali DKI Jakarta), **`PerBKPM 7/2020` Lampiran I (`63` KBLI Industri Pionir, `PMK-2020-130`)**, dan **`PMK-16/PMK.010/2020` / `PMK-81/2024 Pasal 423` (`45` KBLI Industri Padat Karya beserta syarat kecuali DKI Jakarta)**!
-- **`ontology/kbr-perda-rates.ttl` (`390` Pemda dari `524` Perda PDRD, `2.029` item tarif):** menormalisasi `13` ID non-standar, memproses Induk → Perubahan secara kronologis, serta menyimpan tarif PKB, BBNKB, PBB-P2, NJOPTKP, BPHTB, NPOPTKP, PBJT, dan Opsen beserta kutipan pasal (`360/390` Pemda memiliki tarif pajak terekstrak).
-- **Endpoint API:**
-  - `GET /health` → status `.owl`, `.ttl` (termasuk `ter_ttl_exists`, `kbli_ttl_exists`, `perda_ttl_exists`), jumlah kelas/individu/SWRL.
-  - `GET /options` → daftar `30` `JenisPekerjaan` (beserta kategorinya) dan `6` `WilayahDaerah` dari ontologi OWL.
-  - `GET /kbli?q=...&limit=20` & `GET /kbli/{kode}` → pencarian dan detail `1.449` kode KBLI SKOS.
-  - `GET /perda?q=...&tingkat=...&limit=30` & `GET /perda/{pemda_id}` → pencarian dan detail tarif `390` Pemda (`524` Perda).
-  - `GET /catalog` → `83` item katalog `rule_map.json`.
-  - `GET /scenarios` → `15` skenario demonstrasi bawaan.
-  - `GET /sparql/provenance` & `GET /sparql/stats` → query `kbr-data.ttl` (`12.921` aturan).
-  - `POST /reason` → menerima `wp_id`, `wp_kind` (`PT`, `CV`, `Koperasi`, `Yayasan`, `BadanUsahaTetap`, `BUT`, `Badan`, `OrangPribadi`), `kodeKBLI`, `pemdaId`, `lokasiProvinsiTaxAllowance`, `memilikiPekerjaan`, `berdomisiliDi`, dan properti WP, lalu mengembalikan `direct_classes`, `inferred_classes`, `tarif`, `fasilitas`, `kewajiban`, `sanksi`, `kbli_info`, `perda_info`, rantai `justifikasi`, serta **`estimasi_pajak`** (hasil kalkulator deklaratif **`SPARQL 1.1 BIND`** + TER PPh 21 + NPPN KBLI + PBB Pemda lokal).
+- **`ontology/kbr_ter_pph21.ttl` (`127` bracket TER PPh 21 dari `PP-2023-58`):** `TER_A` (`44` bracket), `TER_B` (`40` bracket), `TER_C` (`41` bracket), dan `TER_Harian` (`2` bracket).
+- **`ontology/kbr_kbli.ttl` (`1.453` konsep W3C SKOS `skos:Concept`):** memuat `PER-17/PJ/2015` Lampiran I–III (`1.431`/`1.433`/`1.429`), `PP-2019-78` Tax Allowance (`168`), `PerBKPM 7/2020` Industri Pionir (`63`), dan `PMK 16/2020` / `PMK 81/2024 Pasal 423` Industri Padat Karya (`45`).
+- **`ontology/kbr-perda-rates.ttl` (`390` Pemda dari `524` Perda PDRD, `2.107` item tarif):** menyimpan PKB, Opsen PKB, BBNKB, PBB-P2, NJOPTKP, BPHTB, NPOPTKP, PBJT, PAT, MBLB, dan Opsen (`360/390` Pemda memiliki tarif pajak terekstrak).
+- **Endpoint API (`/api/*` & `/api/v1/*`):**
+  - `GET /api/health` → status `.owl` (termasuk `ontology/modules/*.owl`), `.ttl`, jumlah kelas/individu/SWRL (`271`/`758`/`569`).
+  - `GET /api/options` → `32` `JenisPekerjaan`, `8` PTKP, `6` `WilayahDaerah`, `13` objek PPh Final dari ontologi OWL.
+  - `GET /api/kbli?q=&limit=20` & `GET /api/kbli/{kode}` → pencarian dan detail `1.453` kode KBLI SKOS.
+  - `GET /api/perda?q=&tingkat=&limit=30` & `GET /api/perda/{pemda_id}` → tarif `390` Pemda (`524` Perda).
+  - `GET /api/catalog` → `201` item katalog `rule_map.json`.
+  - `GET /api/scenarios` → `15` skenario demonstrasi bawaan.
+  - `GET /api/sparql/provenance` & `GET /api/sparql/stats` → query `kbr-data.ttl` (`12.921` aturan).
+  - `POST /api/reason` → menerima `ReasonRequest` (termasuk daftar entitas terstruktur 6 domain: `transaksi_ppn`, `transaksi_potput`, `koreksi_fiskal`, `aset_fiskal`, `kompensasi_kerugian`, `kredit_pajak`, `transfer_pricing`, `pillar_two`, `objek_pbb`, `kendaraan`, `properti_bphtb`, `pajak_daerah_lain`, `sanksi_kup`), menjalankan **Hybrid HermiT + W3C SWRL Built-ins**, membaca output via **`SPARQL 1.1 SELECT` murni (tanpa `BIND`/kalkulasi Python)**, lalu mengembalikan `estimasi_pajak` (`rincian`, `ter_bulanan`, `komparasi_skema`, `rekonsiliasi_spt_tahunan`, `rekonsiliasi_mode_prd`, `pph_final_pasal4_2`), `detail_domain_lengkap`, `risiko_fiskal` (`RP-01..RP-10` dari SWRL), dan `provenance`.

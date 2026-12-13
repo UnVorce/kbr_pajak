@@ -1,6 +1,6 @@
-# Laporan Fase 5 & 6 — TBox Ontologi `SROIQ(D)`, ABox, SWRL, Reasoning HermiT & SPARQL
+# Laporan Fase 5 & 6 — TBox Ontologi `SROIQ(D)`, ABox, SWRL Modular, Hybrid Reasoner & SPARQL
 
-> **Status:** **SELESAI — Gerbang G5 & G6 Tercapai** (TBox `SROIQ(D)` penuh: `113` kelas, `17` object properties, `51` data properties, `73` aturan SWRL DL-safe, `450` individu inti + ekspor penuh `12.907` aturan RDF Turtle + **seluruh tes ontologi & SPARQL lulus (`0` error HermiT)**).
+> **Status:** **SELESAI — Gerbang G5 & G6 Tercapai** (TBox `SROIQ(D)` entity/transaction-centric modular: `271` kelas, `51` object properties, `406` data properties, `569` aturan SWRL terdistribusi di `6` modul domain + `kbr_core`, `716` individu TBox / `758` individu reasoning (`201` item katalog + `10` pola risiko + `18` parameter fiskal), ekspor penuh `12.921` aturan RDF Turtle + **0% kalkulasi pajak di Python/SPARQL `BIND`**).
 
 ---
 
@@ -25,18 +25,19 @@ Dibangun melalui `src/ontology.py` (`build_tbox()`) dan dijalankan lewat `script
 
 ---
 
-## 2. Arsitektur Dua Lapisan ABox & Reasoner (HermiT + `rdflib`)
+## 2. Arsitektur Modular & Eksekusi Hybrid (`HermiT` + `W3C SWRL Built-ins` + `rdflib`)
 
-1. **Reasoning Layer (`ontology/kbr_pajak_reasoning.owl`, RDF/XML):** `113` kelas, `73` aturan SWRL DL-safe, `450` individu (`79` item katalog ber-provenance `AturanHukum -> Pasal -> Regulasi` + `30` `JenisPekerjaan` + `5` `WilayahDaerah` + `15` `PutusanMK` + `14` `SEMA_TUN` pajak + `50` aturan terkurasi + `15` skenario uji). Pada inferensi tunggal (`reason_wajib_pajak`), individu demo & aturan non-katalog dibersihkan di memori sehingga HermiT tetap steril & cepat (`~4,8 dtk`).
-2. **Full Knowledge Graph (`data/export/kbr-data.ttl`, `9,9 MB`, Turtle):** mengekspor seluruh **`12.907` aturan atomik** `legal_rules.jsonl` lengkap dengan *provenance* untuk query **SPARQL lokal (`rdflib`)**.
+1. **Modular & Reasoning Layer (`ontology/modules/*.owl` + `ontology/kbr_pajak_reasoning.owl`, RDF/XML):** `271` kelas, `51` object properties, `406` data properties, `569` aturan SWRL (menggunakan W3C `swrlb:*` built-in dan *linked-list entity accumulation*), `716` individu TBox / `758` individu reasoning (`201` item katalog ber-provenance `AturanHukum -> Pasal -> Regulasi` + `10` `PolaRisiko` `RP-01..RP-10` + `18` `ParameterFiskal` + `32` `JenisPekerjaan` + `6` `WilayahDaerah` + `15` `PutusanMK` + `14` `SEMA_TUN` pajak + skenario uji). Dipecah menjadi `ontology/modules/kbr_core.owl` dan `6` modul domain (`mod_pph_op_21`, `mod_pph_badan_fiskal`, `mod_pph_potput_khusus`, `mod_ppn_ppnbm`, `mod_pbb_pusat_daerah`, `mod_kup_risiko`). Engine eksekusi (`src/swrl_engine.py`) menyembunyikan aturan *built-in* dari HermiT Pass 1, menjalankan evaluasi *fixpoint* SWRL `569` aturan, lalu melakukan Pass 2 sinkronisasi DL jika properti pemicu kelas OWL berubah. Seluruh rumus pajak dan pemicu risiko berjalan 100% di SWRL tanpa *hardcode* Python maupun `SPARQL BIND`.
+2. **Full Knowledge Graph (`knowledge_json/rules/kbr-data.ttl`, Turtle):** mengekspor seluruh **`12.921` aturan atomik** `legal_rules.jsonl` lengkap dengan *provenance* untuk query **SPARQL lokal (`rdflib`)**.
 
 ---
 
 ## 3. Artefak Dihasilkan
 
-- `ontology/kbr-core.ttl` & `ontology/kbr_pajak_tbox.owl` — TBox `SROIQ(D)`
-- `ontology/kbr_pajak_reasoning.owl` — TBox + `73` SWRL + `450` individu + `15` skenario uji
-- `ontology/rule_map.json` — peta `79` konsep katalog → `rule_id`, `source_locator`, `source_quote`, MK/SEMA
-- `ontology/ontology_build_report.json` — ringkasan build & hasil inferensi `15` skenario
-- `data/export/kbr-data.ttl` (`9,9 MB`) — ekspor RDF penuh `12.907` aturan
-- `src/ontology.py`, `scripts/fase5_ontology.py`, `tests/test_ontology.py`
+- `ontology/kbr-core.ttl`, `ontology/kbr_pajak_tbox.owl`, `ontology/kbr_pajak_tbox.ttl` — TBox `SROIQ(D)`
+- `ontology/modules/{kbr_core,mod_pph_op_21,mod_pph_badan_fiskal,mod_pph_potput_khusus,mod_ppn_ppnbm,mod_pbb_pusat_daerah,mod_kup_risiko}.owl` — arsitektur ontologi modular
+- `ontology/kbr_pajak_reasoning.owl` — TBox gabungan + `569` SWRL + `758` individu
+- `ontology/rule_map.json` — peta `201` konsep katalog → `rule_id`, `source_locator`, `source_quote`, MK/SEMA
+- `ontology/ontology_build_report.json` — ringkasan build & hasil inferensi skenario
+- `knowledge_json/rules/kbr-data.ttl` — ekspor RDF penuh `12.921` aturan
+- `src/ontology_modules.py`, `src/ontology_swrl_rules.py`, `src/ontology_catalog.py`, `src/swrl_engine.py`, `src/ontology.py`, `scripts/fase5_ontology.py`, `tests/test_ontology.py`
