@@ -951,6 +951,18 @@ export function Step1Assessment() {
             </div>
           </div>
 
+          {/* STATUS LOADING / ERROR DARI BACKEND */}
+          {reasoning.isFetching && !reasoning.data && (
+            <Card className="border-line bg-[#faf8f9] text-xs text-muted">
+              Menjalankan penalaran ontologi HermiT di backend...
+            </Card>
+          )}
+          {reasoning.isError && (
+            <Card className="border-err bg-red-50 text-xs text-err">
+              <b>Gagal mengambil hasil reasoning dari backend:</b> {(reasoning.error as Error)?.message || 'Periksa terminal backend.'}
+            </Card>
+          )}
+
           {/* HASIL KLASIFIKASI HUKUM PAJAK (OTOMATIS DARI BACKEND BILA TERHUBUNG) */}
           {reasoning.data && (
             <Card className="border-wine bg-[#faf8f9]">
