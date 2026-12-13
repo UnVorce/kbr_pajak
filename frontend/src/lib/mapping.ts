@@ -142,6 +142,7 @@ export function buildReasonRequest(
     }
     const pkp = s.best === 'normal' ? s.pkpNormal : s.pkpNppn
     if (pkp > 0) req.has_penghasilan_kena_pajak_tahunan = Math.round(pkp)
+    if (p.kreditPajak1721A1 && p.kreditPajak1721A1 > 0) req.kredit_pajak_1721a1 = p.kreditPajak1721A1
   } else {
     req.has_omzet_tahunan = p.omzetBadan
     req.has_penghasilan_kena_pajak_tahunan = Math.round(p.omzetBadan * (p.margin / 100))

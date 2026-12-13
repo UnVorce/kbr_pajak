@@ -35,6 +35,7 @@ export interface Profile {
   pekSekunder: PekSekunder
   extraJobs?: ExtraJobItem[]
   gajiBln: number
+  kreditPajak1721A1?: number
   omzetOP: number
   omzetBadan: number
   margin: number

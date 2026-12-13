@@ -303,8 +303,21 @@ export function Step1Assessment() {
                         <small className="mt-1 block">
                           Sesuai status PTKP {S.ptkp}, {j1?.id === 'PNS_TNI_Polri_Pejabat'
                             ? 'bendahara instansi pemerintah memotong PPh 21 melalui bukti potong 1721-A2.'
-                            : 'pemberi kerja memotong PPh 21 melalui bukti potong 1721-A1.'}
+                            : 'pemberi kerja memotong PPh 21 setiap bulan melalui bukti potong 1721-A1.'}
                         </small>
+                      </div>
+                      <div className="mt-3">
+                        <MoneyField
+                          id="kreditPajak1721A1"
+                          label="Kredit Pajak PPh 21 Sudah Dipotong Setahun (Opsional)"
+                          value={S.kreditPajak1721A1 ?? 0}
+                          onChange={(kreditPajak1721A1) => patch({ kreditPajak1721A1 })}
+                          min={0}
+                          max={500_000_000}
+                          step={500_000}
+                          hints={['Rp0', 'Rp5 jt', 'Rp12 jt', 'Rp30 jt']}
+                          hint="Isi total PPh 21 dari bukti potong 1721-A1/A2 untuk menghitung Kurang/Lebih Bayar SPT Tahunan (PPh 29)."
+                        />
                       </div>
                     </div>
                   )}
@@ -968,7 +981,7 @@ export function Step1Assessment() {
           {reasoning.isFetching && !reasoning.data && (
             <Card className="border-wine/40 bg-[#faf8f9]">
               <p className="text-xs font-semibold text-wine">
-                Menjalankan penalaran ontologi HermiT + SWRL&hellip;
+                Menganalisis kewajiban dan estimasi pajak Anda&hellip;
               </p>
             </Card>
           )}
@@ -983,7 +996,7 @@ export function Step1Assessment() {
             <Card className="border-wine bg-[#faf8f9]">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <b className="text-sm text-wine">Ringkasan Penetapan Tarif, Fasilitas, &amp; Kewajiban Pajak</b>
-                {reasoning.isFetching && <span className="text-[11px] font-semibold text-muted">Memperbarui via HermiT&hellip;</span>}
+                {reasoning.isFetching && <span className="text-[11px] font-semibold text-muted">Memperbarui analisis&hellip;</span>}
               </div>
               {reasoning.data.kbli_info && (
                 <div className="mb-2.5 rounded-lg border border-line bg-white px-3 py-2 text-xs">
@@ -997,6 +1010,160 @@ export function Step1Assessment() {
                 <ConceptGroup title="Kewajiban Kepatuhan" tone="info" items={reasoning.data.kewajiban} onCite={cite} />
                 <ConceptGroup title="Risiko Sanksi Administrasi" tone="bad" items={reasoning.data.sanksi} onCite={cite} />
               </div>
+
+              {r && (
+                <div className="mt-3 rounded-lg border border-line bg-white p-3 text-xs">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <b className="text-wine">Estimasi Hitungan Pajak &amp; SPT Anda</b>
+                    <Pill tone="info">
+                      {S.tipe === 'BADAN'
+                        ? 'Formulir SPT 1771'
+                        : (s.isFreelance || s.isUsahawan || s.isMultiStream)
+                          ? 'Formulir SPT 1770'
+                          : 'Formulir SPT 1770 S'}
+                    </Pill>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {typeof r.pph_badan_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPh Badan Tahunan</span>
+                          <small className="text-[11px] text-muted">Tahunan · Lapor SPT paling lambat 30 April</small>
+                        </div>
+                        <b>{rp(r.pph_badan_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_umkm_badan_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPh Final UMKM Badan (0,5%)</span>
+                          <small className="text-[11px] text-muted">Bulanan · Bayar maks tgl 15 bulan berikutnya</small>
+                        </div>
+                        <b>{rp(r.pph_final_umkm_badan_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.penghematan_pasal_31e_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-ok-bg px-2.5 py-1.5 text-ok-text">
+                        <div>
+                          <span className="block">Hemat Pasal 31E</span>
+                          <small className="text-[10px] opacity-80">Pengurang PPh Badan tahunan</small>
+                        </div>
+                        <b>{rp(r.penghematan_pasal_31e_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.branch_profit_tax_but_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">Branch Profit Tax BUT (20%)</span>
+                          <small className="text-[11px] text-muted">Tahunan · Atas laba setelah pajak BUT</small>
+                        </div>
+                        <b>{rp(r.branch_profit_tax_but_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_op_pasal17_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPh OP Pasal 17 (Tahunan)</span>
+                          <small className="text-[11px] text-muted">Tahunan · Lapor SPT paling lambat 31 Maret</small>
+                        </div>
+                        <b>{rp(r.pph_op_pasal17_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_umkm_op_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPh Final UMKM OP (0,5%)</span>
+                          <small className="text-[11px] text-muted">Bulanan · Bayar tgl 15 (Rp500 jt pertama 0%)</small>
+                        </div>
+                        <b>{rp(r.pph_final_umkm_op_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph21_ter_bulanan_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPh 21 TER / bulan</span>
+                          <small className="text-[11px] text-muted">Bulanan · Dipotong langsung oleh kantor</small>
+                        </div>
+                        <b>{rp(r.pph21_ter_bulanan_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.ppn_terutang_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block text-muted">PPN Terutang</span>
+                          <small className="text-[11px] text-muted">Masa · Lapor SPT Masa akhir bulan berikutnya</small>
+                        </div>
+                        <b>{rp(r.ppn_terutang_idr)}</b>
+                      </div>
+                    )}
+                    {typeof (S.kreditPajak1721A1 ?? 0) === 'number' && (S.kreditPajak1721A1 ?? 0) > 0 && typeof r.pph_op_pasal17_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded border border-wine/20 bg-wine/5 px-2.5 py-1.5 sm:col-span-2">
+                        <div>
+                          <span className="block font-semibold text-wine">
+                            {r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0) >= 0
+                              ? 'Estimasi Kurang Bayar SPT Tahunan (PPh 29)'
+                              : 'Estimasi Lebih Bayar SPT Tahunan'}
+                          </span>
+                          <small className="text-[10px] text-muted">
+                            PPh Pasal 17 ({rp(r.pph_op_pasal17_idr)}) &minus; Kredit Pajak 1721-A1 ({rp(S.kreditPajak1721A1 ?? 0)}) · Lunasi sebelum lapor SPT 31 Maret
+                          </small>
+                        </div>
+                        <b className="text-wine">
+                          {rp(Math.abs(r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0)))}
+                        </b>
+                      </div>
+                    )}
+                    {typeof r.pbb_terutang_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block font-medium text-ink">PBB-P2 Daerah</span>
+                          <small className="text-[11px] text-muted">Tahunan · Bayar sesuai SPPT Pemda</small>
+                        </div>
+                        <b>{rp(r.pbb_terutang_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_sewa_tanah_bangunan_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block font-medium text-ink">PPh Final Sewa (10%)</span>
+                          <small className="text-[11px] text-muted">Per transaksi / Masa · Bayar tgl 10/15 bln berikut</small>
+                        </div>
+                        <b>{rp(r.pph_final_sewa_tanah_bangunan_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_bunga_deposito_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block font-medium text-ink">PPh Final Deposito (20%)</span>
+                          <small className="text-[11px] text-muted">Otomatis · Dipotong langsung oleh bank</small>
+                        </div>
+                        <b>{rp(r.pph_final_bunga_deposito_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_jasa_konstruksi_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block font-medium text-ink">PPh Final Jasa Konstruksi</span>
+                          <small className="text-[11px] text-muted">Per transaksi · Dipotong pengguna jasa / setor sendiri</small>
+                        </div>
+                        <b>{rp(r.pph_final_jasa_konstruksi_idr)}</b>
+                      </div>
+                    )}
+                    {typeof r.pph_final_pengalihan_tanah_bangunan_idr === 'number' && (
+                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                        <div>
+                          <span className="block font-medium text-ink">PPh Final Pengalihan Tanah/Bangunan</span>
+                          <small className="text-[11px] text-muted">Per transaksi · Bayar sebelum akta ditandatangani</small>
+                        </div>
+                        <b>{rp(r.pph_final_pengalihan_tanah_bangunan_idr)}</b>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-2 text-[11px] text-muted">
+                    *Estimasi indikatif dihitung otomatis oleh mesin aturan perpajakan (bukan ketetapan resmi DJP).
+                  </p>
+                </div>
+              )}
             </Card>
           )}
 
