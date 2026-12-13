@@ -19,12 +19,12 @@ def test_api_health_catalog_options_regions_scenarios():
     h = client.get("/api/health").json()
     assert h["status"] == "ok"
     assert h["api_version"] == "2.0.0"
-    assert h["swrl_rules"] == 97
+    assert h["swrl_rules"] == 569
     assert h["ptkp_tiers"] == 8
     assert h["regions"] == 390
 
     cat = client.get("/api/catalog").json()
-    assert cat["count"] == 103
+    assert cat["count"] == 201
     assert "Tarif_PPhBadan_22Pct" in cat["items"]
 
     opt = client.get("/api/options").json()
@@ -444,3 +444,92 @@ def test_api_metrics_dan_cache_hit():
     m2 = client.get("/api/metrics").json()
     assert m2["cache"]["hits"] >= 1
     assert m2["cache"]["hit_rate"] > 0
+
+
+def test_api_domain_ppn_badan_fiskal_potput_dan_p3l():
+    d = _reason({
+        "wp_id": "API_Dom1_4_Suite",
+        "wp_kind": "PT",
+        "has_omzet_tahunan": 80_000_000_000.0,
+        "laba_komersial": 10_000_000_000.0,
+        "is_terdaftar_pkp": True,
+        "transaksi_ppn": [
+            {"jenis": "MEWAH", "nilai": 1_000_000_000.0, "tarif_ppnbm_persen": 40.0},
+            {"jenis": "KMS", "nilai": 500_000_000.0},
+            {"jenis": "MASUKAN", "nilai_ppn_masukan": 50_000_000.0},
+        ],
+        "koreksi_fiskal": [
+            {"jenis": "SUAP", "nilai": 200_000_000.0},
+            {"jenis": "DER", "utang_rata_rata": 6_000_000_000.0, "modal_rata_rata": 1_000_000_000.0, "biaya_bunga": 600_000_000.0},
+            {"jenis": "VOKASI", "nilai": 100_000_000.0, "disetujui": True},
+        ],
+        "aset_fiskal": [
+            {"kelompok": "K1", "metode": "GL", "harga_perolehan": 100_000_000.0, "bulan_pakai": 12, "penyusutan_komersial": 30_000_000.0},
+        ],
+        "kompensasi_kerugian": [{"usia_tahun": 2, "nilai_rugi": 305_000_000.0}],
+        "kredit_pajak": {"pph22": 100_000_000.0, "pph23": 200_000_000.0, "penghasilan_ln": 1_000_000_000.0, "pajak_dibayar_ln": 300_000_000.0, "pph25": 400_000_000.0},
+        "transfer_pricing": {"omzet": 80_000_000_000.0, "afiliasi_jasa": 6_000_000_000.0},
+        "pillar_two": {"omzet_grup_eur": 800_000_000.0, "globe_income_idr": 10_000_000_000.0, "covered_taxes_idr": 1_000_000_000.0, "sbie_idr": 2_000_000_000.0},
+        "transaksi_potput": [
+            {"pasal": "PPH_22", "jenis_objek": "IMPOR_API", "bruto": 1_000_000_000.0},
+            {"pasal": "PPH_26", "jenis_objek": "UMUM_20", "bruto": 200_000_000.0, "memiliki_skd_dgt": True, "tarif_p3b_persen": 10.0},
+            {"pasal": "PPH_15", "jenis_objek": "PELAYARAN_DN", "bruto": 500_000_000.0},
+            {"pasal": "FINAL_4_2", "jenis_objek": "KRIPTO_PMK50_DN", "bruto": 1_000_000_000.0},
+        ],
+        "objek_pbb": [{"jenis": "P3L", "sektor": "MINERBA", "njop": 10_008_000_000.0}],
+    })
+    r = d["estimasi_pajak"]["rincian"]
+    assert r["ppn_keluaran_idr"] == 131_000_000.0
+    assert r["ppn_masukan_kreditable_idr"] == 50_000_000.0
+    assert r["ppn_terutang_idr"] == 81_000_000.0
+    assert r["ppnbm_terutang_idr"] == 400_000_000.0
+    assert round(r["total_koreksi_fiskal_idr"], 2) == 300_000_000.0
+    assert r["total_penyusutan_fiskal_idr"] == 25_000_000.0
+    assert r["total_kompensasi_kerugian_idr"] == 305_000_000.0
+    assert round(r["pph_badan_idr"], 2) == 2_200_000_000.0
+    assert round(r["pph29_kurang_bayar_badan_idr"], 2) == 1_280_000_000.0
+    assert round(r["angsuran_pph25_bulanan_idr"], 2) == 140_000_000.0
+    assert r["total_pph_potput_idr"] == 53_100_000.0
+    assert r["pbb_p3l_terutang_idr"] == 20_000_000.0
+    det = d["detail_domain_lengkap"]["entities"]
+    assert det["transfer_pricing"]["wajib_tp_doc"] is True
+    assert det["pillar_two"]["top_up_tax_idr"] == 400_000_000.0
+
+
+def test_api_domain_hkpd_lengkap_kup_bunga_dan_rp_risiko():
+    d = _reason({
+        "wp_id": "API_Dom5_6_HKPD_KUP",
+        "wp_kind": "PT",
+        "pemda_id": "KAB_BOGOR",
+        "has_omzet_tahunan": 3_000_000_000.0,
+        "is_umkm_pp55": True,
+        "is_masa_pp55_habis": True,
+        "has_jumlah_pt_perorangan_dimiliki": 1,
+        "omzet_gabungan_grup": 6_000_000_000.0,
+        "biaya_suap_gratifikasi_idr": 100_000_000.0,
+        "selisih_ekualisasi_idr": 500_000_000.0,
+        "objek_potput_belum_potong_idr": 200_000_000.0,
+        "is_terlambat_lapor_spt": True,
+        "bulan_terlambat_spt": 3.0,
+        "kendaraan": [{"njkb": 300_000_000.0, "bobot": 1.0, "tarif_pkb_persen": 1.0, "tarif_opsen_persen": 66.0}],
+        "properti_bphtb": [{"npop": 580_000_000.0, "npoptkp": 80_000_000.0, "tarif_persen": 5.0}],
+        "pajak_daerah_lain": [
+            {"jenis": "LISTRIK_INDUSTRI", "dasar_nilai": 100_000_000.0, "dihasilkan_sendiri": False},
+            {"jenis": "HIBURAN_KHUSUS", "dasar_nilai": 100_000_000.0, "spa_kesehatan_tradisional": True},
+            {"jenis": "MBLB", "dasar_nilai": 200_000_000.0, "tarif_persen": 20.0, "tarif_opsen_persen": 25.0},
+        ],
+        "sanksi_kup": [{"pasal": "13_2B", "pokok_kurang_bayar": 100_000_000.0, "bulan_terlambat": 30.0}],
+    })
+    r = d["estimasi_pajak"]["rincian"]
+    assert r["pkb_dan_opsen_idr"] == 4_980_000.0
+    assert r["bphtb_terutang_idr"] == 25_000_000.0
+    assert r["pajak_daerah_lain_idr"] == 53_000_000.0
+    assert r["sanksi_bunga_kup_idr"] == 42_000_000.0
+    assert r["denda_administratif_tetap_idr"] == 1_000_000.0
+    rp_map = {item["pola_id"]: item for item in d["risiko_fiskal"]}
+    assert rp_map["RP-04"]["status"] == "TERINDIKASI" and rp_map["RP-04"]["estimasi_dampak_idr"] == 75_000_000.0
+    assert rp_map["RP-05"]["status"] == "TERINDIKASI" and rp_map["RP-05"]["estimasi_dampak_idr"] == 132_000_000.0
+    assert rp_map["RP-07"]["status"] == "TERINDIKASI" and rp_map["RP-07"]["estimasi_dampak_idr"] == 22_000_000.0
+    assert rp_map["RP-08"]["status"] == "TERINDIKASI" and rp_map["RP-08"]["estimasi_dampak_idr"] == 43_000_000.0
+    assert rp_map["RP-09"]["status"] == "TERINDIKASI" and rp_map["RP-09"]["estimasi_dampak_idr"] == 55_000_000.0
+    assert rp_map["RP-10"]["status"] == "TERINDIKASI" and rp_map["RP-10"]["estimasi_dampak_idr"] == 4_000_000.0

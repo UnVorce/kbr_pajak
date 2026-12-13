@@ -1,7 +1,7 @@
 # Laporan Akhir Fase 8 — Dokumentasi Menyeluruh Sistem KBR Perpajakan Indonesia (Fase 0–8)
 
 > **Status:** **SELESAI — Gerbang G8 (Serah Terima Final)**
-> **Seluruh Fase (0–8) selesai:** Akuisisi korpus resmi, konsolidasi-lite 32 rantai amandemen, ekstraksi 12.921 aturan atomik, ontologi OWL 2 `SROIQ(D)` penuh (`113` kelas, `73` SWRL, `HermiT`), ekspor RDF/SPARQL penuh, dan service API FastAPI (`backend/`), dengan **`149/149` tes otomatis lulus**.
+> **Seluruh Fase (0–8) & Ekspansi 6 Domain + Pure SWRL Engine selesai:** Akuisisi korpus resmi, konsolidasi-lite 32 rantai amandemen, ekstraksi 12.921 aturan atomik, ontologi modular OWL 2 `SROIQ(D)` (`271` kelas, `51` object properties, `406` data properties, `569` aturan SWRL di `6` modul domain, `758` individu reasoning / `716` TBox), Hybrid `HermiT + W3C SWRL Built-ins`, ekspor RDF/SPARQL penuh (`12.921`), service API FastAPI `/api` (`89/89` smoke check, `15/15` evaluasi Fase 7, `187` tes koleksi `pytest`).
 
 ---
 
@@ -32,15 +32,15 @@ Sistem ini dibangun untuk menjawab masalah nyata pada konsultasi/informasi perpa
   (9 domain pajak, 100 dokumen unik, 0 aturan dari dokumen karantina PER-DJP-2015-17)
         │
         ├──────────────────────────────────────────────┐
-        ▼ (Fase 5–6: Lapisan Reasoning Ringkas)         ▼ (Fase 6: Lapisan Graf Penuh)
-[kbr_pajak_reasoning.owl + kbr-core.ttl]        [kbr-data.ttl (9,9 MB)]
-  113 Kelas OWL 2 SROIQ(D) · 73 Aturan SWRL       Ekspor RDF penuh 12.921 aturan
-  450 Individu (79 Katalog + 30 Profesi +         beserta quote & rujukan MK/SEMA
-  5 Daerah + MK + SEMA + 15 Skenario)                  │
+        ▼ (Fase 5–6: Lapisan Reasoning Modular)         ▼ (Fase 6: Lapisan Graf Penuh)
+[ontology/modules/*.owl + kbr_pajak_reasoning.owl] [kbr-data.ttl]
+  271 Kelas OWL 2 SROIQ(D) · 569 Aturan SWRL      Ekspor RDF penuh 12.921 aturan
+  758 Individu Reasoning (201 Katalog + 32 Prof + beserta quote & rujukan MK/SEMA
+  6 Daerah + 10 Pola Risiko + 18 Param + Skenario)     │
         │                                              │
-        ▼ (HermiT Reasoner, World() terisolasi)        ▼ (rdflib SPARQL engine)
+        ▼ (Hybrid HermiT + W3C SWRL Built-ins)         ▼ (rdflib SPARQL SELECT engine)
 [FASTAPI BACKEND: backend/main.py] ◄───────────────────┘
-  GET /options · POST /reason · GET /sparql/provenance · GET /catalog · GET /health
+  GET /api/options · GET /api/kbli · GET /api/perda · POST /api/reason · GET /api/sparql/provenance
         │
         ▼
 [KONSUMEN TIM]
@@ -56,13 +56,14 @@ Sistem ini dibangun untuk menjawab masalah nyata pada konsultasi/informasi perpa
 - **Integritas sumber (`ISSUES.md #A7`):** Validator S8 mendeteksi bahwa file PDF `PER-DJP-2015-17` dari BPK ternyata berisi Perda Kab. Pangandaran tentang Lingkungan Hidup; `QUARANTINED_DOC_IDS` membuang 153 chunk dokumen tersebut sehingga **0 aturan salah** masuk ke `legal_rules.jsonl`.
 - **Audit atomik `P1`–`P6` (`621` baris):** Aturan yang awalnya tergabung dalam satu kalimat/daftar (misalnya 5 tier PKB progresif DKI, 6 tier Tax Holiday `PMK-2020-130`, 6 pengecualian PPh 23 ayat 4, denda keberatan 30% & banding 60%) dipecah menjadi aturan atomik satu-per-satu dan diaudit terhadap teks sumber.
 
-### 3.2 Mengapa Ontologi Memakai Arsitektur Dua Lapisan?
-Memasukkan seluruh `12.921` individu + string `source_quote` ke dalam satu file `.owl` untuk reasoner Description Logic (`HermiT`/`Pellet`) akan memperlambat klasifikasi secara drastis, sementara `owlready2 0.51` dengan Pellet bawaan gagal di OpenJDK 21 (`class file version 69.0`) dan `Imp.set_as_rule()` tidak menerima built-in `swrlb:greaterThanOrEqual`.
+### 3.2 Mengapa Ontologi Memakai Arsitektur Modular Hybrid (`HermiT` + `W3C SWRL Built-ins` + `SPARQL SELECT`)?
+Memasukkan seluruh `12.921` individu + string `source_quote` ke dalam satu file `.owl` untuk reasoner Description Logic (`HermiT`/`Pellet`) akan memperlambat klasifikasi secara drastis, `owlready2 0.51` dengan Pellet bawaan gagal di OpenJDK 21 (`class file version 69.0`), dan `Imp.set_as_rule()` maupun HermiT langsung tidak mengeksekusi built-in `swrlb:*` untuk komputasi numerik.
 
-Solusi arsitektural yang terbukti bersih dan cepat:
-1. **Lapisan Reasoning (`ontology/kbr_pajak_reasoning.owl`):**
-   - Berisi TBox lengkap **`119` kelas `SROIQ(D)` penuh** (memenuhi $\mathcal{S}$ `TransitiveProperty`, $\mathcal{R}$ `PropertyChain` + `Asymmetric`/`Irreflexive`, $\mathcal{O}$ `OneOf` nominals, $\mathcal{I}$ 3 pasang *inverse*, $\mathcal{Q}$ `= 1` & `≥ 1` *qualified cardinality*, dan $(D)$ `ConstrainedDatatype`), **`17` Object Properties**, **`62` Data Properties**, **`78` aturan SWRL DL-safe**, dan **`367` individu** (`83` item katalog ber-provenance + `30` profesi `JenisPekerjaan` + `5` wilayah `WilayahDaerah` + `15` `PutusanMK` + `14` `SEMA_TUN` + `50` aturan terkurasi + `15` skenario).
-   - **Kalkulator Estimasi Nominal (`SPARQL 1.1 BIND`):** `backend/engine.py` mengonversi graf WP hasil HermiT lewat `world.as_rdflib_graph()` lalu menjalankan `SPARQL BIND` untuk mengestimasi rupiah PPh Badan / Pasal 31E, BUT BPT 20%, OP UMKM (`> Rp500jt`), OP Pasal 17 5 lapis, PPN (`12%` Mewah vs `11%` Efektif), PBB-P2, dan denda KUP tetap — tanpa `swrlb:*` yang tidak didukung HermiT dan tanpa hardcode tarif di Python.
+Solusi arsitektural yang diterapkan pada sistem saat ini:
+1. **Arsitektur Modular + Entity/Transaction-Centric (`ontology/modules/*.owl` + `ontology/kbr_pajak_reasoning.owl`):**
+   - TBox lengkap **`271` kelas `SROIQ(D)` penuh**, **`51` Object Properties**, **`406` Data Properties**, **`569` aturan SWRL** di `6` modul domain (`mod_pph_op_21`, `mod_pph_badan_fiskal`, `mod_pph_potput_khusus`, `mod_ppn_ppnbm`, `mod_pbb_pusat_daerah`, `mod_kup_risiko`) plus `kbr_core.owl`, dan **`758` individu reasoning (`716` TBox)** (`201` item katalog ber-provenance + `10` `PolaRisiko` + `18` `ParameterFiskal` + `32` profesi + `6` wilayah + `15` `PutusanMK` + `14` `SEMA_TUN` + skenario uji).
+   - **Hybrid Execution Engine (`src/swrl_engine.py`):** Pass 1 menyembunyikan aturan *built-in* dari HermiT untuk klasifikasi DL; kemudian mengeksekusi fixpoint SWRL seluruh `569` aturan (`swrlb:*`, linked-list rollup, best-scheme picker komparasi, koreksi fiskal/DER/penyusutan/kredit, PPN/PPnBM, Potput, PBB-P3L, HKPD, sanksi bunga KUP dinamis, dan deteksi + dampak rupiah `RP-01..RP-10`); lalu Pass 2 sinkronisasi HermiT dijalankan jika properti pemicu kelas OWL berubah.
+   - **Pembacaan Hasil via `SPARQL 1.1 SELECT` Murni (`backend/engine.py`):** Tidak ada lagi aritmetika `SPARQL BIND` maupun rumus pajak di Python — seluruh angka nominal sudah dihasilkan oleh SWRL di atas graf OWL (`hasil*`) dan cukup dibaca lewat `SELECT`.
 2. **Lapisan Graf Penuh & Modul SKOS/TER/Perda (`kbr-data.ttl`, `kbr_ter_pph21.ttl`, `kbr_kbli.ttl`, `kbr-perda-rates.ttl`):**
    - `kbr-data.ttl` (`9,9 MB`): seluruh **`12.921` aturan atomik** dalam Turtle RDF untuk query **SPARQL lokal (`rdflib`)**.
    - `kbr_ter_pph21.ttl`: **`127` bracket TER PPh 21** (`TER_A: 44`, `TER_B: 40`, `TER_C: 41`, `TER_Harian: 2`) dari `PP-2023-58` yang tervalidasi kontinuitas batas bawah/atas.
@@ -84,9 +85,9 @@ Solusi arsitektural yang terbukti bersih dan cepat:
 | **Korpus Regulasi & Yurisprudensi** | `165` pusat (`97` aktif), `32` konsolidasi, `524` Perda, `284` SetPP, `15` MK, `78` SEMA (`14` pajak) | `knowledge_json/`, `manifest.json` |
 | **Penutupan Gap (`G3`)** | `389` regulasi dikutip selesai (`0` `UNRESOLVED`) | `metadata/gaps.json`, `unresolved_citations.json` |
 | **Aturan Atomik (`G4`)** | **`12.921` aturan** (`100` dokumen, `9` domain), `621` baris audit `P1`–`P6` ter-apply | `legal_rules.jsonl`, `review_apply_report.json` |
-| **Ontologi `SROIQ(D)` (`G5–G6`)** | **`113` kelas**, `17` object props, `51` data props, **`73` SWRL**, `450` individu (`79` katalog + `30` profesi + `5` wilayah), `12.921` aturan RDF | `ontology/ontology_build_report.json`, `kbr-data.ttl` |
-| **Evaluasi Skenario (`G7`)** | **`15 / 15` PASS** (rata-rata **`5.496,69 ms`**, maks `6.095,85 ms`) | `docs/fase7_eval_results.json` |
-| **Test Suite Otomatis** | **`160 / 160` `pytest` PASS** (pipeline, konsolidasi, validator, `12` tes ontologi HermiT/SPARQL, `4` tes TER/KBLI SKOS, `2` tes 524 Perda/390 Pemda, `10` tes FastAPI `TestClient`) | `fatih/tests/` |
+| **Ontologi `SROIQ(D)` (`G5–G6`)** | **`271` kelas**, `51` object props, `406` data props, **`569` SWRL (`6` modul)**, `758` individu reasoning (`201` katalog), `12.921` aturan RDF | `ontology/ontology_build_report.json`, `kbr-data.ttl` |
+| **Evaluasi Skenario (`G7`)** | **`15 / 15` PASS** (rata-rata **`20.816,16 ms`**, maks `37.214,08 ms`) | `docs/fase7_eval_results.json` |
+| **Smoke Test & Automated Suite** | **`89 / 89` smoke check PASS** + **`187` tes `pytest`** (`19` ontologi SWRL/HermiT/SPARQL, `19` integrasi FastAPI `TestClient`, `149` pipeline/konsolidasi/validator/TER/KBLI/Perda) | `tests/`, `scripts/smoke_test.py` |
 
 ---
 
@@ -104,9 +105,10 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ### 5.2 Membangun Ulang Ontologi & Menguji Sistem (`fatih/`)
 ```bash
 cd /media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih
-python3 scripts/fase5_ontology.py build       # rebuild TBox, Reasoning OWL, rule_map.json, & kbr-data.ttl
-python3 scripts/fase7_eval.py                 # uji 15 skenario & boundary case via HermiT
-pytest -q                                     # jalankan seluruh 149 automated tests
+python3 scripts/fase5_ontology.py build       # rebuild TBox, 7 modul OWL, Reasoning OWL, rule_map.json, & kbr-data.ttl
+python3 scripts/fase7_eval.py                 # uji 15 skenario & boundary case via HermiT+SWRL
+pytest -q                                     # jalankan seluruh 187 automated tests
+python3 scripts/smoke_test.py --in-process    # verifikasi 89 cek kontrak API v2.0.0
 python3 scripts/sync_kbr_pajak.py             # sinkronkan artefak bersih ke repo tim kbr_pajak/
 ```
 

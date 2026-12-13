@@ -1,0 +1,585 @@
+import { useState } from 'react'
+import { useProvenance } from '../api/hooks'
+import { CASES, ISU_OPTIONS, PROVENANCE_DOCS, ZONE_LABEL, type Isu } from '../lib/data'
+import { LIMIT_PKP, coretaxCodes, rp } from '../lib/tax'
+import { useApp } from '../state'
+import { StepFooter } from './Layout'
+import { Card, Code, Field, Input, Pill, Select, StepTitle, cn, useDebounced } from './ui'
+
+/* ================= STEP 2: STRATEGI SKEMA ================= */
+export function Step2Schemes() {
+  const { profile: S, pemda, schemes: s, reasoning } = useApp()
+  const r = reasoning.data?.estimasi_pajak?.rincian
+  const bestName = s.best === 'final' ? 'PPh Final 0,5% (PP 55/2022)' : s.best === 'normal' ? 'Skema Normal Pembukuan' : 'Norma Penghitungan (NPPN)'
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Tahap 2 dari 6 · Optimasi Fasilitas & Skema Hemat Legal"
+        title="Komparasi Skema Pajak Paling Menguntungkan"
+        lead="Berdasarkan profil penghasilan, zona Perda daerah, dan bentuk subjek pajak, sistem menghitung kewajiban pajak terutang per tahun secara komparatif untuk menemukan efisiensi pajak legal."
+      />
+
+      {/* CONTEXT BAR */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-[#faf8f8] px-4 py-3 text-[13px]">
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Profil Dianalisis:</span>
+          <b className="ml-1.5">
+            {S.tipe === 'OP'
+              ? `WPOP (${s.utamaLabel}${s.sekunderLabel ? ' + ' + s.sekunderLabel : ''}, ${S.ptkp})`
+              : `Badan Usaha (${S.bentuk}, Tahun ke-${S.masaTahun})`}
+          </b>
+        </div>
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Zona Perda NPPN:</span>
+          <b className="ml-1.5 text-wine">{pemda.nama} ({ZONE_LABEL[pemda.zona] ?? pemda.zona})</b>
+        </div>
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Total Omzet / Neto:</span>
+          <b className="ml-1.5">{rp(S.tipe === 'OP' ? S.omzetOP : S.omzetBadan)}</b>
+        </div>
+        <Pill tone="ok">Terhemat: {s.best === 'final' ? 'PPh Final 0,5%' : s.best === 'normal' ? 'Skema Normal' : 'Norma NPPN'}</Pill>
+      </div>
+
+      {/* 3 SCHEME CARDS */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <SchemeCard
+          recommended={s.best === 'final'}
+          title="PPh Final 0,5% (PP 55/2022 jo. PP 20/2026)"
+          desc={s.finalReason}
+          amount={s.finalEligible ? rp(s.finalTax) : '–'}
+          extra={<p className="text-[13px] text-muted"><b>Status:</b> {s.finalEligible ? 'Layak Digunakan' : 'Didiskualifikasi'}.</p>}
+          pill={<Pill tone={s.finalEligible ? 'ok' : 'bad'}>{s.finalEligible ? 'Praktis Cukup Pencatatan' : 'Tidak Boleh Dipakai'}</Pill>}
+          foot="Pekerjaan bebas didiskualifikasi berdasar Pasal 56(4) PP 55/2022."
+        />
+
+        <SchemeCard
+          recommended={s.best === 'normal'}
+          title="Skema Normal (Pembukuan)"
+          desc={s.normalDetail}
+          amount={rp(s.normalTax)}
+          extra={
+            <>
+              {S.tipe === 'OP' && s.isPegawai && (
+                <p className="text-[13px] font-semibold text-wine">
+                  Kurang Bayar Akhir (Ps. 29): {rp(s.kurangBayarNormal)} (setelah kredit 1721-A1 {rp(s.terTahunan)})
+                </p>
+              )}
+              {typeof r?.penghematan_pasal_31e_idr === 'number' && (
+                <p className="text-xs font-semibold text-ok-text">Penghematan Pasal 31E (SPARQL): {rp(r.penghematan_pasal_31e_idr)}</p>
+              )}
+            </>
+          }
+          pill={<Pill tone="ok">Wajib Pembukuan Lengkap</Pill>}
+          foot="Pajak berbanding lurus dengan laba bersih riil. Kerugian usaha dapat dikompensasikan hingga 5 tahun."
+        />
+
+        <SchemeCard
+          recommended={s.best === 'nppn'}
+          title="Skema Norma (NPPN PER-17/2015)"
+          desc={s.nppnDetail}
+          amount={s.nppnEligible ? rp(s.nppnTax) : '–'}
+          extra={S.tipe === 'OP' && s.isPegawai && (
+            <p className="text-[13px] font-bold text-ok-text">
+              PPh Kurang Bayar (Ps. 29): {rp(s.kurangBayarNppn)} (setelah kredit 1721-A1 {rp(s.terTahunan)})
+            </p>
+          )}
+          pill={<Pill tone={s.nppnEligible ? 'ok' : 'bad'}>{s.nppnEligible ? 'Cukup Pencatatan Omzet' : 'Tidak Berhak (Khusus OP)'}</Pill>}
+          foot="Wajib lapor pemberitahuan NPPN sebelum 31 Maret ke KPP."
+        />
+      </div>
+
+      {/* RECO BANNER */}
+      <div className="mt-6 rounded-2xl bg-bur p-6 text-mist">
+        <h3 className="mb-2 text-lg font-bold">Keputusan Optimal: Memilih {bestName}</h3>
+        <p className="mb-2.5 text-sm">
+          Secara kalkulasi yuridis, zona wilayah <b>{pemda.nama}</b>, dan efisiensi arus kas, skema <b>{bestName}</b> menghasilkan beban pajak paling menguntungkan secara legal.
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-[13px] text-lt">
+          <li>Estimasi selisih efisiensi penghematan pajak: <b className="text-white">{rp(s.diff)}</b> per tahun dibandingkan skema alternatif.</li>
+          {S.tipe === 'OP' && s.isPegawai && (
+            <li>Gaji pegawai telah dipotong PPh 21 oleh kantor sebesar <b className="text-white">{rp(s.terTahunan)}/tahun</b> (Bukti Potong 1721-A1) yang otomatis menjadi pengurang pajak terutang tahunan.</li>
+          )}
+          <li>Pastikan kepatuhan administrasi pendukung (pembukuan/pencatatan) sesuai dengan skema yang dipilih agar terhindar dari sanksi penetapan jabatan di kemudian hari.</li>
+        </ul>
+      </div>
+
+      {/* COMPARISON MATRIX */}
+      <Card className="mt-6 overflow-x-auto">
+        <h3 className="mb-2 text-base font-bold">Matriks Perbandingan Skema Komprehensif</h3>
+        <p className="mb-4 text-[13px] text-muted">
+          Evaluasi silang karakteristik yuridis, kepatuhan administrasi, dan konsekuensi arus kas antara ketiga skema perpajakan:
+        </p>
+        <table className="w-full border-collapse text-[13px]">
+          <thead>
+            <tr className="bg-bur text-left text-mist">
+              <th className="p-3">Dimensi Evaluasi</th>
+              <th className="p-3">PPh Final 0,5% (PP 55/2022 jo. PP 20/2026)</th>
+              <th className="p-3">Skema Normal (Pembukuan / Ps. 31E)</th>
+              <th className="p-3">Norma Penghitungan (NPPN PER-17/2015)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            <tr>
+              <td className="p-3 font-bold">Dasar Pengenaan Pajak (DPP)</td>
+              <td className="p-3">Peredaran bruto bulanan (dikurangi Rp500 Juta untuk OP)</td>
+              <td className="p-3">Penghasilan Kena Pajak (Laba neto komersial &plusmn; koreksi fiskal)</td>
+              <td className="p-3">Peredaran bruto &times; persentase norma Perda (20%–50%) &minus; PTKP</td>
+            </tr>
+            <tr>
+              <td className="p-3 font-bold">Kewajiban Administrasi</td>
+              <td className="p-3">Cukup pencatatan peredaran bruto sederhana</td>
+              <td className="p-3">Wajib pembukuan penuh (Neraca &amp; Laba Rugi sesuai SAK)</td>
+              <td className="p-3">Wajib pencatatan peredaran dan lapor pemberitahuan NPPN sebelum 31 Maret</td>
+            </tr>
+            <tr>
+              <td className="p-3 font-bold">Perlakuan Kerugian Usaha</td>
+              <td className="p-3">Pajak tetap terutang walau usaha rugi (tidak ada kompensasi)</td>
+              <td className="p-3">Kerugian fiskal dapat dikompensasikan hingga 5 tahun</td>
+              <td className="p-3">Tidak dapat mengompensasikan kerugian fiskal</td>
+            </tr>
+            <tr>
+              <td className="p-3 font-bold">Potensi Sanksi Pemeriksaan</td>
+              <td className="p-3">Rendah (selama seluruh omzet dilaporkan)</td>
+              <td className="p-3">Sedang–Tinggi (risiko koreksi biaya fiskal dan faktur)</td>
+              <td className="p-3">Sedang (uji kepatuhan klasifikasi KBLI dan batas waktu izin NPPN)</td>
+            </tr>
+            <tr>
+              <td className="p-3 font-bold">Rujukan Regulasi Resmi</td>
+              <td className="p-3"><Code>PP-2022-55#BT/56</Code> jo. <Code>PP-2026-20#BT/12</Code></td>
+              <td className="p-3"><Code>UU-1983-7#BT/31E</Code> jo. <Code>UU-1983-7#BT/17</Code></td>
+              <td className="p-3"><Code>PER-2015-17#BT/3</Code> jo. <Code>UU-1983-7#BT/14</Code></td>
+            </tr>
+          </tbody>
+        </table>
+      </Card>
+
+      <StepFooter
+        prev={{ step: 1, text: 'Kembali ke Tahap 1: Asesmen Profil' }}
+        label="Langkah 2 dari 6 · Optimasi Skema"
+        next={{ step: 3, text: 'Lanjut ke Tahap 3: Kewajiban & Kalender' }}
+      />
+    </section>
+  )
+}
+
+function SchemeCard({
+  recommended, title, desc, amount, extra, pill, foot,
+}: {
+  recommended: boolean; title: string; desc: string; amount: string
+  extra?: React.ReactNode; pill: React.ReactNode; foot: string
+}) {
+  return (
+    <div className={cn(
+      'relative flex flex-col rounded-2xl border p-6',
+      recommended ? 'border-2 border-wine bg-[#faf5f8] shadow-md' : 'border-line bg-card',
+    )}>
+      {recommended && (
+        <span className="mb-2 inline-block self-start rounded-full bg-wine px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-mist">
+          REKOMENDASI PALING HEMAT
+        </span>
+      )}
+      <h3 className="mb-2 text-lg font-bold">{title}</h3>
+      <p className="mb-2 text-[13px] text-muted">{desc}</p>
+      <div className="my-2.5 text-[28px] font-extrabold tracking-tight text-wine">
+        {amount} <span className="text-[13px] font-normal text-muted">/ tahun</span>
+      </div>
+      {extra}
+      <div className="mt-auto border-t border-[#e0dbde] pt-3 text-xs">
+        {pill}
+        <p className="mt-1.5 text-[11px] text-muted">{foot}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ================= STEP 3: KEWAJIBAN & KALENDER ================= */
+export function Step3Compliance() {
+  const { profile: S, schemes: s } = useApp()
+  const omzet = S.tipe === 'OP' ? S.omzetOP : S.omzetBadan
+  const isOver = omzet > LIMIT_PKP
+  const needBook = S.tipe === 'BADAN' || isOver || s.best === 'normal'
+  const sptForm = S.tipe === 'BADAN'
+    ? 'Formulir SPT 1771'
+    : (s.isFreelance || s.isUsahawan || s.isMultiStream) ? 'Formulir SPT 1770' : 'Formulir SPT 1770 S'
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Tahap 3 dari 6 · Inferensi Kewajiban Hukum & Kalender Tenggat"
+        title="Kewajiban Pokok & Kalender Kepatuhan Pajak"
+        lead="Sistem menurunkan secara otomatis kewajiban hukum yang mengikat Wajib Pajak sesuai omzet, status multi-pekerjaan, dan bentuk badan, lengkap dengan tenggat waktu resmi untuk mencegah sanksi keterlambatan."
+      />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="lg:col-span-5">
+          <h3 className="mb-3.5 text-lg font-bold">Status Kewajiban Yuridis</h3>
+          <StatRow
+            title="Kewajiban Pengukuhan PKP"
+            sub={isOver ? 'Omzet melampaui ambang Rp4,8 Miliar (Wajib lapor paling lambat akhir bulan berikutnya).' : 'Omzet masih di bawah Rp4,8 Miliar. Tidak diwajibkan memungut PPN 11%.'}
+            pill={<Pill tone={isOver ? 'bad' : 'ok'}>{isOver ? 'WAJIB PKP' : 'Non-PKP (Fasilitas Bebas)'}</Pill>}
+          />
+          <StatRow
+            title="Kewajiban Pembukuan vs Pencatatan"
+            sub={
+              S.tipe === 'BADAN'
+                ? 'Seluruh Wajib Pajak Badan wajib menyelenggarakan pembukuan penuh (Pasal 28 UU KUP).'
+                : needBook
+                  ? 'Omzet OP > Rp4,8 Miliar atau memilih Skema Normal wajib pembukuan lengkap.'
+                  : 'OP omzet ≤ Rp4,8 Miliar diperbolehkan cukup menyelenggarakan pencatatan sederhana.'
+            }
+            pill={<Pill tone={S.tipe === 'OP' && needBook ? 'bad' : 'ok'}>{needBook ? 'Wajib Pembukuan' : 'Boleh Pencatatan'}</Pill>}
+          />
+          <StatRow
+            title="Kewajiban Pemotong / Pemungut Pajak"
+            sub="Pemotongan PPh 21, PPh 23, PPh 4(2)"
+            pill={<Pill>Wajib Potput</Pill>}
+          />
+          <StatRow
+            title="Formulir SPT Tahunan"
+            sub={
+              S.tipe === 'BADAN'
+                ? 'Wajib Pajak Badan Usaha Dalam Negeri.'
+                : sptForm === 'Formulir SPT 1770'
+                  ? 'Wajib Pajak OP yang memiliki penghasilan dari usaha atau pekerjaan bebas.'
+                  : 'Wajib Pajak OP pegawai tetap dari satu atau lebih pemberi kerja.'
+            }
+            pill={<Pill tone="ok">{sptForm}</Pill>}
+          />
+        </Card>
+
+        <Card className="lg:col-span-7">
+          <h3 className="mb-3.5 text-lg font-bold">Kalender Kepatuhan &amp; Tenggat Waktu Resmi</h3>
+          <div className="space-y-3">
+            <DeadlineCard
+              day="15"
+              mo="Bulanan"
+              title="Penyetoran Pajak Bulanan (PPh Final UMKM / PPh 21 TER / PPh 25)"
+              desc="Paling lambat tanggal 15 bulan berikutnya setelah masa pajak berakhir via Kode Billing Coretax (PMK 81/2024)."
+            />
+            <DeadlineCard
+              day="20"
+              mo="Bulanan"
+              title="Pelaporan SPT Masa Unifikasi & PPh Pasal 21"
+              desc="Paling lambat tanggal 20 bulan berikutnya (PPN dilaporkan akhir bulan berikutnya jika PKP) (UU KUP Ps. 3)."
+            />
+            <DeadlineCard
+              day={S.tipe === 'OP' ? '31' : '30'}
+              mo={S.tipe === 'OP' ? 'Mar' : 'Apr'}
+              dark
+              title={S.tipe === 'OP' ? `Pelaporan SPT Tahunan Orang Pribadi (${sptForm})` : 'Pelaporan SPT Tahunan PPh Badan (Formulir 1771)'}
+              desc={
+                S.tipe === 'OP'
+                  ? 'Paling lambat 3 bulan setelah akhir tahun pajak (31 Maret). Denda keterlambatan: Rp100.000 (UU KUP Ps. 7).'
+                  : 'Paling lambat 4 bulan setelah akhir tahun pajak (30 April). Denda keterlambatan: Rp1.000.000 (UU KUP Ps. 7).'
+              }
+            />
+          </div>
+        </Card>
+      </div>
+
+      <StepFooter
+        prev={{ step: 2, text: 'Kembali ke Tahap 2: Skema Pajak' }}
+        label="Langkah 3 dari 6 · Kewajiban & Kalender"
+        next={{ step: 4, text: 'Lanjut ke Tahap 4: Yurisprudensi CBR' }}
+      />
+    </section>
+  )
+}
+
+const StatRow = ({ title, sub, pill }: { title: string; sub: string; pill: React.ReactNode }) => (
+  <div className="mb-2.5 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-4 py-3">
+    <div><b className="text-sm">{title}</b><p className="m-0 text-xs text-muted">{sub}</p></div>
+    {pill}
+  </div>
+)
+
+const DeadlineCard = ({ day, mo, title, desc, dark }: { day: string; mo: string; title: string; desc: string; dark?: boolean }) => (
+  <div className="flex items-center gap-4 rounded-xl border border-line bg-white px-4 py-3.5">
+    <div className={cn('flex h-[60px] w-[60px] shrink-0 flex-col items-center justify-center rounded-[10px] font-extrabold text-mist', dark ? 'bg-bur' : 'bg-wine')}>
+      <span className="text-xl leading-none">{day}</span>
+      <span className="text-[10px] uppercase tracking-wider">{mo}</span>
+    </div>
+    <div>
+      <b className="mb-0.5 block text-sm">{title}</b>
+      <p className="m-0 text-xs text-muted">{desc}</p>
+    </div>
+  </div>
+)
+
+/* ================= STEP 4: YURISPRUDENSI CBR ================= */
+export function Step4CBR() {
+  const { profile: S, patch, assessment: a } = useApp()
+  const myRisks = a.fired.map((r) => r.id)
+
+  const scored = CASES.map((c) => {
+    const typeSim = c.tipe === S.tipe ? 1 : 0
+    const issueSim = c.isu === S.isu ? 1 : 0
+    const intersect = c.f.filter((x) => myRisks.includes(x)).length
+    const union = new Set([...c.f, ...myRisks]).size || 1
+    const totalSim = 0.3 * typeSim + 0.3 * issueSim + 0.4 * (intersect / union)
+    return { c, totalSim }
+  }).sort((x, y) => y.totalSim - x.totalSim)
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Tahap 4 dari 6 · Case-Based Reasoning Yurisprudensi"
+        title="Belajar dari Putusan Riil Pengadilan Pajak & SEMA"
+        lead="Untuk situasi sengketa yang ambigu, mesin CBR mencocokkan profil entitasmu terhadap 284 putusan riil Pengadilan Pajak dan SEMA Mahkamah Agung, menampilkan ratio decidendi dan bukti kunci penentu kemenangan."
+      />
+
+      <Card className="mb-5 max-w-[640px]">
+        <Field label="Fokus Isu Sengketa Pajak" htmlFor="isu">
+          <Select id="isu" value={S.isu} onChange={(e) => patch({ isu: e.target.value as Isu })}>
+            {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </Select>
+        </Field>
+        <small className="block text-xs text-muted">
+          Algoritma menghitung: <Code>Similarity = 0.3×Tipe + 0.3×Isu + 0.4×Jaccard(Risiko)</Code>
+        </small>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {scored.slice(0, 3).map(({ c, totalSim }, idx) => {
+          const pct = Math.round(totalSim * 100)
+          const tone = c.hasil === 'Dikabulkan Seluruhnya' ? 'ok' : c.hasil === 'Ditolak' ? 'bad' : 'warn'
+          return (
+            <Card key={c.id} className="flex flex-col">
+              <div className="flex items-center justify-between gap-2">
+                <Code>{c.id}{idx === 0 ? ' · Kemiripan Tertinggi' : ''}</Code>
+                <b className="text-[22px] text-wine">{pct}%</b>
+              </div>
+              <div className="my-2 h-1.5 overflow-hidden rounded bg-soft">
+                <i className="block h-full bg-wine" style={{ width: `${pct}%` }} />
+              </div>
+              <h4 className="my-2 text-[15px] font-bold leading-snug">{c.judul}</h4>
+              <p className="mb-2 text-xs text-muted">
+                <Pill tone={tone}>{c.hasil}</Pill> · Subjek: {c.tipe} · Sumber: <Code>{c.ref}</Code>
+              </p>
+              <div className="my-2 rounded-lg bg-soft p-3 text-xs leading-relaxed">
+                <b className="mb-0.5 block text-bur">Ratio Decidendi Majelis Hakim:</b>
+                {c.rasio}
+              </div>
+              <p className="my-1.5 text-xs"><b>Pola Argumen Kunci:</b> {c.arg}</p>
+              <p className="mt-auto pt-1 text-xs font-medium text-wine"><b>Alat Bukti Penentu:</b> {c.bukti}</p>
+            </Card>
+          )
+        })}
+      </div>
+
+      <StepFooter
+        prev={{ step: 3, text: 'Kembali ke Tahap 3: Kewajiban & Kalender' }}
+        label="Langkah 4 dari 6 · Yurisprudensi CBR"
+        next={{ step: 5, text: 'Lanjut ke Tahap 5: Playbook Coretax' }}
+      />
+    </section>
+  )
+}
+
+/* ================= STEP 5: PLAYBOOK CORETAX ================= */
+export function Step5Coretax() {
+  const { profile: S, schemes: s } = useApp()
+  const { kap, kjs, label } = coretaxCodes(S, s.best)
+  const bayar = s.best === 'final' ? s.finalTax : s.best === 'normal' ? (s.kurangBayarNormal || s.normalTax) : (s.kurangBayarNppn || s.nppnTax)
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Tahap 5 dari 6 · Preskripsi Operasional Coretax"
+        title="Playbook Prosedur Pembayaran & Pelaporan Coretax"
+        lead="Panduan langkah demi langkah penggunaan sistem Coretax DJP. Modul ini menyajikan Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) yang tepat secara otomatis sesuai skema pilihanmu."
+      />
+
+      <Card className="mb-5 border-wine bg-[#faf8f8]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <b className="text-base text-wine">Konfigurasi Pembayaran Coretax Aktif</b>
+            <p className="m-0 text-[13px] text-muted">Berdasarkan rekomendasi sistem ({label}), parameter pembayaran billing Coretax Anda adalah:</p>
+          </div>
+          <div className="inline-flex items-center gap-3 rounded-lg bg-ink px-3.5 py-1.5 font-mono text-xs text-mist">
+            <span className="text-lt">KAP:</span><b className="text-[#ffe0ed]">{kap}</b>
+            <span className="ml-2 text-lt">KJS:</span><b className="text-[#ffe0ed]">{kjs}</b>
+          </div>
+        </div>
+      </Card>
+
+      <div className="space-y-3.5">
+        <CoretaxStep n={1} active title="Akses Portal Wajib Pajak Coretax DJP & Autentikasi"
+          desc="Login ke portal Coretax menggunakan NIK / NPWP 16 digit dan kata sandi akun pajak terpadu. Pastikan Sertifikat Elektronik / Digital ID aktif untuk penandatanganan SPT.">
+          <Pill tone="ok">Menu: Portal DJP &gt; Akun Wajib Pajak</Pill>
+        </CoretaxStep>
+
+        <CoretaxStep n={2} active title="Pembuatan Kode Billing di Modul Pembayaran Coretax"
+          desc="Buka modul Payment / e-Billing. Pilih jenis pajak sesuai rekomendasi skema:">
+          <div className="mt-2 rounded-[10px] bg-soft px-3.5 py-3 text-[13px]">
+            <div className="mb-1 flex flex-wrap justify-between gap-2">
+              <b>Kode Akun Pajak (KAP): <Code>{kap}</Code></b>
+              <b>Kode Jenis Setor (KJS): <Code>{kjs}</Code></b>
+            </div>
+            <p className="m-0 text-xs text-muted">
+              Keterangan: {label}. Jumlah setor terhitung: <b className="text-ink">{rp(bayar)}</b>.
+            </p>
+          </div>
+        </CoretaxStep>
+
+        <CoretaxStep n={3} title="Penyetoran Pajak Terutang via Bank Persepsi / Pos"
+          desc="Lakukan pembayaran menggunakan Kode Billing 15 digit via ATM, Mobile Banking, Internet Banking, atau Teller Bank/Kantor Pos sebelum tanggal 15 bulan berikutnya.">
+          <Pill>Simpan Bukti Penerimaan Negara (BPN) yang memuat NTPN</Pill>
+        </CoretaxStep>
+
+        <CoretaxStep n={4} title="Validasi NTPN di Taxpayer Account Ledger (Buku Besar Pajak)"
+          desc="Masuk ke menu My Account > Taxpayer Ledger. Pastikan Nomor Transaksi Penerimaan Negara (NTPN) telah tersinkronisasi otomatis di buku besar perpajakan Coretax." />
+
+        <CoretaxStep n={5} title="Pelaporan SPT Masa Unifikasi / SPT Tahunan"
+          desc={
+            S.tipe === 'OP'
+              ? 'Lapor SPT Tahunan Orang Pribadi (Formulir 1770) paling lambat 31 Maret melalui menu Filing e-Form / e-Filing Coretax.'
+              : 'Lapor SPT Tahunan PPh Badan (Formulir 1771) paling lambat 30 April dengan melampirkan Laporan Keuangan Neraca & Laba Rugi.'
+          } />
+      </div>
+
+      <StepFooter
+        prev={{ step: 4, text: 'Kembali ke Tahap 4: Yurisprudensi CBR' }}
+        label="Langkah 5 dari 6 · Playbook Coretax"
+        next={{ step: 6, text: 'Lanjut ke Tahap 6: Rantai Dasar Hukum' }}
+      />
+    </section>
+  )
+}
+
+function CoretaxStep({ n, active, title, desc, children }: { n: number; active?: boolean; title: string; desc: string; children?: React.ReactNode }) {
+  return (
+    <div className={cn('flex items-start gap-4 rounded-[14px] border-[1.5px] p-4', active ? 'border-wine bg-[#faf8f8]' : 'border-line bg-card')}>
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wine text-[15px] font-extrabold text-mist">{n}</div>
+      <div className="min-w-0 flex-1">
+        <h4 className="mb-1 text-base font-bold">{title}</h4>
+        <p className="mb-1.5 text-[13px] text-muted">{desc}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/* ================= STEP 6: DASAR HUKUM & SPARQL PROVENANCE ================= */
+export function Step6Provenance() {
+  const { cite, backendOnline } = useApp()
+  const [q, setQ] = useState('')
+  const debQ = useDebounced(q, 350)
+  const provQ = useProvenance(debQ, backendOnline)
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Tahap 6 dari 6 · Transparansi Hukum & Explainable Provenance"
+        title="Rantai Dasar Hukum & Locator Regulasi Resmi"
+        lead="Setiap formula, batas angka, dan aturan inferensi dalam sistem ini tertaut langsung ke naskah regulasi konsolidasi resmi perpajakan nasional dan Perda setempat. Klik tombol pasal untuk membaca teks aslinya."
+      />
+
+      {/* BANNER */}
+      <div className="mb-5 rounded-[14px] border-[1.5px] border-line bg-[#faf8f8] p-5">
+        <div className="mb-2.5 flex items-center gap-3">
+          <span className="rounded-md bg-wine px-2.5 py-1 text-xs font-bold text-white">BEBAS HALUSINASI</span>
+          <b className="text-[15px]">Arsitektur Provenance Hukum Kanonik</b>
+        </div>
+        <p className="mb-3 text-[13px] leading-relaxed text-muted">
+          Sistem reasoning tidak menggunakan model probabilitas generatif bebas tanpa rujukan, melainkan mengikat setiap aturan penentuan pajak pada klausul pasal, ayat, dan lampiran regulasi perpajakan yang diverifikasi validitas yuridisnya.
+        </p>
+        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
+            <span className="block text-muted">Hierarki Regulasi</span>
+            <b>UU &gt; PP &gt; PMK &gt; PER DJP &gt; PERDA</b>
+          </div>
+          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
+            <span className="block text-muted">Status Judicial Review</span>
+            <b className="text-ok-text">100% Inkracht / Berlaku Aktif</b>
+          </div>
+          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
+            <span className="block text-muted">Preseden Peradilan</span>
+            <b className="text-wine">284 Putusan Pengadilan Pajak</b>
+          </div>
+        </div>
+      </div>
+
+      {/* LIVE SPARQL QUERY KE 12.907 ATURAN RDF */}
+      {backendOnline && (
+        <Card className="mb-5">
+          <h3 className="mb-1 text-base font-bold">Pencarian SPARQL Provenance (12.907 Aturan RDF)</h3>
+          <p className="mb-3 text-xs text-muted">
+            Cari kutipan pasal langsung di graf RDF backend (<Code>GET /sparql/provenance</Code>):
+          </p>
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Ketik kata kunci pasal (minimal 3 huruf, mis. 'peredaran bruto', 'pekerjaan bebas', 'keberatan')..."
+          />
+          {provQ.isFetching && <p className="mt-2 text-xs text-muted">Menjalankan query SPARQL...</p>}
+          {provQ.data && provQ.data.results.length > 0 && (
+            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
+              {provQ.data.results.map((row, idx) => (
+                <div key={`${row.rule_id}-${idx}`} className="flex items-start justify-between gap-3 rounded-lg border border-line bg-white p-3">
+                  <div>
+                    <Code>{row.source_locator || row.document_id}</Code>
+                    <span className="ml-2 font-mono text-[11px] text-muted">{row.rule_id}</span>
+                    <p className="mt-1 line-clamp-2 text-ink">{row.source_quote}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => cite({
+                      title: `${row.document_id ?? 'Regulasi'} (${row.rule_id ?? ''})`,
+                      loc: String(row.source_locator ?? ''),
+                      text: String(row.source_quote ?? ''),
+                    })}
+                    className="shrink-0 cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist"
+                  >Lihat Pasal</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* CANONICAL DOCS TABLE */}
+      <Card className="overflow-x-auto">
+        <h3 className="mb-2 text-base font-bold">Daftar Dokumen Regulasi Kanonik Terintegrasi</h3>
+        <p className="mb-4 text-[13px] text-muted">
+          Klik tombol <b>&ldquo;Lihat Pasal&rdquo;</b> untuk menampilkan kutipan naskah hukum resmi beserta ayat penjelasannya:
+        </p>
+        <table className="w-full border-collapse text-[13px]">
+          <thead>
+            <tr className="bg-bur text-left text-mist">
+              <th className="p-3">Fitur / Aspek</th>
+              <th className="p-3">Dokumen Regulasi Kanonik</th>
+              <th className="p-3">Locator Regulasi Resmi</th>
+              <th className="p-3">Substansi Hukum</th>
+              <th className="p-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {PROVENANCE_DOCS.map((d) => (
+              <tr key={d.loc} className="hover:bg-[#ece7e9]">
+                <td className="p-3"><Pill>{d.task}</Pill></td>
+                <td className="p-3 font-bold">{d.doc}</td>
+                <td className="p-3"><Code>{d.loc}</Code></td>
+                <td className="p-3">{d.subst}</td>
+                <td className="p-3">
+                  <button
+                    type="button"
+                    onClick={() => cite({ title: d.doc, loc: d.loc, text: d.text })}
+                    className="cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist hover:opacity-85"
+                  >Lihat Pasal</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      <StepFooter
+        prev={{ step: 5, text: 'Kembali ke Tahap 5: Playbook Coretax' }}
+        label="Langkah 6 dari 6 · Selesai Seluruh Tahapan"
+        next={{ step: 1, text: 'Kembali ke Tahap 1: Asesmen ↻' }}
+      />
+    </section>
+  )
+}

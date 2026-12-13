@@ -20,12 +20,12 @@
 | `GET` | `/api/kbli/{kode}` | < 50 ms | detail NPPN 3 zona, Tax Allowance, Pionir, Padat Karya, `is_jasa_konstruksi` |
 | `GET` | `/api/perda?q=&tingkat=&limit=` | < 30 ms | cari Pemda (390) |
 | `GET` | `/api/perda/{pemda_id}` | < 30 ms | 2.107 item tarif + kutipan pasal |
-| `POST` | `/api/reason` | **cache-miss p95 7,1 s** (p50 6,5 s) · **cache-hit p95 23 ms** | inferensi + estimasi + provenance |
+| `POST` | `/api/reason` | **cache-hit < 50 ms** (miss menjalankan Hybrid HermiT + 569 SWRL) | inferensi + SWRL built-ins + provenance |
 | `GET` | `/api/risk-patterns` | < 20 ms | katalog 10 pola risiko RP-01…RP-10 + dasar hukum |
 | `GET` | `/api/coretax/kode?q=` | < 20 ms | 54 KAP/KJS dari Buku Manual Coretax 2024 (Seri Pembayaran) |
 | `GET` | `/api/coretax/playbook?kewajiban=` | < 20 ms | langkah + KAP/KJS per kewajiban (label `panduan_djp`) |
 | `GET` | `/api/cbr/search?q=&klaster=&regulasi=&limit=` | < 100 ms | CBR tahap 1 atas 284 putusan (tahap 2 menunggu anotasi 60 kasus) |
-| `GET` | `/api/catalog` | < 20 ms | 103 katalog → `rule_id` |
+| `GET` | `/api/catalog` | < 20 ms | 201 katalog → `rule_id` |
 | `GET` | `/api/scenarios` | < 20 ms | 15 skenario bawaan |
 | `GET` | `/api/sparql/provenance` | 100–400 ms | 12.921 aturan |
 | `GET` | `/api/sparql/stats` | 100–400 ms | agregasi per domain/kelas |
@@ -139,13 +139,31 @@ Field berada **di root** (bukan di dalam `properties`). **Field asing → `422`*
 
   "persentase_nppn": null,                  // override manual bila KBLI tidak punya baris NPPN
 
-  // B3/B4
+  // B3/B4 & Ekstensi Entitas 6 Domain (opsional)
   "is_terdaftar_pkp": true,
   "is_pisah_harta": false,
   "omzet_pasangan": 0,
   "is_membebankan_suap_gratifikasi": false,
+  "biaya_suap_gratifikasi_idr": 0,
   "has_selisih_ekualisasi": false,
+  "selisih_ekualisasi_idr": 0,
   "is_tidak_memotong_pph_pihak_ketiga": false,
+  "objek_potput_belum_potong_idr": 0,
+  "bulan_terlambat_spt": 0,
+  "laba_komersial": null,
+  "transaksi_ppn": null,                    // PPN 12% Mewah/Nilai Lain/Ekspor/KMS/Besaran Tertentu/KBL DTP/PMSE/Masukan + PPnBM
+  "transaksi_potput": null,                 // PPh 21 Pesangon/Pensiun, PPh 22, 23, 26 (SKD/DGT), PPh 15, Final 4(2) (incl. Kripto/P2P/Migas)
+  "koreksi_fiskal": null,                   // Suap, Promosi, Piutang, Natura, Sumbangan 5%, DER 4:1, Vokasi 200%
+  "aset_fiskal": null,                      // Penyusutan & Amortisasi K1..K4, Bangunan (GL/SM)
+  "kompensasi_kerugian": null,              // Rugi fiskal <= 5 tahun
+  "kredit_pajak": null,                     // PPh 22, 23, 24 (ordinary credit), 25 -> PPh 29/28A
+  "transfer_pricing": null,                 // PMK 172/2023 TP Doc & CbCR
+  "pillar_two": null,                       // PMK 136/2024 GloBE ETR 15% Top-up Tax
+  "objek_pbb": null,                        // PBB-P3L Pusat (6 sektor NJKP) & PBB-P2 Daerah
+  "kendaraan": null,                        // Multi-kendaraan PKB + Opsen 66%
+  "properti_bphtb": null,                   // BPHTB + NPOPTKP
+  "pajak_daerah_lain": null,                // BBNKB, PBJT Umum/Listrik Industri/Hiburan MK, Reklame, PAT, MBLB + Opsen 25%, Walet, Rokok
+  "sanksi_kup": null,                       // Sanksi bunga dinamis Pasal 8(5a)/9(2b)/13(2b)/13(3c)/14(5a)/19
   "cbr_kueri": null,                        // isi untuk mengaktifkan cbr_matches
   "cbr_klaster": null                       // pph_badan|pph_potput|kup_gugatan|ppn|kepabeanan_cukai|pbb
 }
@@ -203,12 +221,18 @@ Field berada **di root** (bukan di dalam `properties`). **Field asing → `422`*
     "rekonsiliasi_mode_prd": { "mode": "mode_prd", "...": "gaji bruto tanpa biaya jabatan; mereproduksi PRD §9.3.5" },
     "pbb_p2_terutang_idr": null, "pbb_status": "TARIF_UMUM_TIDAK_TEREKSTRAK|null",
     "pph_final_pasal4_2": { "pph_final_sewa_tanah_bangunan_idr": 0, "total_pph_final_pasal4_2_idr": 0 },
-    "rincian": { /* seluruh kunci SPARQL BIND, kompatibilitas internal */ },
-    "catatan": "Estimasi indikatif, bukan pengganti perhitungan SPT resmi."
+    "rincian": { /* seluruh kunci SPARQL SELECT hasil SWRL, kompatibilitas internal */ },
+    "catatan": "Estimasi indikatif berbasis W3C SWRL + HermiT OWL 2, bukan pengganti perhitungan SPT resmi."
+  },
+  "detail_domain_lengkap": {
+    "computed_swrl": { /* seluruh properti hasil* pada WP */ },
+    "entities": { /* hasil per entitas: transaksi_ppn, koreksi_fiskal, aset_fiskal, kredit_pajak, pillar_two, objek_pbb, kendaraan, sanksi_kup, dll. */ },
+    "modules_loaded": ["mod_pph_op_21", "mod_kup_risiko"],
+    "swrl_stats": { "rules_evaluated": 0, "firings": 0, "triples_added": 0, "hermit_passes": 2 }
   },
   "risiko_fiskal": [{ "pola_id": "RP-04", "nama": "...", "status": "TERINDIKASI",
                       "tingkat_risiko": "TINGGI", "indikator_terdeteksi": "...",
-                      "estimasi_dampak_idr": null, "rekomendasi": "...",
+                      "estimasi_dampak_idr": 0, "rekomendasi": "...",
                       "grounding_status": "LENGKAP", "dasar_hukum": [...] }],
   "cbr_matches": [{ "case_id": "PP-PUT-...", "similarity_score": 0.87, "amar_kategori": "...",
                     "komponen": {"bm25": 0.9, "klaster": 1.0, "regulasi": 0.0} }],
@@ -220,7 +244,7 @@ Field berada **di root** (bukan di dalam `properties`). **Field asing → `422`*
                            "sumber": { "document_id": "PANDUAN-CORETAX-2024-PEMBAYARAN", "jenis_sumber": "panduan_djp" } }],
   "provenance": [{ "kategori": "tarif", "katalog_id": "...", "rule_id": "...", "source_locator": "...",
                    "source_quote": "...", "validation_status": "...", "regulasi": [...], "mk_refs": [], "sema_refs": [] }],
-  "reasoner": "HermiT (...) + SPARQL BIND/SKOS/TER/PERDA",
+  "reasoner": "Hybrid OWL 2 SROIQ(D) (HermiT) + W3C SWRL Built-ins + SPARQL SELECT/SKOS/TER/PERDA",
   "elapsed_ms": 5496.69, "cache_hit": false
 }
 ```
@@ -308,7 +332,7 @@ akomodasi penginapan, pokok deposito ≤ Rp7,5 jt, OP di bawah PTKP, pengalihan 
 | Bandung PBB 0,15%, NJOPTKP 25 jt | **null** + catatan | tidak ditemukan di Perda Kota Bandung 2024-1 |
 | `elapsed_ms ≈ 138` | **± 5.500 (maks 6.100)**; cache-hit < 50 | HermiT nyata; PRD optimistis |
 | 1770 S / 1770 SS | `null` + `PERLU_VERIFIKASI` | belum ada dasar hukum bentuk SPT di korpus |
-| Statistik 120 kelas / 79 SWRL / 149 tes | **157 / 97 / 446 individu / 179 tes** | angka riil `ontology_build_report.json` |
+| Statistik 120 kelas / 79 SWRL / 149 tes | **271 kelas / 569 SWRL / 758 individu reasoning** | angka riil `ontology_build_report.json` |
 
 ---
 
@@ -340,8 +364,7 @@ Pengukuran `scripts/benchmark_api.py` (5 profil, 1 repeat, in-process, 2 vCPU):
 Keputusan gate (menggantikan PRD §10 `p95 < 3 s`):
 
 - **cache-hit p95 < 1.000 ms** — tercapai.
-- **cache-miss p95 < 10.000 ms** — tercapai.
-- Target PRD `p95 < 3 s` **belum** tercapai karena HermiT memproses 97 aturan SWRL per request (±7 s). Roadmap: kompilasi SWRL → SPARQL CONSTRUCT di atas klasifikasi TBox-only (uji: HermiT tanpa SWRL ±3,8 s).
+- **cache-miss p95 < 10.000 ms** — pada arsitektur baru (**Hybrid OWL 2 HermiT + W3C SWRL Built-ins**, `569` aturan di `6` modul domain, 0% kalkulasi Python/SPARQL BIND), prioritas saat ini adalah akurasi penuh 100% di SWRL sebelum optimasi paralel/pre-warming JVM lebih lanjut.
 
 Optimasi yang sudah aktif:
 - cache hasil per `(wp_id, wp_kind, profil ternormalisasi)` — 128 entri, opsional persisten (`KBR_CACHE_FILE`).

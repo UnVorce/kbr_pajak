@@ -1,97 +1,71 @@
 {
-  "tbox_owl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/ontology/kbr_pajak_tbox.owl",
-  "tbox_ttl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/ontology/kbr_pajak_tbox.ttl",
-  "core_ttl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/ontology/kbr-core.ttl",
-  "reasoning_owl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/ontology/kbr_pajak_reasoning.owl",
-  "reasoning_clean_owl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/ontology/kbr_pajak_reasoning_clean.owl",
-  "reasoning_clean_individuals": 431,
-  "reasoning_individuals": 446,
-  "reasoning_classes": 157,
-  "swrl_rules": 97,
-  "full_ttl": "/media/fatih/Data1/KULIAH/KULIAH/sains-data/smt5/kbr/projek_kbr/fatih/data/export/kbr-data.ttl",
+  "schema_version": "2.0.0",
+  "elapsed_s": 169.367,
+  "reasoning_classes": 271,
+  "reasoning_individuals": 758,
+  "swrl_rules": 569,
   "full_rules_exported": 12921,
+  "tbox": {
+    "classes": 271,
+    "object_properties": 51,
+    "data_properties": 406,
+    "individuals": 716,
+    "swrl_rules": 569,
+    "catalog_entries": 201,
+    "modular_catalog_entries": 201,
+    "modules": [
+      "mod_pph_op_21",
+      "mod_pph_badan_fiskal",
+      "mod_pph_potput_khusus",
+      "mod_ppn_ppnbm",
+      "mod_pbb_pusat_daerah",
+      "mod_kup_risiko"
+    ]
+  },
+  "tbox_stats": {
+    "classes": 271,
+    "object_properties": 51,
+    "data_properties": 406,
+    "individuals": 716,
+    "swrl_rules": 569,
+    "catalog_entries": 201,
+    "modular_catalog_entries": 201,
+    "modules": [
+      "mod_pph_op_21",
+      "mod_pph_badan_fiskal",
+      "mod_pph_potput_khusus",
+      "mod_ppn_ppnbm",
+      "mod_pbb_pusat_daerah",
+      "mod_kup_risiko"
+    ]
+  },
   "inferred_scenarios": {
-    "PT_TechStartup_001": {
-      "classes": [
+    "BUT_TechGlobal_001": {
+      "wp_id": "BUT_TechGlobal_001",
+      "inferred_classes": [
+        "BUT",
         "Badan",
-        "BadanDalamNegeri",
-        "BadanHukumIndonesia",
         "BadanNonTbk",
-        "PT",
-        "PengusahaKenaPajak",
+        "BadanUsahaTetap",
         "SubjekPajakAktif",
         "WajibPajak",
         "WajibPajakNonUMKM"
       ],
       "tarif": [
-        "Tarif_PPN_Efektif_11Pct",
-        "Tarif_PPhBadan_22Pct"
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PPh26_4_BUT_BranchProfit_20Pct"
       ],
       "fasilitas": [],
       "kewajiban": [
-        "Kewajiban_DaftarPKP_PungutPPN",
         "Kewajiban_LaporSPT",
         "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
       ],
-      "sanksi": []
-    },
-    "PT_Terbuka_001": {
-      "classes": [
-        "Badan",
-        "BadanDalamNegeri",
-        "BadanHukumIndonesia",
-        "BadanTerbukaTbk",
-        "PT",
-        "PengusahaKenaPajak",
-        "SubjekPajakAktif",
-        "WajibPajak",
-        "WajibPajakNonUMKM"
-      ],
-      "tarif": [
-        "Tarif_PPN_12Pct",
-        "Tarif_PPhBadan_Tbk_19Pct"
-      ],
-      "fasilitas": [],
-      "kewajiban": [
-        "Kewajiban_DaftarPKP_PungutPPN",
-        "Kewajiban_LaporSPT",
-        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
-      ],
-      "sanksi": []
-    },
-    "PT_Pionir_Investasi_1_5T": {
-      "classes": [
-        "Badan",
-        "BadanDalamNegeri",
-        "BadanHukumIndonesia",
-        "BadanLayakPasal31E",
-        "BadanNonTbk",
-        "LayakTaxHoliday",
-        "LayakTaxHoliday_100Pct_7Thn",
-        "PT",
-        "PengusahaKenaPajak",
-        "SubjekPajakAktif",
-        "WajibPajak",
-        "WajibPajakNonUMKM"
-      ],
-      "tarif": [
-        "Tarif_PPN_Efektif_11Pct",
-        "Tarif_PPhBadan_22Pct"
-      ],
-      "fasilitas": [
-        "Fasilitas_Pasal31E_Diskon50Pct_11Pct",
-        "Fasilitas_TaxHoliday_100Pct_7Thn",
-        "Fasilitas_TaxHoliday_Transisi_50Pct_2Thn"
-      ],
-      "kewajiban": [
-        "Kewajiban_DaftarPKP_PungutPPN",
-        "Kewajiban_LaporSPT",
-        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
-      ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
     },
     "CV_UMKM_Aktif_001": {
-      "classes": [
+      "wp_id": "CV_UMKM_Aktif_001",
+      "inferred_classes": [
         "Badan",
         "BadanDalamNegeri",
         "BadanNonTbk",
@@ -109,10 +83,12 @@
         "Kewajiban_LaporSPT",
         "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
     },
     "CV_UMKM_Lewat_4_8M": {
-      "classes": [
+      "wp_id": "CV_UMKM_Lewat_4_8M",
+      "inferred_classes": [
         "Badan",
         "BadanDalamNegeri",
         "BadanLayakPasal31E",
@@ -124,129 +100,26 @@
         "WajibPajakNonUMKM"
       ],
       "tarif": [
-        "Tarif_PPN_Efektif_11Pct",
-        "Tarif_PPhBadan_22Pct"
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PPN_Efektif_11Pct"
       ],
       "fasilitas": [
         "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
       ],
       "kewajiban": [
+        "Kewajiban_LaporSPT",
         "Kewajiban_DaftarPKP_PungutPPN",
-        "Kewajiban_LaporSPT",
-        "Kewajiban_Peralihan_UMKM_Ke_KetentuanUmum",
-        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln",
+        "Kewajiban_Peralihan_UMKM_Ke_KetentuanUmum"
       ],
-      "sanksi": []
-    },
-    "PT_Spa_Kesehatan_DKI": {
-      "classes": [
-        "Badan",
-        "BadanDalamNegeri",
-        "BadanHukumIndonesia",
-        "BadanLayakPasal31E",
-        "BadanNonTbk",
-        "PT",
-        "SubjekPajakAktif",
-        "WP_Wilayah_DKI",
-        "WajibPajak",
-        "WajibPajakNonUMKM"
-      ],
-      "tarif": [
-        "Tarif_PBB_DKI_0_5Pct",
-        "Tarif_PPhBadan_22Pct"
-      ],
-      "fasilitas": [
-        "Fasilitas_Pasal31E_Diskon50Pct_11Pct",
-        "Fasilitas_Pengecualian_SpaKesehatanTradisional_MK"
-      ],
-      "kewajiban": [
-        "Kewajiban_LaporPBB",
-        "Kewajiban_LaporSPT",
-        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
-      ],
-      "sanksi": []
-    },
-    "OP_KendaraanKedua_DKI": {
-      "classes": [
-        "OP_KendaraanKe2_DKI",
-        "OP_PemilikKendaraanDKI",
-        "OrangPribadi",
-        "SubjekPajakAktif",
-        "WP_Wilayah_DKI",
-        "WajibPajak"
-      ],
-      "tarif": [
-        "Tarif_PKB_DKI_Ke2_3Pct"
-      ],
-      "fasilitas": [],
-      "kewajiban": [
-        "Kewajiban_LaporSPT",
-        "Kewajiban_NPWP_NIK_OP",
-        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
-      ],
-      "sanksi": []
-    },
-    "PT_Risiko_Sanksi_001": {
-      "classes": [
-        "Badan",
-        "BadanDalamNegeri",
-        "BadanHukumIndonesia",
-        "BadanLayakPasal31E",
-        "BadanNonTbk",
-        "PT",
-        "PengusahaKenaPajak",
-        "SubjekPajakAktif",
-        "WajibPajak",
-        "WajibPajakNonUMKM"
-      ],
-      "tarif": [
-        "Tarif_PPN_Efektif_11Pct",
-        "Tarif_PPhBadan_22Pct"
-      ],
-      "fasilitas": [
-        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
-      ],
-      "kewajiban": [
-        "Kewajiban_DaftarPKP_PungutPPN",
-        "Kewajiban_LaporSPT",
-        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
-      ],
-      "sanksi": [
-        "Sanksi_Banding_60Pct",
-        "Sanksi_Denda_KUP_SPT_Badan_1Jt"
+      "sanksi": [],
+      "indikasi_risiko": [
+        "RP_01"
       ]
     },
-    "OP_Pegawai_K2_001": {
-      "classes": [
-        "OP_MultiPemberiKerja",
-        "OP_PPh17_Layer1_5Pct",
-        "OP_PPh17_Layer2_15Pct",
-        "OP_PenerimaPPh21_PegawaiTetap",
-        "OP_SubjekDalamNegeri",
-        "OP_TER_Kategori_B",
-        "OrangPribadi",
-        "SubjekPajakAktif",
-        "WajibPajak"
-      ],
-      "tarif": [
-        "Tarif_PPh21_TER_Bulanan_Kategori_B",
-        "Tarif_PPhOP_Layer1_5Pct",
-        "Tarif_PPhOP_Layer2_15Pct"
-      ],
-      "fasilitas": [
-        "Fasilitas_PTKP_Dasar_Keluarga"
-      ],
-      "kewajiban": [
-        "Kewajiban_LaporSPT",
-        "Kewajiban_LaporSPT_OP_LaporSeluruhPenghasilan",
-        "Kewajiban_NPWP_NIK_OP",
-        "Kewajiban_Rekonsiliasi_MultiPemberiKerja",
-        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
-      ],
-      "sanksi": []
-    },
     "OP_Dokter_MultiPeran_001": {
-      "classes": [
+      "wp_id": "OP_Dokter_MultiPeran_001",
+      "inferred_classes": [
         "OP_PPh17_Layer1_5Pct",
         "OP_PPh17_Layer2_15Pct",
         "OP_PPh17_Layer3_25Pct",
@@ -264,9 +137,9 @@
       ],
       "tarif": [
         "Tarif_PPh21_BukanPegawai_DPP50Pct",
-        "Tarif_PPh21_TER_Bulanan_Kategori_A",
-        "Tarif_PPhOP_Layer1_5Pct",
         "Tarif_PPhOP_Layer2_15Pct",
+        "Tarif_PPhOP_Layer1_5Pct",
+        "Tarif_PPh21_TER_Bulanan_Kategori_A",
         "Tarif_PPhOP_Layer3_25Pct"
       ],
       "fasilitas": [
@@ -276,15 +149,19 @@
       ],
       "kewajiban": [
         "Kewajiban_LaporSPT",
+        "Kewajiban_PekerjaBebas_TarifUmum_NonPP55",
         "Kewajiban_LaporSPT_OP_LaporSeluruhPenghasilan",
         "Kewajiban_NPWP_NIK_OP",
-        "Kewajiban_PekerjaBebas_TarifUmum_NonPP55",
         "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": [
+        "RP_02"
+      ]
     },
     "OP_Influencer_NPPN_001": {
-      "classes": [
+      "wp_id": "OP_Influencer_NPPN_001",
+      "inferred_classes": [
         "OP_PPh17_Layer1_5Pct",
         "OP_PPh17_Layer2_15Pct",
         "OP_PPh17_Layer3_25Pct",
@@ -297,8 +174,8 @@
       ],
       "tarif": [
         "Tarif_PPh21_BukanPegawai_DPP50Pct",
-        "Tarif_PPhOP_Layer1_5Pct",
         "Tarif_PPhOP_Layer2_15Pct",
+        "Tarif_PPhOP_Layer1_5Pct",
         "Tarif_PPhOP_Layer3_25Pct"
       ],
       "fasilitas": [
@@ -306,15 +183,123 @@
       ],
       "kewajiban": [
         "Kewajiban_LaporSPT",
+        "Kewajiban_PekerjaBebas_TarifUmum_NonPP55",
         "Kewajiban_LaporSPT_OP_LaporSeluruhPenghasilan",
         "Kewajiban_NPWP_NIK_OP",
-        "Kewajiban_PekerjaBebas_TarifUmum_NonPP55",
         "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": [
+        "RP_02"
+      ]
+    },
+    "OP_Jabar_PKB2_001": {
+      "wp_id": "OP_Jabar_PKB2_001",
+      "inferred_classes": [
+        "OP_KendaraanKe2_Jabar",
+        "OrangPribadi",
+        "SubjekPajakAktif",
+        "WP_Wilayah_Jabar",
+        "WP_Wilayah_NonDKI_Kendaraan",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PKB_Jabar_Ke2_1_62Pct"
+      ],
+      "fasilitas": [],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_NPWP_NIK_OP",
+        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln",
+        "Kewajiban_Opsen_PKB_66Pct"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "OP_KendaraanKedua_DKI": {
+      "wp_id": "OP_KendaraanKedua_DKI",
+      "inferred_classes": [
+        "OP_KendaraanKe2_DKI",
+        "OP_PemilikKendaraanDKI",
+        "OrangPribadi",
+        "SubjekPajakAktif",
+        "WP_Wilayah_DKI",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PKB_DKI_Ke2_3Pct"
+      ],
+      "fasilitas": [],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_NPWP_NIK_OP",
+        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "OP_MultiSumber_K2_001": {
+      "wp_id": "OP_MultiSumber_K2_001",
+      "inferred_classes": [
+        "OP_PPh17_Layer1_5Pct",
+        "OP_PPh17_Layer2_15Pct",
+        "OP_PPh17_Layer3_25Pct",
+        "OrangPribadi",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhOP_Layer3_25Pct",
+        "Tarif_PPhOP_Layer1_5Pct",
+        "Tarif_PPhOP_Layer2_15Pct"
+      ],
+      "fasilitas": [],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_NPWP_NIK_OP",
+        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "OP_Pegawai_K2_001": {
+      "wp_id": "OP_Pegawai_K2_001",
+      "inferred_classes": [
+        "OP_MultiPemberiKerja",
+        "OP_PPh17_Layer1_5Pct",
+        "OP_PPh17_Layer2_15Pct",
+        "OP_PenerimaPPh21_PegawaiTetap",
+        "OP_SubjekDalamNegeri",
+        "OP_TER_Kategori_B",
+        "OrangPribadi",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhOP_Layer2_15Pct",
+        "Tarif_PPhOP_Layer1_5Pct",
+        "Tarif_PPh21_TER_Bulanan_Kategori_B"
+      ],
+      "fasilitas": [
+        "Fasilitas_PTKP_Dasar_Keluarga"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_LaporSPT_OP_LaporSeluruhPenghasilan",
+        "Kewajiban_NPWP_NIK_OP",
+        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln",
+        "Kewajiban_Rekonsiliasi_MultiPemberiKerja"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
     },
     "OP_UMKM_Kuliner_1_2M": {
-      "classes": [
+      "wp_id": "OP_UMKM_Kuliner_1_2M",
+      "inferred_classes": [
         "OP_PelakuUsahaNonProfesi",
         "OP_SubjekDalamNegeri",
         "OP_UMKM_Final_PP55",
@@ -333,31 +318,262 @@
         "Kewajiban_NPWP_NIK_OP",
         "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
     },
-    "BUT_TechGlobal_001": {
-      "classes": [
-        "BUT",
+    "PT_HKPD_Daerah_Lengkap_001": {
+      "wp_id": "PT_HKPD_Daerah_Lengkap_001",
+      "inferred_classes": [
         "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
         "BadanNonTbk",
-        "BadanUsahaTetap",
+        "PT",
+        "PengusahaKenaPajak",
         "SubjekPajakAktif",
         "WajibPajak",
         "WajibPajakNonUMKM"
       ],
       "tarif": [
-        "Tarif_PPh26_4_BUT_BranchProfit_20Pct",
         "Tarif_PPhBadan_22Pct"
       ],
-      "fasilitas": [],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
       "kewajiban": [
         "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
         "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_KUP_Bunga_Risiko_001": {
+      "wp_id": "PT_KUP_Bunga_Risiko_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_DaftarPKP_PungutPPN"
+      ],
+      "sanksi": [
+        "Sanksi_Denda_KUP_SPT_Badan_1Jt"
+      ],
+      "indikasi_risiko": [
+        "RP_01",
+        "RP_07",
+        "RP_08"
+      ]
+    },
+    "PT_KoreksiFiskal_PillarTwo_001": {
+      "wp_id": "PT_KoreksiFiskal_PillarTwo_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WP_Berstatus_KurangBayar_PPh29",
+        "WP_Kena_PillarTwo_15Pct",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PillarTwo_MinimumGlobal_15Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln",
+        "Kewajiban_Bayar_PPh29_KurangBayar",
+        "Kewajiban_Angsuran_PPh25_Bulanan"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": [
+        "RP_07"
+      ]
+    },
+    "PT_PPnBM_KreditPM_001": {
+      "wp_id": "PT_PPnBM_KreditPM_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WP_Berstatus_KurangBayar_PPN",
+        "WP_Kena_PPnBM",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_Pionir_Investasi_1_5T": {
+      "wp_id": "PT_Pionir_Investasi_1_5T",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "LayakTaxHoliday",
+        "LayakTaxHoliday_100Pct_7Thn",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PPN_Efektif_11Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_TaxHoliday_Transisi_50Pct_2Thn",
+        "Fasilitas_TaxHoliday_100Pct_7Thn",
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_Potput_SektorKhusus_001": {
+      "wp_id": "PT_Potput_SektorKhusus_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_Risiko_Sanksi_001": {
+      "wp_id": "PT_Risiko_Sanksi_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PPN_Efektif_11Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [
+        "Sanksi_Banding_60Pct",
+        "Sanksi_Denda_KUP_SPT_Badan_1Jt"
+      ],
+      "indikasi_risiko": [
+        "RP_08"
+      ]
+    },
+    "PT_Spa_Kesehatan_DKI": {
+      "wp_id": "PT_Spa_Kesehatan_DKI",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanLayakPasal31E",
+        "BadanNonTbk",
+        "PT",
+        "SubjekPajakAktif",
+        "WP_Wilayah_DKI",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PBB_DKI_0_5Pct"
+      ],
+      "fasilitas": [
+        "Fasilitas_Pasal31E_Diskon50Pct_11Pct",
+        "Fasilitas_Pengecualian_SpaKesehatanTradisional_MK"
+      ],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_LaporPBB",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
     },
     "PT_Surabaya_Properti_001": {
-      "classes": [
+      "wp_id": "PT_Surabaya_Properti_001",
+      "inferred_classes": [
         "Badan",
         "BadanDalamNegeri",
         "BadanHukumIndonesia",
@@ -371,40 +587,116 @@
         "WajibPajakNonUMKM"
       ],
       "tarif": [
+        "Tarif_PPhBadan_22Pct",
         "Tarif_PBB_Surabaya_L3_0_15Pct",
-        "Tarif_PBJT_Hiburan_Surabaya_50Pct",
-        "Tarif_PPhBadan_22Pct"
+        "Tarif_PBJT_Hiburan_Surabaya_50Pct"
       ],
       "fasilitas": [
         "Fasilitas_Pasal31E_Diskon50Pct_11Pct"
       ],
       "kewajiban": [
-        "Kewajiban_LaporPBB",
         "Kewajiban_LaporSPT",
+        "Kewajiban_LaporPBB",
         "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
     },
-    "OP_Jabar_PKB2_001": {
-      "classes": [
-        "OP_KendaraanKe2_Jabar",
-        "OrangPribadi",
+    "PT_Tambang_PBBP3L_001": {
+      "wp_id": "PT_Tambang_PBBP3L_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
         "SubjekPajakAktif",
-        "WP_Wilayah_Jabar",
-        "WP_Wilayah_NonDKI_Kendaraan",
-        "WajibPajak"
+        "WP_Kena_PBB_P3L",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
       ],
       "tarif": [
-        "Tarif_PKB_Jabar_Ke2_1_62Pct"
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PBB_P3L_Nasional_0_5Pct"
       ],
       "fasilitas": [],
       "kewajiban": [
         "Kewajiban_LaporSPT",
-        "Kewajiban_NPWP_NIK_OP",
-        "Kewajiban_Opsen_PKB_66Pct",
-        "Kewajiban_Tenggat_SPT_Tahunan_OP_3Bln"
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln",
+        "Kewajiban_PBB_P3L_SPOP_NJKP"
       ],
-      "sanksi": []
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_TechStartup_001": {
+      "wp_id": "PT_TechStartup_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanNonTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_22Pct",
+        "Tarif_PPN_Efektif_11Pct"
+      ],
+      "fasilitas": [],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
+    },
+    "PT_Terbuka_001": {
+      "wp_id": "PT_Terbuka_001",
+      "inferred_classes": [
+        "Badan",
+        "BadanDalamNegeri",
+        "BadanHukumIndonesia",
+        "BadanTerbukaTbk",
+        "PT",
+        "PengusahaKenaPajak",
+        "SubjekPajakAktif",
+        "WajibPajak",
+        "WajibPajakNonUMKM"
+      ],
+      "tarif": [
+        "Tarif_PPhBadan_Tbk_19Pct",
+        "Tarif_PPN_12Pct"
+      ],
+      "fasilitas": [],
+      "kewajiban": [
+        "Kewajiban_LaporSPT",
+        "Kewajiban_DaftarPKP_PungutPPN",
+        "Kewajiban_Tenggat_SPT_Tahunan_Badan_4Bln"
+      ],
+      "sanksi": [],
+      "indikasi_risiko": []
     }
+  },
+  "swrl_demo_stats": {
+    "rules_evaluated": 569,
+    "firings": 427,
+    "triples_added": 485,
+    "hermit_passes": 2
+  },
+  "exported_ttl_rules": 12921,
+  "artifacts": {
+    "modules_dir": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/modules",
+    "tbox_owl": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/kbr_pajak_tbox.owl",
+    "tbox_ttl": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/kbr_pajak_tbox.ttl",
+    "core_ttl": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/kbr-core.ttl",
+    "reasoning_owl": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/kbr_pajak_reasoning.owl",
+    "rule_map_json": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/ontology/rule_map.json",
+    "full_rules_ttl": "/home/fatih/orca/workspaces/kbr_pajak/checking-ontology/knowledge_json/rules/kbr-data.ttl"
   }
 }

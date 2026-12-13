@@ -2,7 +2,7 @@
 
 Sistem berbasis pengetahuan (*Knowledge-Based Reasoning*) untuk kewajiban, tarif, fasilitas, dan mitigasi risiko perpajakan Indonesia (**Fase 0–8 selesai — Gerbang G8 tercapai**).
 
-> **Dokumentasi Lengkap:** baca [`docs/fase_8.md`](docs/fase_8.md) (arsitektur menyeluruh & alur kerja) dan [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) (kamus data korpus, `legal_rules.jsonl`, `156` kelas/`18` object props/`69` data props/`97` SWRL ontologi, & kontrak API).
+> **Dokumentasi Lengkap:** baca [`docs/fase_8.md`](docs/fase_8.md) (arsitektur menyeluruh & alur kerja) dan [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) (kamus data korpus, `legal_rules.jsonl`, `271` kelas/`51` object props/`406` data props/`569` SWRL/`758` individu reasoning di `6` modul domain, & kontrak API).
 
 ---
 
@@ -14,20 +14,25 @@ Sistem berbasis pengetahuan (*Knowledge-Based Reasoning*) untuk kewajiban, tarif
    ├── 524 Perda PDRD (2023–2026, 390 Pemda unik) + 284 SetPP + 15 MK + 78 SEMA TUN
    └── 12.921 aturan atomik tervalidasi (legal_rules.jsonl, 9 domain pajak)
          │
-         ├──► ontology/kbr_pajak_reasoning.owl (156 kelas SROIQ(D) · 97 SWRL · 436 individu)
-         │       └─► Reasoner HermiT (World() terisolasi) + Kalkulator SPARQL BIND
+         ├──► ontology/modules/*.owl & ontology/kbr_pajak_reasoning.owl (271 kelas SROIQ(D) · 569 SWRL · 758 individu)
+         │       └─► Hybrid Reasoner HermiT + W3C SWRL Built-ins + SPARQL SELECT (0% kalkulasi Python/BIND)
          │
          ├──► ontology/kbr_ter_pph21.ttl (127 bracket TER) + kbr_kbli.ttl (1.453 KBLI SKOS: NPPN/TA/Pionir/Padat Karya)
-         ├──► ontology/kbr-perda-rates.ttl (390 Pemda · 2.029 tarif lokal dari 524 Perda)
-         └──► knowledge_json/rules/kbr-data.ttl (9,9 MB ekspor RDF penuh 12.921 aturan)
+         ├──► ontology/kbr-perda-rates.ttl (390 Pemda · 2.107 tarif lokal dari 524 Perda)
+         └──► knowledge_json/rules/kbr-data.ttl (ekspor RDF penuh 12.921 aturan)
                  └─► Engine SPARQL lokal (rdflib)
                          │
                          ▼
                [backend/main.py — FastAPI + Uvicorn]
-  GET /options · GET /kbli · GET /perda · POST /reason · GET /sparql/provenance
+  GET /api/options · GET /api/kbli · GET /api/perda · POST /api/reason · GET /api/sparql/provenance
 ```
 
-**Prinsip utama:** **0% logika pajak di-hardcode di Python.** Klasifikasi Badan (`19%` Tbk syarat lengkap, `22%`, `Pasal 31E 11%`, `BUT 20%`, Tax Holiday `6` tier), Orang Pribadi (`30` profesi `JenisPekerjaan`, `TER A/B/C`, bebas `≤ Rp500jt`, larangan PP 55 & `NPPN` Pekerja Bebas, `5` lapis Pasal 17 `5%–35%`), **PPh Final Pasal 4(2)** (`Sewa Tanah/Bangunan 10%`, `Bunga Deposito 20%` & DHE, `7` tarif `Jasa Konstruksi PP 9/2022`, `Pengalihan Tanah/Bangunan 2,5%/1%/0%` beserta pengecualiannya), PPN (`12%` Mewah vs `11%` Efektif), PPh 23, `5` Perda pilot, dan sanksi KUP dikerjakan oleh aksioma `OWL 2 SROIQ(D)` + `97` aturan SWRL lewat **HermiT**, dan setiap hasil selalu membawa jejak `rule_id`, `Pasal`, `source_quote`, serta referensi `PutusanMK`/`SEMA_TUN`.
+**Prinsip utama:** **0% logika pajak & risiko di-hardcode di Python maupun SPARQL `BIND`.** Seluruh komputasi dan inferensi berjalan di **OWL 2 `SROIQ(D)` + `569` aturan W3C SWRL** (dipecah menjadi `kbr_core.owl` + `6` modul domain: `mod_pph_op_21`, `mod_pph_badan_fiskal`, `mod_pph_potput_khusus`, `mod_ppn_ppnbm`, `mod_pbb_pusat_daerah`, `mod_kup_risiko`) mencakup:
+- **PPh Badan Lengkap:** `19%` Tbk, `22%`, `Pasal 31E 11%`, `BUT 20%` (Branch Profit Tax), `PP 55` jo. `PP 20/2026`, Tax Holiday `6` tier, Tax Allowance, Padat Karya, **koreksi fiskal** (`Suap PP 20/2026`, Promosi nominatif, Piutang, Natura, Sumbangan `5%`, `DER 4:1`, `Vokasi 200%`), **penyusutan/amortisasi (`GL`/`SM`)**, kompensasi kerugian `≤5` tahun, **kredit PPh 22/23/24/25 -> PPh 29/28A/PPh 25**, **TP Doc `PMK 172/2023`**, dan **Pillar Two `15%` (`PMK 136/2024`)**;
+- **PPh OP & Pemotongan/Pemungutan:** `32` profesi `JenisPekerjaan`, `TER A/B/C`, `PPh 21 DTP`, `PPh 21 Pesangon/Pensiun`, bebas `≤ Rp500jt`, larangan PP 55 & `NPPN` Pekerja Bebas, `5` lapis Pasal 17 (`5%–35%`), komparasi 3 skema & rekonsiliasi 2 mode, serta **PPh 22, 23, 26 (`SKD/DGT`), PPh 15, dan PPh Final Pasal 4(2)** (Sewa, Deposito, DHE USD/IDR/SDA, `7` tarif Jasa Konstruksi, Pengalihan TB, Kripto `PMK 50/2025`, Fintech P2P, Migas PI);
+- **PPN & PPnBM Lengkap:** PPN `12%` Mewah, Nilai Lain `11/12` (`11%`), Ekspor `0%`, KMS (`2,2%`), Besaran Tertentu, KBL DTP, PMSE `PMK 37/2025`, **PPnBM (`15%–75%`)**, PM Kreditable, dan *netting* `PK - PM`;
+- **PBB-P3L Pusat & HKPD Daerah Lengkap:** `PBB-P3L` `6` sektor (NJKP `40%/20%`), `PBB-P2`, multi-kendaraan `PKB + Opsen 66%`, `BPHTB`, `BBNKB + Opsen`, `PBJT` (Umum, Listrik Industri `3%`/Mandiri `1,5%`, Hiburan Khusus + `MK-2024-19-PUU-XXII`), Reklame, PAT, `MBLB + Opsen 25%`, Walet, Pajak Rokok;
+- **KUP & Pola Risiko (`RP-01..RP-10`):** Denda SPT tetap, norma pemeriksaan `Pasal 14(5)`, sanksi bunga dinamis KUP (`8(5a)`, `9(2b)`, `13(2b)` cap 24 bln, `13(3c)`, `14(5a)`, `19`), dan deteksi + dampak rupiah `RP-01..RP-10` langsung di SWRL dengan rantai *provenance* `rule_id`, `Pasal`, `source_quote`, `PutusanMK`, serta `SEMA_TUN`.
 
 ---
 
@@ -52,15 +57,15 @@ Base path: **`/api`** (alias `/api/v1`) · Swagger: `/api/docs` · OpenAPI: `/ap
 | `GET /api/regions` | **390 Pemda** + zona NPPN + PBB-P2 + NJOPTKP + `jumlah_perda` (total 524 Perda) |
 | `GET /api/kbli` & `/api/kbli/{kode}` | `1.453` KBLI SKOS (NPPN, Tax Allowance, Pionir, Padat Karya, `is_jasa_konstruksi`) |
 | `GET /api/perda` & `/api/perda/{pemda_id}` | `390` Pemda · `2.107` item tarif dari `524` Perda |
-| `POST /api/reason` | Payload PRD §9.3 (multi-stream, PTKP, PBB, PPh Final 4(2)) → inferensi HermiT + TER + **komparasi 3 skema** + **rekonsiliasi PPh 29** + provenance |
-| `GET /api/catalog` | Peta `103` katalog → `rule_id` |
+| `POST /api/reason` | Payload PRD §9.3 + entitas 6 domain baru → Hybrid HermiT + SWRL + komparasi 3 skema + rekonsiliasi + `RP-01..10` + provenance |
+| `GET /api/catalog` | Peta `201` katalog → `rule_id` |
 | `GET /api/scenarios` | `15` skenario bawaan |
 | `GET /api/sparql/provenance` & `/api/sparql/stats` | `12.921` aturan |
 
 **Dokumentasi backend:**
 - **Kontrak beku untuk frontend** → [`docs/API_CONTRACT_v2.md`](docs/API_CONTRACT_v2.md) (payload PRD, enum, respons, 7 kasus emas, deviasi PRD)
 - **Deployment (Docker/nginx/env/kapasitas/runbook)** → [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
-- **Verifikasi kontrak** → `python3 scripts/smoke_test.py --base-url http://localhost:8000` (atau `--in-process` untuk CI), **78 cek**
+- **Verifikasi kontrak** → `python3 scripts/smoke_test.py --base-url http://localhost:8000` (atau `--in-process` untuk CI), **89 cek**
 
 ---
 
@@ -89,20 +94,21 @@ kbr_pajak/
 ├── Makefile                               # make api / smoke / test / docker-up / contract
 ├── .env.example                           # KBR_CORS_ORIGINS, KBR_WORKERS, port, memory limit
 ├── deploy/nginx.conf                      # Reverse proxy, timeout /reason 120s
-├── ontology/                              # Artefak Ontologi SROIQ(D) (Fase 5–6)
-│   ├── kbr-core.ttl                       # TBox murni (Turtle, 113 kelas + properti + aksioma)
-│   ├── kbr_pajak_tbox.owl                 # TBox murni (RDF/XML untuk Protégé)
-│   ├── kbr_pajak_reasoning.owl            # TBox + 97 SWRL + 446 individu + 15 skenario uji
+├── ontology/                              # Artefak Ontologi SROIQ(D) Modular (Fase 5–6)
+│   ├── modules/                           # 7 OWL modular (kbr_core + 6 modul domain pajak)
+│   ├── kbr-core.ttl                       # TBox murni (Turtle)
+│   ├── kbr_pajak_tbox.owl                 # TBox murni (271 kelas, 51 obj props, 406 data props, 716 individu)
+│   ├── kbr_pajak_reasoning.owl            # TBox + 569 SWRL + 758 individu + skenario uji
 │   ├── kbr_ter_pph21.ttl                  # 127 bracket TER PPh 21 (PP 58/2023) tervalidasi
 │   ├── kbr_kbli.ttl                       # 1.453 konsep W3C SKOS KBLI/KLU (PER-17, PP 78/2019, PerBKPM 7/2020, PMK 16/2020)
 │   ├── kbr-perda-rates.ttl                # 390 Pemda · 2.107 item tarif dari 524 Perda PDRD
-│   ├── rule_map.json                      # Peta 103 konsep katalog -> rule_id & source_quote
-│   ├── ontology_build_report.json         # Ringkasan build & hasil inferensi HermiT
+│   ├── rule_map.json                      # Peta 201 konsep katalog -> rule_id & source_quote
+│   ├── ontology_build_report.json         # Ringkasan build & hasil inferensi Hybrid HermiT+SWRL
 │   ├── step_b_build_report.json           # Ringkasan build TER PPh 21 & KBLI SKOS
 │   └── step_c_build_report.json           # Ringkasan build tarif 524 Perda / 390 Pemda
-├── src/                                   # 16 modul pipeline & builder ontologi/SKOS/Perda
+├── src/                                   # 20 modul pipeline & builder ontologi modular/SWRL/SKOS/Perda
 ├── scripts/                               # 46 skrip CLI (akuisisi, validasi, audit, CBR, fase5_ontology, step_b/c, eval)
-├── tests/                                 # 179 automated tests + fixtures HTML BPK (+ conftest.py)
+├── tests/                                 # 187 automated tests + fixtures HTML BPK (+ conftest.py)
 ├── config/                                # Konfigurasi crawl, konsolidasi, & scope_cards
 ├── docs/                                  # Dokumentasi, spesifikasi & Laporan Fase 0–8
 │   ├── fase_8.md                          # Dokumentasi sistem menyeluruh & serah terima (G8)

@@ -20,17 +20,18 @@ Panduan menaikkan API `backend/` ke staging/produksi, **sebelum** integrasi fron
 
 ## 2. Artefak Runtime yang Harus Ada
 
-Backend **hanya** membaca berkas berikut (total ± 13 MB):
+Backend **hanya** membaca berkas berikut:
 
 ```text
-backend/{__init__.py,engine.py,main.py}
-ontology/kbr_pajak_reasoning.owl      537 KB   # HermiT (wajib)
-ontology/rule_map.json                 75 KB   # /catalog
-ontology/ontology_build_report.json            # /api/health & /api/scenarios
-ontology/kbr_ter_pph21.ttl             42 KB   # TER PPh 21
-ontology/kbr_kbli.ttl                 952 KB   # SKOS KBLI
-ontology/kbr-perda-rates.ttl          1,2 MB   # 390 Pemda
-knowledge_json/rules/kbr-data.ttl     9,9 MB   # /sparql/*
+backend/{__init__.py,engine.py,main.py,contract_v2.py,advisory.py,coretax.py,*.json}
+ontology/modules/*.owl                 # 7 berkas OWL modular (kbr_core + 6 domain)
+ontology/kbr_pajak_reasoning.owl       # Gabungan OWL + 569 SWRL (opsi fallback/Protégé)
+ontology/rule_map.json                 # /api/catalog (201 entri)
+ontology/ontology_build_report.json    # /api/health & /api/scenarios
+ontology/kbr_ter_pph21.ttl             # TER PPh 21 (127 bracket)
+ontology/kbr_kbli.ttl                  # SKOS KBLI (1.453 konsep)
+ontology/kbr-perda-rates.ttl           # 390 Pemda · 2.107 item tarif Perda
+knowledge_json/rules/kbr-data.ttl      # /api/sparql/* (12.921 aturan)
 ```
 
 **Tidak diperlukan saat runtime:** `knowledge_json/{documents,perda,consolidated,...}` (± 490 MB), `sources/`, `tests/`, `notebooks/`. `.dockerignore` sudah mengecualikannya.
@@ -90,10 +91,10 @@ Base path: **`/api`** (alias `/api/v1`). Swagger: `/api/docs`.
 ```bash
 # 1. Kesiapan artefak
 curl -s localhost:8000/api/health | jq
-#    status=ok, swrl_rules=97, reasoning_classes=156,
-#    reasoning_individuals=436, full_rules_exported=12921
+#    status=ok, swrl_rules=569, reasoning_classes=271,
+#    reasoning_individuals=758, full_rules_exported=12921
 
-# 2. Smoke test kontrak penuh (health, options, regions, kbli, perda, provenance, 7 kasus emas)
+# 2. Smoke test kontrak penuh (health, options, regions, kbli, perda, provenance, kasus emas + 6 domain baru)
 python3 scripts/smoke_test.py --base-url http://localhost:8000
 ```
 
