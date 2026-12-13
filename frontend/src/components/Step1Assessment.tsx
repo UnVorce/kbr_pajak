@@ -951,12 +951,7 @@ export function Step1Assessment() {
             </div>
           </div>
 
-          {/* STATUS LOADING / ERROR DARI BACKEND */}
-          {reasoning.isFetching && !reasoning.data && (
-            <Card className="border-line bg-[#faf8f9] text-xs text-muted">
-              Menjalankan penalaran ontologi HermiT di backend...
-            </Card>
-          )}
+          {/* STATUS ERROR DARI BACKEND */}
           {reasoning.isError && (
             <Card className="border-err bg-red-50 text-xs text-err">
               <b>Gagal mengambil hasil reasoning dari backend:</b> {(reasoning.error as Error)?.message || 'Periksa terminal backend.'}

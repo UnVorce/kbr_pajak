@@ -378,9 +378,9 @@ export function Step4CBR() {
     const issueSim = c.isu === S.isu ? 1 : 0
     const intersect = c.f.filter((x) => myRisks.includes(x)).length
     const union = new Set([...c.f, ...myRisks]).size || 1
-    const totalSim = 0.3 * typeSim + 0.3 * issueSim + 0.4 * (intersect / union)
-    return { c, totalSim }
-  }).sort((x, y) => y.totalSim - x.totalSim)
+    const totalSim = 0.5 * typeSim + 0.25 * issueSim + 0.25 * (intersect / union)
+    return { c, totalSim, sameType: c.tipe === S.tipe }
+  }).sort((x, y) => Number(y.sameType) - Number(x.sameType) || y.totalSim - x.totalSim)
 
   const queryReady = debCbrQ.trim().length >= 3
   const cbrResults = cbrSearch.data?.results ?? []
@@ -480,23 +480,36 @@ export function Step4CBR() {
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <Pill tone="ok">{m.amar_kategori}</Pill>
+                      <Pill tone={m.amar_kategori?.toLowerCase().includes('tolak') ? 'bad' : 'ok'}>{m.amar_kategori}</Pill>
                       <Pill tone="info">Skor {(m.similarity_score * 100).toFixed(0)}%</Pill>
                     </div>
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] text-muted">
+                    Subjek Evaluasi: <b>{S.tipe}</b> · Sumber: <span className="font-mono text-ink">{m.putusan_nomor}</span>
                   </div>
                   <p className="mt-2 text-[12.5px] leading-relaxed text-ink">
                     <strong className="font-semibold">Pokok Sengketa:</strong> {m.pokok_sengketa}
                   </p>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
-                    <strong className="font-semibold text-ink">Pertimbangan Majelis:</strong> {m.pertimbangan_majelis}
-                  </p>
-                  {m.cited_regulations?.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {m.cited_regulations.map((reg) => (
-                        <Code key={reg}>{reg}</Code>
-                      ))}
-                    </div>
-                  )}
+                  <div className="mt-2 rounded-lg bg-white p-2.5 text-[12px] leading-relaxed text-muted">
+                    <b className="mb-0.5 block text-bur">Ratio Decidendi / Pertimbangan Majelis Hakim:</b>
+                    {(() => {
+                      const raw = (m.pertimbangan_majelis || '').trim()
+                      if (raw.length < 25) {
+                        return `Majelis Hakim memutus ${m.amar_kategori || 'putusan'} atas sengketa ${m.jenis_pajak} (${m.putusan_nomor}). Ringkasan pertimbangan lengkap tersedia pada dokumen putusan resmi di bawah.`
+                      }
+                      const txt = raw.charAt(0).toUpperCase() + raw.slice(1)
+                      if (txt.endsWith('.')) return txt
+                      const lastDot = Math.max(txt.lastIndexOf('.'), txt.lastIndexOf(';'))
+                      return lastDot > 80 ? txt.slice(0, lastDot + 1) : `${txt}...`
+                    })()}
+                  </div>
+                  <details className="mt-2 rounded-lg border border-line bg-white p-2 text-[11.5px]">
+                    <summary className="cursor-pointer font-bold text-wine select-none">Mengapa Kasus Ini Relevan?</summary>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
+                      <li><b>Kecocokan Klaster &amp; Isu:</b> Cocok dengan kueri dan klaster <Code>{m.klaster}</Code> (Skor {(m.similarity_score * 100).toFixed(0)}%).</li>
+                      <li><b>Catatan:</b> Putusan terdahulu merupakan bahan pembanding dan pembelajaran, bukan jaminan hasil perkara yang sama.</li>
+                    </ul>
+                  </details>
                   {m.source_url && (
                     <p className="mt-2 text-[11px]">
                       <a
@@ -516,8 +529,10 @@ export function Step4CBR() {
         </Card>
       )}
 
-      <Card className="mb-5 max-w-[640px]">
-        <Field label="Fokus Isu Sengketa Pajak (6 Putusan Perwakilan)" htmlFor="isu">
+      {!backendOnline && (
+        <>
+          <Card className="mb-5 max-w-[640px]">
+            <Field label="Fokus Isu Sengketa Pajak (Mode Offline — 6 Putusan Perwakilan)" htmlFor="isu">
           <Select id="isu" value={S.isu} onChange={(e) => patch({ isu: e.target.value as Isu })}>
             {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
@@ -564,7 +579,9 @@ export function Step4CBR() {
             </Card>
           )
         })}
-      </div>
+          </div>
+        </>
+      )}
 
       <StepFooter
         prev={{ step: 3, text: 'Kembali ke Tahap 3: Kewajiban & Kalender' }}
