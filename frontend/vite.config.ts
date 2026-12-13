@@ -15,9 +15,9 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target,
           changeOrigin: true,
-          // HermiT bisa butuh beberapa detik per inferensi
-          timeout: 120000,
-          proxyTimeout: 120000,
+          // HermiT 569 SWRL bisa butuh 20-50 detik per inferensi baru
+          timeout: 180000,
+          proxyTimeout: 180000,
         },
       },
     },

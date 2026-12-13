@@ -10,12 +10,27 @@ dihapus sesuai keputusan B0-1.
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from rdflib.plugins.sparql import parser as _sparql_parser, processor as _sparql_processor
+
+# rdflib + pyparsing 3.3 tidak thread-safe saat FastAPI memproses request SPARQL paralel
+_SPARQL_PARSE_LOCK = threading.RLock()
+_orig_parse_query = _sparql_processor.parseQuery
+
+
+def _threadsafe_parse_query(query: str):
+    with _SPARQL_PARSE_LOCK:
+        return _orig_parse_query(query)
+
+
+_sparql_processor.parseQuery = _threadsafe_parse_query
+_sparql_parser.parseQuery = _threadsafe_parse_query
 
 from .advisory import cbr_search, risk_catalog
 from .coretax import catalog as coretax_catalog, playbook_all, playbook_for, search_kode
