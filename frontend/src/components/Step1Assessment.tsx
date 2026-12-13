@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { InferredConceptItem } from '../api/types'
 import { JOB_BY_ID, ONTOLOGY_JOBS, RISKS, ZONE_LABEL, type JobCategory } from '../lib/data'
 import { ALL_KBLI } from '../lib/kbliData'
@@ -12,6 +12,15 @@ import {
 } from './ui'
 
 const PTKP_CODES = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3', 'K/I/0', 'K/I/1', 'K/I/2', 'K/I/3']
+
+function ptkpLabel(code: string): string {
+  const parts = code.split('/')
+  const dep = Number(parts[parts.length - 1] || 0)
+  const depText = dep === 0 ? 'tanpa tanggungan' : `${dep} tanggungan`
+  if (parts[0] === 'TK') return `${code} – Tidak Kawin, ${depText}`
+  if (parts[1] === 'I') return `${code} – Kawin, penghasilan istri digabung, ${depText}`
+  return `${code} – Kawin, ${depText}`
+}
 
 
 const TINGKAT_GROUP: Record<string, string> = {
@@ -41,6 +50,14 @@ export function Step1Assessment() {
     profile: S, patch, pemda, activeKbli, normaFromKbli, schemes: s, assessment: a,
     reasoning, cite, setStep,
   } = useApp()
+
+  const [showPPh23, setShowPPh23] = useState(!!(S.isPPh23Modal || S.isBankPenerima))
+  const [showSewa, setShowSewa] = useState(!!S.sewaTanahBangunan)
+  const [showDeposito, setShowDeposito] = useState(!!S.bungaDeposito)
+  const [showKonst, setShowKonst] = useState(!!(S.jasaKonstruksi || S.pengalihanTanahBangunan))
+  const [showPPN, setShowPPN] = useState(!!(S.dppPPN || (S.jenisPPN && S.jenisPPN !== 'none')))
+  const [showPKB, setShowPKB] = useState(!!S.jumlahKendaraan)
+  const [showSpa, setShowSpa] = useState(!!(S.jenisSpa && S.jenisSpa !== 'none'))
 
   // 1. Opsi Pemda yang berwenang memungut PBB-P2 & memiliki Zona NPPN tunggal (DKI Jakarta + Kab/Kota)
   const pemdaOptions = useMemo<SearchOption[]>(
@@ -117,8 +134,8 @@ export function Step1Assessment() {
         const pct = nppnOf(k)
         return {
           value: k.kode,
-          label: k.nama,
-          sub: `Kode Klasifikasi ${k.kode} · Norma Penghasilan Neto ${pct}%`,
+          label: `${k.kode} – ${k.nama}`,
+          sub: `Norma Penghasilan Neto ${pct}%`,
           group: matchedJob ? `Spesifikasi ${matchedJob.label}` : 'Spesifikasi Profesi',
           badge: `NPPN ${pct}%`,
         }
@@ -198,7 +215,8 @@ export function Step1Assessment() {
 
             {/* WILAYAH PEMDA (390 PEMDA / 524 PERDA) */}
             <Field
-              label="Wilayah Domisili / Pemda (Tarif Pajak Daerah & Zona NPPN)"
+              label="Wilayah Domisili / Tempat Tinggal Wajib Pajak"
+              hint="Digunakan untuk menentukan Zona NPPN dan aturan pajak daerah domisili. Jika lokasi properti berbeda, Anda dapat memilihnya terpisah di bagian Properti (PBB-P2)."
               right={<span className="font-mono text-[11px] text-wine">390 Pemda · 524 Perda</span>}
             >
               <SearchSelect
@@ -267,7 +285,7 @@ export function Step1Assessment() {
                         max={100_000_000}
                         step={250_000}
                         hints={['Rp3 jt', 'Rp8 jt', 'Rp25 jt', 'Rp100 jt']}
-                        hint="Ketik nominal gaji yang sebenarnya (tidak harus bulat) atau geser slider."
+                        hint="Contoh: Rp 5.000.000 per bulan (Penghasilan Bruto sebelum potongan)."
                       />
                       <div className="rounded-[10px] border border-blue-border bg-blue-bg p-3 text-xs text-blue-text">
                         <div className="mb-1 flex items-center justify-between">
@@ -292,8 +310,8 @@ export function Step1Assessment() {
                         label="Spesifikasi Bidang Profesi / Usaha Utama (KLU)"
                         hint={
                           activeKbli
-                            ? `Spesifikasi: ${activeKbli.nama} — Norma wilayah ${pemda.nama}: ${normaFromKbli}%.`
-                            : 'Pilih rincian bidang profesi atau usaha Anda untuk menentukan persentase Norma NPPN.'
+                            ? `Dipilih: ${activeKbli.kode} – ${activeKbli.nama} (Norma wilayah ${pemda.nama}: ${normaFromKbli}%).`
+                            : 'Belum mengetahui kode KBLI/KLU? Cari berdasarkan nama kegiatan usaha Anda (mis. jualan makanan, toko pakaian, jasa desain, konsultan).'
                         }
                       >
                         <SearchSelect
@@ -301,7 +319,7 @@ export function Step1Assessment() {
                           options={kbliOptions}
                           onChange={(kodeKBLI) => patch({ kodeKBLI })}
                           searchPlaceholder="Cari spesifikasi bidang..."
-                          maxVisible={100}
+                          maxVisible={2000}
                         />
                       </Field>
                       <MoneyField
@@ -313,7 +331,7 @@ export function Step1Assessment() {
                         max={6_000_000_000}
                         step={5_000_000}
                         hints={['Rp10 jt', 'Rp100 jt', 'Rp4,8 M (Batas PKP)', 'Rp6 M']}
-                        hint="Ketik nominal omzet setahun secara presisi atau geser slider."
+                        hint="Omzet adalah total pendapatan penjualan barang/jasa sebelum dikurangi biaya operasional (per tahun)."
                       />
                     </div>
                   )}
@@ -344,7 +362,19 @@ export function Step1Assessment() {
                           const exJob = JOB_BY_ID[normalizeJobId(item.jobId)]
                           const exIsFree = exJob?.kategori === 'PekerjaanBebas'
                           const exIsBizOrFree = exJob && (exJob.kategori === 'PekerjaanBebas' || exJob.kategori === 'UsahaDagangJasa')
-                          const exKbliList = ALL_KBLI.filter((k) => k.jobs?.includes(item.jobId))
+                          const exKbliMatched = ALL_KBLI.filter((k) => k.jobs?.includes(item.jobId))
+                          const exKbliMatchedSet = new Set(exKbliMatched.map((k) => k.kode))
+                          const exKbliOthers = ALL_KBLI.filter((k) => !exKbliMatchedSet.has(k.kode))
+                          const toKbliOpt = (k: (typeof ALL_KBLI)[number], group: string): SearchOption => {
+                            const pct = pemda.zona === '10_IbuKota_Provinsi' ? k.p1 : pemda.zona === 'IbuKota_Provinsi_Lain' ? k.p2 : k.p3
+                            return {
+                              value: k.kode,
+                              label: `${k.kode} – ${k.nama}`,
+                              sub: `Norma Penghasilan Neto ${pct}%`,
+                              group,
+                              badge: `NPPN ${pct}%`,
+                            }
+                          }
                           const exKbliOpts: SearchOption[] = [
                             {
                               value: '',
@@ -353,16 +383,8 @@ export function Step1Assessment() {
                               group: 'Standar',
                               badge: 'Default',
                             },
-                            ...(exKbliList.length > 0 ? exKbliList : ALL_KBLI.slice(0, 30)).map((k) => {
-                              const pct = pemda.zona === '10_IbuKota_Provinsi' ? k.p1 : pemda.zona === 'IbuKota_Provinsi_Lain' ? k.p2 : k.p3
-                              return {
-                                value: k.kode,
-                                label: k.nama,
-                                sub: `KLU ${k.kode} · Norma ${pct}%`,
-                                group: 'Spesifikasi KLU',
-                                badge: `NPPN ${pct}%`,
-                              }
-                            }),
+                            ...exKbliMatched.map((k) => toKbliOpt(k, `Rekomendasi ${exJob?.label ?? 'Profesi'}`)),
+                            ...exKbliOthers.map((k) => toKbliOpt(k, 'Semua KBLI / KLU (1.453 Bidang)')),
                           ]
 
                           return (
@@ -397,8 +419,8 @@ export function Step1Assessment() {
                                       value={item.kodeKBLI}
                                       options={exKbliOpts}
                                       onChange={(kodeKBLI) => updateExtras(extras.map((x) => (x.id === item.id ? { ...x, kodeKBLI } : x)))}
-                                      searchPlaceholder="Cari KLU..."
-                                      maxVisible={60}
+                                      searchPlaceholder="Cari KLU (mis. Warung Makan, Restoran, Kayu, Konsultan)..."
+                                      maxVisible={2000}
                                     />
                                   </Field>
                                   <MoneyField
@@ -431,10 +453,10 @@ export function Step1Assessment() {
                   <Field
                     label="Status PTKP (Penghasilan Tidak Kena Pajak)"
                     htmlFor="selPtkp"
-                    hint="TK = Tidak Kawin, K = Kawin, K/I = Kawin (penghasilan istri digabung), angka = jumlah tanggungan maks. 3."
+                    hint="PTKP adalah batas penghasilan tahunan yang tidak dikenai PPh sesuai kondisi keluarga Anda."
                   >
                     <Select id="selPtkp" value={S.ptkp} onChange={(e) => patch({ ptkp: e.target.value })}>
-                      {PTKP_CODES.map((c) => <option key={c} value={c}>{c} ({rp(ptkpNominal(c))})</option>)}
+                      {PTKP_CODES.map((c) => <option key={c} value={c}>{ptkpLabel(c)} ({rp(ptkpNominal(c))})</option>)}
                     </Select>
                   </Field>
 
@@ -470,7 +492,7 @@ export function Step1Assessment() {
                     options={kbliOptions}
                     onChange={(kodeKBLI) => patch({ kodeKBLI })}
                     searchPlaceholder="Cari bidang usaha badan (mis. Perdagangan, Konstruksi, Kuliner, Perangkat Lunak)..."
-                    maxVisible={100}
+                    maxVisible={2000}
                   />
                 </Field>
 
@@ -519,32 +541,59 @@ export function Step1Assessment() {
                 sub="Simulasikan besaran Pajak Daerah (PBB-P2) berdasarkan Perda setempat."
               />
               {S.hasPBB && (
-                <div className="mt-2.5">
-                  <MoneyField
-                    id="njopVal"
-                    label="Nilai Jual Objek Pajak (NJOP) Bumi & Bangunan"
-                    value={S.njop}
-                    onChange={(njop) => patch({ njop })}
-                    min={0}
-                    max={5_000_000_000}
-                    step={25_000_000}
+                <div className="mt-2.5 space-y-2.5">
+                  <Field
+                    label="Lokasi Wilayah Objek Pajak (Jika Berbeda dengan Domisili)"
+                    hint="Kosongkan atau biarkan sama jika properti berada di wilayah domisili Anda."
+                  >
+                    <SearchSelect
+                      value={S.lokasiObjekPemdaId || S.pemdaId}
+                      options={pemdaOptions}
+                      onChange={(lokasiObjekPemdaId) => patch({ lokasiObjekPemdaId })}
+                      placeholder="Sama dengan wilayah domisili..."
+                      searchPlaceholder="Cari kota/kabupaten lokasi properti..."
+                      maxVisible={100}
+                    />
+                  </Field>
+                  <Check
+                    checked={!!S.belumTahuNJOP}
+                    onChange={(belumTahuNJOP) => patch({ belumTahuNJOP })}
+                    title="Saya belum mengetahui nilai NJOP properti"
+                    sub="Anda dapat melihat nilai NJOP pada SPPT PBB-P2 yang diterbitkan pemerintah daerah."
                   />
-                  <div className="rounded-[10px] border border-gold-border bg-gold-bg p-3 text-xs">
-                    Besaran Pajak Daerah PBB-P2 Terutang: <b className="text-[15px] text-wine">{rp(pbbTerutang)} / tahun</b>
-                    <br />
-                    <small className="text-muted">
-                      NJOP Kena Pajak: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(pemda.njoptkp)}) &times; Tarif Perda {pemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {pemda.nama}).
-                    </small>
-                  </div>
+                  {!S.belumTahuNJOP && (
+                    <>
+                      <MoneyField
+                        id="njopVal"
+                        label="Nilai Jual Objek Pajak (NJOP) Bumi & Bangunan"
+                        value={S.njop}
+                        onChange={(njop) => patch({ njop })}
+                        min={0}
+                        max={5_000_000_000}
+                        step={25_000_000}
+                        hint="NJOP adalah nilai dasar pengenaan PBB-P2 yang tercantum pada SPPT PBB daerah."
+                      />
+                      <div className="rounded-[10px] border border-gold-border bg-gold-bg p-3 text-xs">
+                        Estimasi Pajak Daerah PBB-P2 Terutang: <b className="text-[15px] text-wine">{rp(pbbTerutang)} / tahun</b>
+                        <br />
+                        <small className="text-muted">
+                          NJOP Kena Pajak: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(pemda.njoptkp)}) &times; Tarif Perda {pemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {pemda.nama}).
+                        </small>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* OPSI LANJUTAN (COLLAPSIBLE UNTUK SEMUA CQ) */}
+            {/* KONDISI PERPAJAKAN TAMBAHAN (COLLAPSIBLE UNTUK SEMUA CQ) */}
             <details className="mt-4 rounded-xl border border-line bg-[#faf8f9] p-3.5">
               <summary className="cursor-pointer text-xs font-bold text-wine select-none">
-                Opsi Lanjutan (Investasi Badan, PPh 23, PPh Final 4(2), PPN, PKB &amp; Spa MK)
+                Kondisi Perpajakan Tambahan (Opsional — Tidak Wajib Diisi Semua Pengguna)
               </summary>
+              <p className="mt-1.5 text-[11.5px] text-muted">
+                Isi bagian ini hanya apabila Anda memiliki kondisi perpajakan tambahan yang sesuai (fasilitas investasi, PPh 23, PPh Final 4(2), PPN, kendaraan, atau usaha spa).
+              </p>
               <div className="mt-3 space-y-4 border-t border-line pt-3 text-xs">
                 {S.tipe === 'BADAN' && (
                   <div className="space-y-2">
@@ -569,55 +618,152 @@ export function Step1Assessment() {
                   </div>
                 )}
 
-                <div className="space-y-2 border-t border-line pt-3">
-                  <b className="block text-ink">PPh Pasal 23 (Modal &amp; Pengecualian Bank)</b>
-                  <Check checked={!!S.isPPh23Modal} onChange={(isPPh23Modal) => patch({ isPPh23Modal })} title="Penerima Penghasilan Modal (Dividen/Bunga/Royalti)" />
-                  <Check checked={!!S.isBankPenerima} onChange={(isBankPenerima) => patch({ isBankPenerima })} title="Entitas adalah Bank (Pengecualian PPh 23)" />
-                </div>
-
-                <div className="space-y-2 border-t border-line pt-3">
-                  <b className="block text-ink">PPh Final Pasal 4(2)</b>
-                  <MoneyField id="sewaTB" label="Sewa Tanah/Bangunan Setahun (Rp)" value={S.sewaTanahBangunan ?? 0} onChange={(sewaTanahBangunan) => patch({ sewaTanahBangunan })} min={0} max={2_000_000_000} step={10_000_000} />
-                  <Check checked={!!S.isJasaPenginapan} onChange={(isJasaPenginapan) => patch({ isJasaPenginapan })} title="Jasa Pelayanan Penginapan/Akomodasi (Dikecualikan)" />
-                  <MoneyField id="bungaDep" label="Bunga Deposito/Tabungan Setahun (Rp)" value={S.bungaDeposito ?? 0} onChange={(bungaDeposito) => patch({ bungaDeposito })} min={0} max={500_000_000} step={5_000_000} />
-                  <MoneyField id="pokokDep" label="Pokok Deposito/Tabungan (Rp)" value={S.pokokDeposito ?? 0} onChange={(pokokDeposito) => patch({ pokokDeposito })} min={0} max={5_000_000_000} step={50_000_000} />
-                  <MoneyField id="jasaKonst" label="Nilai Bruto Jasa Konstruksi (Rp)" value={S.jasaKonstruksi ?? 0} onChange={(jasaKonstruksi) => patch({ jasaKonstruksi })} min={0} max={5_000_000_000} step={50_000_000} />
-                  <MoneyField id="pengalihanTB" label="Nilai Pengalihan Tanah/Bangunan (Rp)" value={S.pengalihanTanahBangunan ?? 0} onChange={(pengalihanTanahBangunan) => patch({ pengalihanTanahBangunan })} min={0} max={5_000_000_000} step={50_000_000} />
-                  <Check checked={!!S.isDibawahPTKP} onChange={(isDibawahPTKP) => patch({ isDibawahPTKP })} title="Total Penghasilan OP di Bawah PTKP" />
-                </div>
-
-                <div className="space-y-2 border-t border-line pt-3">
-                  <b className="block text-ink">PPN (PMK 131/2024 &amp; PP 49/2022)</b>
-                  <MoneyField id="dppPPN" label="DPP PPN Setahun / Transaksi (Rp)" value={S.dppPPN ?? 0} onChange={(dppPPN) => patch({ dppPPN })} min={0} max={10_000_000_000} step={50_000_000} />
-                  <Field label="Jenis Penyerahan BKP/JKP" htmlFor="selPPN">
-                    <Select id="selPPN" value={S.jenisPPN ?? 'none'} onChange={(e) => patch({ jenisPPN: e.target.value as Profile['jenisPPN'] })}>
-                      <option value="none">Tidak Dipilih</option>
-                      <option value="non_mewah">Barang/Jasa Non-Mewah (PPN Efektif 11%)</option>
-                      <option value="mewah">BKP Tergolong Mewah (PPN 12%)</option>
-                      <option value="strategis">BKP Strategis (PPN Dibebaskan)</option>
-                    </Select>
+                <div className="space-y-3 border-t border-line pt-3">
+                  <Field label="Apakah Anda menerima penghasilan dari dividen, bunga pinjaman, atau royalti (PPh 23)?">
+                    <Seg
+                      value={showPPh23 ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowPPh23(on)
+                        if (!on) patch({ isPPh23Modal: false, isBankPenerima: false })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
                   </Field>
-                </div>
+                  {showPPh23 && (
+                    <div className="space-y-2 rounded-lg border border-line bg-white p-2.5">
+                      <Check checked={!!S.isPPh23Modal} onChange={(isPPh23Modal) => patch({ isPPh23Modal })} title="Penerima Penghasilan Modal (Dividen/Bunga/Royalti)" />
+                      <Check checked={!!S.isBankPenerima} onChange={(isBankPenerima) => patch({ isBankPenerima })} title="Entitas adalah Bank (Pengecualian PPh 23 atas bunga)" />
+                    </div>
+                  )}
 
-                <div className="space-y-2 border-t border-line pt-3">
-                  <b className="block text-ink">Pajak Daerah: PKB &amp; PBJT Spa (Putusan MK)</b>
-                  <Field label="Jumlah Kepemilikan Kendaraan (Urutan ke-)" htmlFor="selKendaraan">
-                    <Select id="selKendaraan" value={S.jumlahKendaraan ?? 0} onChange={(e) => patch({ jumlahKendaraan: Number(e.target.value) })}>
-                      <option value={0}>Tidak Ada / Tidak Disimulasikan</option>
-                      <option value={1}>Kendaraan ke-1</option>
-                      <option value={2}>Kendaraan ke-2</option>
-                      <option value={3}>Kendaraan ke-3</option>
-                      <option value={4}>Kendaraan ke-4</option>
-                      <option value={5}>Kendaraan ke-5+</option>
-                    </Select>
+                  <Field label="Apakah Anda memiliki penghasilan dari sewa tanah atau bangunan?">
+                    <Seg
+                      value={showSewa ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowSewa(on)
+                        if (!on) patch({ sewaTanahBangunan: 0, isJasaPenginapan: false })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
                   </Field>
-                  <Field label="Klasifikasi Usaha Spa (MK 19/PUU-XXII/2024)" htmlFor="selSpa">
-                    <Select id="selSpa" value={S.jenisSpa ?? 'none'} onChange={(e) => patch({ jenisSpa: e.target.value as Profile['jenisSpa'] })}>
-                      <option value="none">Bukan Usaha Spa</option>
-                      <option value="kesehatan">Spa Pelayanan Kesehatan Tradisional (Dikecualikan)</option>
-                      <option value="hiburan">Spa Hiburan Umum (PBJT 40%/50%)</option>
-                    </Select>
+                  {showSewa && (
+                    <div className="space-y-2 rounded-lg border border-line bg-white p-2.5">
+                      <MoneyField id="sewaTB" label="Sewa Tanah/Bangunan Setahun (Rp)" value={S.sewaTanahBangunan ?? 0} onChange={(sewaTanahBangunan) => patch({ sewaTanahBangunan })} min={0} max={2_000_000_000} step={10_000_000} />
+                      <Check checked={!!S.isJasaPenginapan} onChange={(isJasaPenginapan) => patch({ isJasaPenginapan })} title="Jasa Pelayanan Penginapan/Akomodasi (Dikecualikan dari PP 34/2017)" />
+                    </div>
+                  )}
+
+                  <Field label="Apakah Anda memiliki penghasilan bunga deposito atau tabungan?">
+                    <Seg
+                      value={showDeposito ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowDeposito(on)
+                        if (!on) patch({ bungaDeposito: 0, pokokDeposito: 0 })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
                   </Field>
+                  {showDeposito && (
+                    <div className="space-y-2 rounded-lg border border-line bg-white p-2.5">
+                      <MoneyField id="bungaDep" label="Bunga Deposito/Tabungan Setahun (Rp)" value={S.bungaDeposito ?? 0} onChange={(bungaDeposito) => patch({ bungaDeposito })} min={0} max={500_000_000} step={5_000_000} />
+                      <MoneyField id="pokokDep" label="Pokok Deposito/Tabungan (Rp)" value={S.pokokDeposito ?? 0} onChange={(pokokDeposito) => patch({ pokokDeposito })} min={0} max={5_000_000_000} step={50_000_000} />
+                    </div>
+                  )}
+
+                  <Field label="Apakah Anda menerima penghasilan jasa konstruksi atau pengalihan tanah/bangunan?">
+                    <Seg
+                      value={showKonst ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowKonst(on)
+                        if (!on) patch({ jasaKonstruksi: 0, pengalihanTanahBangunan: 0 })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
+                  </Field>
+                  {showKonst && (
+                    <div className="space-y-2 rounded-lg border border-line bg-white p-2.5">
+                      <MoneyField id="jasaKonst" label="Nilai Bruto Jasa Konstruksi (Rp)" value={S.jasaKonstruksi ?? 0} onChange={(jasaKonstruksi) => patch({ jasaKonstruksi })} min={0} max={5_000_000_000} step={50_000_000} />
+                      <MoneyField id="pengalihanTB" label="Nilai Pengalihan Tanah/Bangunan (Rp)" value={S.pengalihanTanahBangunan ?? 0} onChange={(pengalihanTanahBangunan) => patch({ pengalihanTanahBangunan })} min={0} max={5_000_000_000} step={50_000_000} />
+                    </div>
+                  )}
+
+                  <Field label="Apakah Anda sudah PKP dan melakukan penyerahan BKP atau JKP (PPN)?">
+                    <Seg
+                      value={showPPN ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowPPN(on)
+                        if (!on) patch({ dppPPN: 0, jenisPPN: 'none' })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
+                  </Field>
+                  {showPPN && (
+                    <div className="space-y-2 rounded-lg border border-line bg-white p-2.5">
+                      <MoneyField id="dppPPN" label="DPP PPN Setahun / Transaksi (Rp)" value={S.dppPPN ?? 0} onChange={(dppPPN) => patch({ dppPPN })} min={0} max={10_000_000_000} step={50_000_000} />
+                      <Field label="Jenis Penyerahan BKP/JKP" htmlFor="selPPN">
+                        <Select id="selPPN" value={S.jenisPPN ?? 'none'} onChange={(e) => patch({ jenisPPN: e.target.value as Profile['jenisPPN'] })}>
+                          <option value="none">Tidak Dipilih</option>
+                          <option value="non_mewah">Barang/Jasa Non-Mewah (PPN Efektif 11%)</option>
+                          <option value="mewah">BKP Tergolong Mewah (PPN 12%)</option>
+                          <option value="strategis">BKP Strategis (PPN Dibebaskan)</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  )}
+
+                  <Field label="Apakah Anda memiliki kendaraan bermotor yang perlu diperiksa PKB-nya?">
+                    <Seg
+                      value={showPKB ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowPKB(on)
+                        if (!on) patch({ jumlahKendaraan: 0 })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
+                  </Field>
+                  {showPKB && (
+                    <div className="rounded-lg border border-line bg-white p-2.5">
+                      <Field label="Jumlah Kepemilikan Kendaraan (Urutan ke-)" htmlFor="selKendaraan">
+                        <Select id="selKendaraan" value={S.jumlahKendaraan ?? 0} onChange={(e) => patch({ jumlahKendaraan: Number(e.target.value) })}>
+                          <option value={0}>Pilih urutan kendaraan...</option>
+                          <option value={1}>Kendaraan ke-1</option>
+                          <option value={2}>Kendaraan ke-2</option>
+                          <option value={3}>Kendaraan ke-3</option>
+                          <option value={4}>Kendaraan ke-4</option>
+                          <option value={5}>Kendaraan ke-5+</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  )}
+
+                  <Field label="Apakah Anda menjalankan usaha spa atau layanan sejenis (PBJT)?">
+                    <Seg
+                      value={showSpa ? 'ya' : 'tidak'}
+                      onChange={(v) => {
+                        const on = v === 'ya'
+                        setShowSpa(on)
+                        if (!on) patch({ jenisSpa: 'none' })
+                      }}
+                      options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
+                    />
+                  </Field>
+                  {showSpa && (
+                    <div className="rounded-lg border border-line bg-white p-2.5">
+                      <Field label="Klasifikasi Usaha Spa (MK 19/PUU-XXII/2024)" htmlFor="selSpa">
+                        <Select id="selSpa" value={S.jenisSpa ?? 'none'} onChange={(e) => patch({ jenisSpa: e.target.value as Profile['jenisSpa'] })}>
+                          <option value="none">Pilih klasifikasi spa...</option>
+                          <option value="kesehatan">Spa Pelayanan Kesehatan Tradisional (Dikecualikan)</option>
+                          <option value="hiburan">Spa Hiburan Umum (PBJT 40%/50%)</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  )}
                 </div>
               </div>
             </details>
@@ -826,6 +972,12 @@ export function Step1Assessment() {
                 <b className="text-sm text-wine">Ringkasan Penetapan Tarif, Fasilitas, &amp; Kewajiban Pajak</b>
                 {reasoning.isFetching && <span className="text-[11px] font-semibold text-muted">Memperbarui via HermiT&hellip;</span>}
               </div>
+              {reasoning.data.kbli_info && (
+                <div className="mb-2.5 rounded-lg border border-line bg-white px-3 py-2 text-xs">
+                  <b>KBLI Tervalidasi:</b> <Code>{String((reasoning.data.kbli_info as any).kode ?? (reasoning.data.kbli_info as any).kbli_code ?? S.kodeKBLI)}</Code>{' '}
+                  {String((reasoning.data.kbli_info as any).uraian ?? '')}
+                </div>
+              )}
               <div className="space-y-2.5 text-xs">
                 <ConceptGroup title="Ketentuan Tarif Pajak" tone="neutral" items={reasoning.data.tarif} onCite={cite} />
                 <ConceptGroup title="Fasilitas Perpajakan" tone="ok" items={reasoning.data.fasilitas} onCite={cite} />
