@@ -401,7 +401,8 @@ export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: num
   const isExpired = isFinalExpired(S)
   let finalEligible = true
   let finalReason = 'Memenuhi kriteria omzet & bentuk usaha.'
-  if (isOver) { finalEligible = false; finalReason = 'Omzet melebihi batas Rp4,8 Miliar (PMK 197/2013).' }
+  if (S.bentuk === 'BUT') { finalEligible = false; finalReason = 'Bentuk Usaha Tetap (BUT) dikecualikan dari PPh Final 0,5% (PP 55/2022 Ps. 57(2)d).' }
+  else if (isOver) { finalEligible = false; finalReason = 'Omzet melebihi batas Rp4,8 Miliar (PMK 197/2013).' }
   else if (isExpired) { finalEligible = false; finalReason = 'Jangka waktu fasilitas PPh Final badan telah habis (PP 55/2022 Ps. 59).' }
   const finalTax = finalEligible ? S.omzetBadan * 0.005 : 0
 
@@ -439,7 +440,7 @@ export function computeSchemes(S: Profile, pemda: PemdaInfo, normaOverride?: num
 
 export const isFinalExpired = (S: Profile) =>
   S.tipe === 'BADAN' &&
-  ((S.bentuk === 'PT' && S.masaTahun > 3) ||
+  (((S.bentuk === 'PT' || S.bentuk === 'PT_TBK' || S.bentuk === 'PT_PERORANGAN') && S.masaTahun > 3) ||
     ((S.bentuk === 'CV' || S.bentuk === 'Firma' || S.bentuk === 'Koperasi') && S.masaTahun > 4))
 
 export type RiskLevel = 'Patuh' | 'Rendah' | 'Sedang' | 'Tinggi'

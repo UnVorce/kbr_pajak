@@ -162,11 +162,16 @@ export function Step1Assessment() {
     return [autoBadan, ...itemsBadan]
   }, [S.tipe, S.pekUtama, S.pekSekunder, pemda.zona, activeKbli, normaFromKbli, s.normaPct])
 
+  const objekPemda = useMemo(
+    () => (S.lokasiObjekPemdaId ? ALL_PEMDA.find((x) => x.id === S.lokasiObjekPemdaId) ?? pemda : pemda),
+    [S.lokasiObjekPemdaId, pemda],
+  )
   const r = reasoning.data?.estimasi_pajak?.rincian
   const terRateDisplay = r?.pph21_ter_persen ?? s.terRate
   const terMonthlyDisplay = r?.pph21_ter_bulanan_idr ?? s.terBulanan
-  const pbbNeto = Math.max(0, S.njop - pemda.njoptkp)
-  const pbbTerutang = r?.pbb_terutang_idr ?? Math.round(pbbNeto * (pemda.pbbTarif / 100))
+  const pbbNeto = S.belumTahuNJOP ? 0 : Math.max(0, S.njop - objekPemda.njoptkp)
+  const useBackendPbb = !S.lokasiObjekPemdaId || S.lokasiObjekPemdaId === S.pemdaId
+  const pbbTerutang = (useBackendPbb ? r?.pbb_terutang_idr : undefined) ?? Math.round(pbbNeto * (objekPemda.pbbTarif / 100))
 
   const visibleRisks = RISKS.filter((x) => isRiskApplicable(x, S, s))
   const planItems = [
@@ -577,7 +582,7 @@ export function Step1Assessment() {
                         Estimasi Pajak Daerah PBB-P2 Terutang: <b className="text-[15px] text-wine">{rp(pbbTerutang)} / tahun</b>
                         <br />
                         <small className="text-muted">
-                          NJOP Kena Pajak: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(pemda.njoptkp)}) &times; Tarif Perda {pemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {pemda.nama}).
+                          NJOP Kena Pajak: NJOP ({rp(S.njop)}) &minus; NJOPTKP ({rp(objekPemda.njoptkp)}) &times; Tarif Perda {objekPemda.pbbTarif}%. Dibayar ke Kas Daerah (Bapenda {objekPemda.nama}).
                         </small>
                       </div>
                     </>
@@ -625,7 +630,8 @@ export function Step1Assessment() {
                       onChange={(v) => {
                         const on = v === 'ya'
                         setShowPPh23(on)
-                        if (!on) patch({ isPPh23Modal: false, isBankPenerima: false })
+                        if (on) patch({ isPPh23Modal: true })
+                        else patch({ isPPh23Modal: false, isBankPenerima: false })
                       }}
                       options={[{ value: 'tidak', label: 'Tidak' }, { value: 'ya', label: 'Ya' }]}
                     />

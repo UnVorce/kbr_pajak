@@ -745,6 +745,88 @@ export function Step6Provenance() {
         </ol>
       </Card>
 
+      {backendOnline && (
+        <Card className="mb-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-wine">
+                Pencarian Provenance Aturan (SPARQL Live · 12.921 Aturan)
+              </p>
+              <p className="text-[12px] text-muted">
+                Telusuri kutipan naskah pasal resmi di graf RDF ontologi berdasarkan kata kunci (mis. Pasal 31E, PP 55, PMK 131, PBB-P2, sanksi).
+              </p>
+            </div>
+            <Pill tone="info">
+              {provQ.isFetching
+                ? 'Menjalankan SPARQL...'
+                : debQ.trim().length >= 2 && provQ.data
+                  ? `${provQ.data.count} aturan cocok`
+                  : 'Ketik min. 2 karakter'}
+            </Pill>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <div className="min-w-[240px] flex-1">
+              <Input
+                id="sparql-q"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Cari teks aturan/pasal di SPARQL (mis. 31E, UMKM, PKP, PBB)..."
+              />
+            </div>
+            {['31E', 'UMKM', 'PMK 131', 'PBB'].map((kw) => (
+              <button
+                key={kw}
+                type="button"
+                onClick={() => setQ(kw)}
+                className={cn(
+                  'rounded-full border px-3 py-1 text-[11px] font-semibold transition',
+                  q === kw ? 'border-wine bg-wine text-white' : 'border-line bg-soft text-ink hover:border-wine/40',
+                )}
+              >
+                {kw}
+              </button>
+            ))}
+          </div>
+          {provQ.isError && (
+            <p className="mt-2.5 text-xs text-err">Gagal menjalankan kueri SPARQL ke backend.</p>
+          )}
+          {debQ.trim().length >= 2 && !provQ.isFetching && !provQ.isError && (provQ.data?.results.length ?? 0) === 0 && (
+            <p className="mt-2.5 text-xs text-muted">Tidak ditemukan aturan yang memuat &ldquo;{debQ}&rdquo;.</p>
+          )}
+          {(provQ.data?.results.length ?? 0) > 0 && (
+            <div className="mt-3 max-h-[320px] space-y-2 overflow-y-auto pr-1">
+              {provQ.data!.results.map((row, idx) => (
+                <div key={`${row.rule_id ?? row.aturan ?? idx}-${idx}`} className="rounded-lg border border-line bg-soft p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Code>{row.rule_id ?? row.aturan ?? 'RULE'}</Code>
+                      {row.document_id && <Pill tone="info">{row.document_id}</Pill>}
+                      {row.source_locator && <span className="font-mono text-[11px] text-muted">{row.source_locator}</span>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => cite({
+                        title: row.document_id || 'Dokumen Regulasi',
+                        loc: row.source_locator || row.rule_id || '-',
+                        text: row.source_quote || 'Kutipan pasal dari graf RDF ontologi.',
+                      })}
+                      className="cursor-pointer rounded bg-wine px-2 py-0.5 font-mono text-[10.5px] font-semibold text-mist hover:opacity-85"
+                    >
+                      Lihat Pasal
+                    </button>
+                  </div>
+                  {row.source_quote && (
+                    <p className="mt-1.5 leading-relaxed text-ink">
+                      &ldquo;{row.source_quote}&rdquo;
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
       {/* CANONICAL DOCS TABLE */}
       <Card className="overflow-x-auto">
         <h3 className="mb-2 text-base font-bold">Daftar Dokumen Regulasi Kanonik Terintegrasi</h3>

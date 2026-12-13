@@ -2,6 +2,7 @@ import type {
   JenisPekerjaanV2, NppnZoneV2, PekerjaanInputV2, ReasonRequest, StatusPtkpV2, WpKind,
 } from '../api/types'
 import { JOB_BY_ID, type JobCategory, type PemdaInfo } from './data'
+import { ALL_PEMDA } from './pemdaData'
 import { LIMIT_PKP, getActiveExtraJobs, isFinalExpired, normalizeJobId, type Profile, type Schemes } from './tax'
 
 /**
@@ -99,7 +100,12 @@ export function buildReasonRequest(
       },
     } : {}),
     is_memiliki_objek_pbb: p.hasPBB,
-    ...(p.hasPBB ? { has_nilai_njop: p.njop, has_njoptkp_pbb: pemda.njoptkp } : {}),
+    ...(p.hasPBB ? {
+      has_nilai_njop: p.belumTahuNJOP ? 0 : p.njop,
+      has_njoptkp_pbb: (p.lokasiObjekPemdaId
+        ? (ALL_PEMDA.find((x) => x.id === p.lokasiObjekPemdaId)?.njoptkp ?? pemda.njoptkp)
+        : pemda.njoptkp),
+    } : {}),
     ...(pemda.id === 'PROV_DKI_JAKARTA' ? { is_domisili_dki: true } : {}),
     ...(effectiveKbli ? { kode_kbli: effectiveKbli } : {}),
     ...(p.risks['isTerlambatLaporSPT'] || p.facts?.isTerlambatLaporSPT ? { is_terlambat_lapor_spt: true } : {}),
