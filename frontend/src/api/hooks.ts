@@ -1,6 +1,6 @@
 import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query'
 import { api } from './client'
-import type { ReasonRequest } from './types'
+import type { CbrKlaster, ReasonRequest } from './types'
 
 /**
  * Strategi cache (sesuai arsitektur):
@@ -66,6 +66,14 @@ export const useProvenance = (q: string, enabled: boolean) =>
   useQuery({
     queryKey: ['provenance', q],
     queryFn: () => api.provenance({ q, limit: 15 }),
+    staleTime: 10 * 60_000,
+    enabled: enabled && q.trim().length >= 3,
+  })
+
+export const useCbrSearch = (q: string, klaster: CbrKlaster | '', enabled: boolean) =>
+  useQuery({
+    queryKey: ['cbr', q, klaster],
+    queryFn: () => api.cbrSearch({ q: q.trim(), klaster, limit: 6 }),
     staleTime: 10 * 60_000,
     enabled: enabled && q.trim().length >= 3,
   })
