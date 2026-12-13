@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useProvenance } from '../api/hooks'
+import { useCbrSearch, useProvenance } from '../api/hooks'
+import type { CbrKlaster } from '../api/types'
 import { CASES, ISU_OPTIONS, PROVENANCE_DOCS, ZONE_LABEL, type Isu } from '../lib/data'
 import { LIMIT_PKP, coretaxCodes, rp } from '../lib/tax'
 import { useApp } from '../state'
@@ -347,9 +348,30 @@ const DeadlineCard = ({ day, mo, title, desc, dark }: { day: string; mo: string;
 )
 
 /* ================= STEP 4: YURISPRUDENSI CBR ================= */
+const CBR_KLASTER_OPTIONS: Array<{ value: CbrKlaster | ''; label: string }> = [
+  { value: '', label: 'Semua Klaster (284 Putusan)' },
+  { value: 'pph_badan', label: 'PPh Badan' },
+  { value: 'pph_potput', label: 'PPh PotPut (21/23/26/4(2))' },
+  { value: 'ppn', label: 'PPN & Faktur Pajak' },
+  { value: 'kup_gugatan', label: 'KUP & Gugatan' },
+  { value: 'pbb', label: 'PBB / Pajak Daerah' },
+  { value: 'kepabeanan_cukai', label: 'Kepabeanan & Cukai' },
+]
+
+const CBR_QUICK_QUERIES = [
+  'koreksi biaya promosi',
+  'pph final umkm',
+  'faktur pajak ppn',
+  'sanksi administrasi',
+]
+
 export function Step4CBR() {
-  const { profile: S, patch, assessment: a } = useApp()
+  const { profile: S, patch, assessment: a, backendOnline } = useApp()
   const myRisks = a.fired.map((r) => r.id)
+  const [cbrQ, setCbrQ] = useState('')
+  const [cbrKlaster, setCbrKlaster] = useState<CbrKlaster | ''>('')
+  const debCbrQ = useDebounced(cbrQ, 350)
+  const cbrSearch = useCbrSearch(debCbrQ, cbrKlaster, backendOnline)
 
   const scored = CASES.map((c) => {
     const typeSim = c.tipe === S.tipe ? 1 : 0
@@ -360,6 +382,9 @@ export function Step4CBR() {
     return { c, totalSim }
   }).sort((x, y) => y.totalSim - x.totalSim)
 
+  const queryReady = debCbrQ.trim().length >= 3
+  const cbrResults = cbrSearch.data?.results ?? []
+
   return (
     <section className="pt-2">
       <StepTitle
@@ -368,8 +393,131 @@ export function Step4CBR() {
         lead="Untuk situasi sengketa yang ambigu, mesin CBR mencocokkan profil entitasmu terhadap 284 putusan riil Pengadilan Pajak dan SEMA Mahkamah Agung, menampilkan ratio decidendi dan bukti kunci penentu kemenangan."
       />
 
+      {backendOnline && (
+        <Card className="mb-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-wine">
+                Pencarian 284 Putusan Pengadilan Pajak (Live Backend CBR)
+              </p>
+              <p className="text-[12px] text-muted">
+                Cari langsung dari korpus lengkap 284 putusan di backend menggunakan gabungan BM25, klaster, dan kemiripan regulasi.
+              </p>
+            </div>
+            <Pill tone="info">
+              {cbrSearch.isFetching
+                ? 'Mencari...'
+                : queryReady && cbrSearch.data
+                  ? `${cbrSearch.data.count} putusan ditemukan`
+                  : '284 putusan siap dicari'}
+            </Pill>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.5fr_1fr]">
+            <Field label="Kata Kunci Sengketa (minimal 3 karakter)" htmlFor="cbr-q">
+              <Input
+                id="cbr-q"
+                value={cbrQ}
+                onChange={(e) => setCbrQ(e.target.value)}
+                placeholder="Contoh: koreksi biaya promosi, faktur pajak, PPh 23..."
+              />
+            </Field>
+            <Field label="Filter Klaster Sengketa" htmlFor="cbr-klaster">
+              <Select
+                id="cbr-klaster"
+                value={cbrKlaster}
+                onChange={(e) => setCbrKlaster(e.target.value as CbrKlaster | '')}
+              >
+                {CBR_KLASTER_OPTIONS.map((opt) => (
+                  <option key={opt.value || 'all'} value={opt.value}>{opt.label}</option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-muted">Contoh kueri cepat:</span>
+            {CBR_QUICK_QUERIES.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setCbrQ(q)}
+                className={cn(
+                  'rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+                  cbrQ === q
+                    ? 'border-wine bg-wine text-white'
+                    : 'border-line bg-soft text-ink hover:border-wine/40',
+                )}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+
+          {cbrSearch.isError && (
+            <p className="mt-3 rounded-lg border border-gold-border bg-gold-bg px-3 py-2 text-[12px] text-gold">
+              Gagal mengambil hasil pencarian dari backend CBR. Anda tetap dapat melihat 6 putusan perwakilan di bawah.
+            </p>
+          )}
+
+          {queryReady && !cbrSearch.isFetching && !cbrSearch.isError && cbrResults.length === 0 && (
+            <p className="mt-3 rounded-lg border border-line bg-soft px-3 py-2 text-[12px] text-muted">
+              Tidak ada putusan yang cocok untuk kueri "{debCbrQ}". Coba kata kunci lain atau ubah filter klaster.
+            </p>
+          )}
+
+          {cbrResults.length > 0 && (
+            <div className="mt-4 flex flex-col gap-3">
+              {cbrResults.map((m) => (
+                <div key={m.case_id} className="rounded-xl border border-line bg-soft p-3.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-wine">
+                        {m.case_id} · {m.putusan_nomor}
+                      </p>
+                      <p className="mt-0.5 text-[14px] font-bold text-ink">
+                        {m.jenis_pajak} {m.tahun_pajak ? `(${m.tahun_pajak})` : ''} · {m.klaster}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <Pill tone="ok">{m.amar_kategori}</Pill>
+                      <Pill tone="info">Skor {(m.similarity_score * 100).toFixed(0)}%</Pill>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink">
+                    <strong className="font-semibold">Pokok Sengketa:</strong> {m.pokok_sengketa}
+                  </p>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                    <strong className="font-semibold text-ink">Pertimbangan Majelis:</strong> {m.pertimbangan_majelis}
+                  </p>
+                  {m.cited_regulations?.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {m.cited_regulations.map((reg) => (
+                        <Code key={reg}>{reg}</Code>
+                      ))}
+                    </div>
+                  )}
+                  {m.source_url && (
+                    <p className="mt-2 text-[11px]">
+                      <a
+                        href={m.source_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-wine underline"
+                      >
+                        Lihat sumber putusan →
+                      </a>
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
       <Card className="mb-5 max-w-[640px]">
-        <Field label="Fokus Isu Sengketa Pajak" htmlFor="isu">
+        <Field label="Fokus Isu Sengketa Pajak (6 Putusan Perwakilan)" htmlFor="isu">
           <Select id="isu" value={S.isu} onChange={(e) => patch({ isu: e.target.value as Isu })}>
             {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>

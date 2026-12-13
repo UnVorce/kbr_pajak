@@ -253,3 +253,20 @@ export interface ProvenanceRow {
   domain?: string
   [k: string]: unknown
 }
+
+export type CbrKlaster = 'pph_badan' | 'pph_potput' | 'kup_gugatan' | 'ppn' | 'kepabeanan_cukai' | 'pbb'
+
+export interface CbrMatch {
+  case_id: string
+  putusan_nomor: string
+  klaster: string
+  jenis_pajak: string
+  tahun_pajak?: string | number | null
+  amar_kategori: string
+  similarity_score: number
+  komponen?: { bm25: number; klaster: number; regulasi: number }
+  pokok_sengketa: string
+  pertimbangan_majelis: string
+  cited_regulations: string[]
+  source_url?: string | null
+}

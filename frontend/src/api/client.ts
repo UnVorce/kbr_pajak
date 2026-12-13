@@ -1,5 +1,5 @@
 import type {
-  HealthResponse, KbliDetail, KbliSummary, PemdaDetail, PemdaSummary,
+  CbrKlaster, CbrMatch, HealthResponse, KbliDetail, KbliSummary, PemdaDetail, PemdaSummary,
   ProvenanceRow, ReasonRequest, ReasonResponse,
 } from './types'
 
@@ -83,4 +83,8 @@ export const api = {
   },
   provenance: (p: { q?: string; document_id?: string; rule_type?: string; limit?: number }) =>
     request<{ count: number; results: ProvenanceRow[] }>(`/sparql/provenance${qs({ ...p, limit: p.limit ?? 20 })}`),
+  cbrSearch: (p: { q: string; klaster?: CbrKlaster | ''; limit?: number }) =>
+    request<{ count: number; metode?: string; results: CbrMatch[] }>(
+      `/cbr/search${qs({ q: p.q, klaster: p.klaster || undefined, limit: p.limit ?? 6 })}`,
+    ),
 }
