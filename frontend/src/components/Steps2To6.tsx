@@ -166,27 +166,56 @@ export function Step2Schemes() {
 }
 
 function SchemeCard({
-  recommended, title, desc, amount, extra, pill, foot,
+  recommended, statusLabel, statusTone = 'info', title, desc, amount, extra, pill, foot, analysis,
 }: {
-  recommended: boolean; title: string; desc: string; amount: string
-  extra?: React.ReactNode; pill: React.ReactNode; foot: string
+  recommended: boolean
+  statusLabel?: string
+  statusTone?: 'ok' | 'bad' | 'info'
+  title: string
+  desc: string
+  amount: string
+  extra?: React.ReactNode
+  pill: React.ReactNode
+  foot: string
+  analysis?: {
+    syarat: string
+    fakta: string
+    hasil: string
+    konsekuensi: string
+    risiko: string
+  }
 }) {
   return (
     <div className={cn(
       'relative flex flex-col rounded-2xl border p-6',
       recommended ? 'border-2 border-wine bg-[#faf5f8] shadow-md' : 'border-line bg-card',
     )}>
-      {recommended && (
-        <span className="mb-2 inline-block self-start rounded-full bg-wine px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-mist">
-          REKOMENDASI PALING HEMAT
-        </span>
-      )}
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        {recommended && (
+          <span className="inline-block rounded-full bg-wine px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-mist">
+            REKOMENDASI PALING HEMAT
+          </span>
+        )}
+        {statusLabel && <Pill tone={statusTone}>{statusLabel}</Pill>}
+      </div>
       <h3 className="mb-2 text-lg font-bold">{title}</h3>
       <p className="mb-2 text-[13px] text-muted">{desc}</p>
       <div className="my-2.5 text-[28px] font-extrabold tracking-tight text-wine">
         {amount} <span className="text-[13px] font-normal text-muted">/ tahun</span>
       </div>
       {extra}
+      {analysis && (
+        <details className="my-2 rounded-lg border border-line bg-white p-2.5 text-xs">
+          <summary className="cursor-pointer font-bold text-wine select-none">Lihat Hasil Analisis</summary>
+          <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-[11.5px] leading-snug text-muted">
+            <div><b className="text-ink">Persyaratan:</b> {analysis.syarat}</div>
+            <div><b className="text-ink">Fakta Pengguna:</b> {analysis.fakta}</div>
+            <div><b className="text-ink">Hasil Evaluasi:</b> {analysis.hasil}</div>
+            <div><b className="text-ink">Konsekuensi:</b> {analysis.konsekuensi}</div>
+            <div><b className="text-ink">Risiko:</b> {analysis.risiko}</div>
+          </div>
+        </details>
+      )}
       <div className="mt-auto border-t border-[#e0dbde] pt-3 text-xs">
         {pill}
         <p className="mt-1.5 text-[11px] text-muted">{foot}</p>
@@ -345,9 +374,6 @@ export function Step4CBR() {
             {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <small className="block text-xs text-muted">
-          Algoritma menghitung: <Code>Similarity = 0.3×Tipe + 0.3×Isu + 0.4×Jaccard(Risiko)</Code>
-        </small>
       </Card>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -379,6 +405,14 @@ export function Step4CBR() {
               </div>
               <p className="my-1.5 text-xs"><b>Pola Argumen Kunci:</b> {c.arg}</p>
               <p className="mt-auto pt-1 text-xs font-medium text-wine"><b>Alat Bukti Penentu:</b> {c.bukti}</p>
+              <details className="mt-2 rounded-lg border border-line bg-[#faf8f9] p-2 text-[11.5px]">
+                <summary className="cursor-pointer font-bold text-wine select-none">Mengapa Kasus Ini Relevan?</summary>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
+                  <li><b>Kesamaan Subjek:</b> {c.tipe === S.tipe ? `Sama-sama berstatus ${S.tipe}` : `Pembanding lintas subjek (${c.tipe} vs ${S.tipe})`}.</li>
+                  <li><b>Kesamaan Isu:</b> {c.isu === S.isu ? 'Sesuai dengan fokus isu sengketa yang Anda pilih.' : 'Memiliki irisan pola risiko kepatuhan yang serupa.'}</li>
+                  <li><b>Catatan:</b> Putusan terdahulu merupakan bahan pembanding dan pembelajaran, bukan jaminan hasil perkara yang sama.</li>
+                </ul>
+              </details>
             </Card>
           )
         })}
@@ -480,7 +514,7 @@ function CoretaxStep({ n, active, title, desc, children }: { n: number; active?:
 
 /* ================= STEP 6: DASAR HUKUM & SPARQL PROVENANCE ================= */
 export function Step6Provenance() {
-  const { cite, backendOnline, pemda } = useApp()
+  const { cite, backendOnline, pemda, profile: S, reasoning } = useApp()
   const [q, setQ] = useState('')
   const debQ = useDebounced(q, 350)
   const provQ = useProvenance(debQ, backendOnline)
@@ -518,43 +552,30 @@ export function Step6Provenance() {
         </div>
       </div>
 
-      {/* LIVE SPARQL QUERY KE 12.907 ATURAN RDF */}
-      {backendOnline && (
-        <Card className="mb-5">
-          <h3 className="mb-1 text-base font-bold">Pencarian SPARQL Provenance (12.907 Aturan RDF)</h3>
-          <p className="mb-3 text-xs text-muted">
-            Cari kutipan pasal langsung di graf RDF backend (<Code>GET /sparql/provenance</Code>):
-          </p>
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Ketik kata kunci pasal (minimal 3 huruf, mis. 'peredaran bruto', 'pekerjaan bebas', 'keberatan')..."
-          />
-          {provQ.isFetching && <p className="mt-2 text-xs text-muted">Menjalankan query SPARQL...</p>}
-          {provQ.data && provQ.data.results.length > 0 && (
-            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
-              {provQ.data.results.map((row, idx) => (
-                <div key={`${row.rule_id}-${idx}`} className="flex items-start justify-between gap-3 rounded-lg border border-line bg-white p-3">
-                  <div>
-                    <Code>{row.source_locator || row.document_id}</Code>
-                    <span className="ml-2 font-mono text-[11px] text-muted">{row.rule_id}</span>
-                    <p className="mt-1 line-clamp-2 text-ink">{row.source_quote}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => cite({
-                      title: `${row.document_id ?? 'Regulasi'} (${row.rule_id ?? ''})`,
-                      loc: String(row.source_locator ?? ''),
-                      text: String(row.source_quote ?? ''),
-                    })}
-                    className="shrink-0 cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist"
-                  >Lihat Pasal</button>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      )}
+      {/* JEJAK KEPUTUSAN SISTEM (REASONING TRACE) */}
+      <Card className="mb-5 border-wine bg-[#faf8f9]">
+        <h3 className="mb-2 text-base font-bold text-wine">Jejak Keputusan Sistem (Reasoning Trace)</h3>
+        <ol className="list-decimal space-y-1.5 pl-5 text-xs text-ink">
+          <li>
+            <b>Fakta Pengguna:</b> Subjek <Code>{S.tipe}</Code> · Domisili <b>{pemda.nama}</b> · Omzet/Bruto aktif yang dievaluasi.
+          </li>
+          <li>
+            <b>Konsep Ontologi Terklasifikasi:</b>{' '}
+            {reasoning.data?.inferred_classes?.length
+              ? reasoning.data.inferred_classes.map((c) => <span key={c} className="mr-1 inline-block"><Code>{c}</Code></span>)
+              : <span className="text-muted">(Hubungkan backend HermiT untuk melihat daftar kelas ontologi hasil inferensi)</span>}
+          </li>
+          <li>
+            <b>Aturan &amp; Kewajiban yang Diperiksa:</b>{' '}
+            {reasoning.data
+              ? `${reasoning.data.tarif.length} Tarif, ${reasoning.data.fasilitas.length} Fasilitas, ${reasoning.data.kewajiban.length} Kewajiban, ${reasoning.data.sanksi.length} Risiko Sanksi.`
+              : 'Evaluasi lokal aktif.'}
+          </li>
+          <li>
+            <b>Dasar Hukum:</b> Klik tombol <b>&ldquo;Lihat Pasal&rdquo;</b> pada tabel di bawah atau gunakan pencarian SPARQL untuk membuka kutipan verbatim resmi.
+          </li>
+        </ol>
+      </Card>
 
       {/* CANONICAL DOCS TABLE */}
       <Card className="overflow-x-auto">

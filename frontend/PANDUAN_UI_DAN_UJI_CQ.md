@@ -1,5 +1,7 @@
 # Panduan Lengkap Penggunaan UI & Pengujian 20 Competency Questions (CQ) — PajakKu
 
+**Versi: 1.0.0 | Update: 13 Desember 2026**
+
 Dokumen ini berisi panduan langkah demi langkah untuk menjalankan aplikasi **PajakKu**, memahami alur penggunaan antarmuka (Tahap 1 s.d. Tahap 6), serta skenario klik/input untuk membuktikan **20 Competency Questions (CQ-01 s.d. CQ-20)** langsung dari antarmuka.
 
 ---
@@ -31,12 +33,12 @@ Aplikasi terdiri dari **6 Tahap (Stepper)** yang saling terhubung secara otomati
 
 1. **Tahap 1 — Asesmen Profil, Perda, & Risiko Pemeriksaan**
    - **Kolom Kiri (Form Input):**
-     - Pilih **Bentuk Subjek Pajak** (`Orang Pribadi` atau `Badan Usaha`).
-     - Pilih **Wilayah Domisili / Pemda** (390 Pemda / 524 Perda; khusus DKI Jakarta dan Kab/Kota yang berwenang memungut PBB-P2 dan memiliki Zona NPPN).
+     - Pilih **Bentuk Subjek Pajak** melalui kartu pilihan (**Orang Pribadi** atau **Badan Usaha**).
+     - Pilih **Wilayah Domisili / Tempat Tinggal** (DKI Jakarta dan Kab/Kota yang berwenang memungut PBB-P2 dan memiliki Zona NPPN).
      - Isi **Pekerjaan Utama** (untuk OP) atau **Bentuk & Bidang Usaha** (untuk Badan), beserta gaji/omzetnya.
-     - *(Opsional)* Untuk OP, aktifkan **Penghasilan Tambahan** jika memiliki lebih dari 1 pekerjaan/usaha (bisa klik `+ Tambah Pekerjaan / Usaha Lain`).
-     - *(Opsional)* Centang **Memiliki Objek Properti** untuk menghitung PBB-P2 daerah.
-     - *(Opsional)* Buka accordion **Opsi Lanjutan** untuk mengisi skenario khusus (Investasi Tax Holiday/Allowance, PPh 23, PPh Final 4(2), PPN, PKB, dan Spa MK).
+     - *(Opsional)* Untuk OP, aktifkan **Penghasilan Tambahan** jika memiliki lebih dari 1 pekerjaan/usaha (bisa klik `+ Tambah Pekerjaan / Usaha Lain`, masing-masing dengan KBLI dari 1.453 KLU dan omzet sendiri).
+     - *(Opsional)* Centang **Memiliki Objek Properti** untuk menghitung PBB-P2 daerah (bisa memilih **Lokasi Wilayah Objek Pajak** berbeda dari domisili, atau mencentang *Saya belum mengetahui nilai NJOP*).
+     - *(Opsional)* Buka accordion **Kondisi Perpajakan Tambahan** untuk menguji skenario khusus (Investasi Tax Holiday/Allowance, PPh 23, PPh Final 4(2), PPN, PKB, dan Spa MK).
      - Centang **Indikator Kepatuhan & Risiko Fiskal** jika sedang mengalami keterlambatan/sengketa pajak.
    - **Kolom Kanan (Output Penalaran):**
      - Menampilkan **Status Kepatuhan & Risiko Fiskal** (`Tertib & Patuh`, `Risiko Ringan`, `Risiko Sedang`, `Risiko Tinggi`), **Denda Administratif Tetap KUP**, **Ringkasan Penetapan Tarif/Fasilitas/Kewajiban/Sanksi** dari HermiT, **Pola Risiko Terdeteksi**, **Rincian Analisis Kepatuhan**, dan **Rencana Mitigasi Risiko Terpandu**.
@@ -54,7 +56,7 @@ Aplikasi terdiri dari **6 Tahap (Stepper)** yang saling terhubung secara otomati
    - Menampilkan **Kode Akun Pajak (KAP)**, **Kode Jenis Setor (KJS)**, estimasi kurang bayar tahunan/angsuran bulanan, serta 5 langkah operasional pembayaran & pelaporan di Coretax.
 
 6. **Tahap 6 — Rantai Dasar Hukum (Provenance)**
-   - Menyediakan **Pencarian SPARQL Provenance** ke 12.907 aturan RDF dan tabel dokumen regulasi kanonik + Perda domisili aktif. Klik **`Lihat Pasal`** untuk melihat kutipan verbatim (*anti-halusinasi*).
+   - Menampilkan **Jejak Keputusan Sistem (Reasoning Trace)** dari fakta pengguna &rarr; kelas ontologi HermiT &rarr; aturan yang diperiksa, serta tabel dokumen regulasi kanonik + Perda domisili aktif. Klik **`Lihat Pasal`** untuk melihat kutipan verbatim resmi.
 
 ---
 
@@ -181,8 +183,8 @@ Aplikasi terdiri dari **6 Tahap (Stepper)** yang saling terhubung secara otomati
   pytest tests/test_ontology.py -k "disjointness"
   ```
 
-### **CQ-20: Audit Provenance SPARQL (12.907 Aturan)**
+### **CQ-20: Audit Provenance & Reasoning Trace**
 - **Langkah di Tahap 6:**
   1. Klik tab/langkah **6. Dasar Hukum**.
-  2. Ketik kata kunci di kotak **Pencarian SPARQL Provenance** (misal: `60%` atau `pekerjaan bebas`).
-  3. Klik **`Lihat Pasal`** pada hasil pencarian atau pada tabel regulasi/Perda &rarr; modal menampilkan `source_locator` dan kutipan verbatim resmi.
+  2. Periksa kartu **Jejak Keputusan Sistem (Reasoning Trace)** untuk melihat alur dari fakta pengguna &rarr; kelas ontologi HermiT &rarr; aturan yang diperiksa.
+  3. Klik **`Lihat Pasal`** pada tabel regulasi nasional atau **Perda Domisili Aktif** &rarr; modal menampilkan `source_locator` dan kutipan verbatim resmi.

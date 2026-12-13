@@ -75,6 +75,8 @@ export interface Profile {
   kapasitasCC?: number
   isMilikPribadi?: boolean
   jenisSpa?: 'none' | 'kesehatan' | 'hiburan'
+  lokasiObjekPemdaId?: string
+  belumTahuNJOP?: boolean
 }
 
 export function defaultProfile(role: Tipe = 'OP'): Profile {
