@@ -806,10 +806,25 @@ export function Step1Assessment() {
           </div>
 
           {/* HASIL KLASIFIKASI HUKUM PAJAK (OTOMATIS DARI BACKEND BILA TERHUBUNG) */}
+          {reasoning.isFetching && !reasoning.data && (
+            <Card className="border-wine/40 bg-[#faf8f9]">
+              <p className="text-xs font-semibold text-wine">
+                Menjalankan penalaran ontologi HermiT + SWRL&hellip;
+              </p>
+            </Card>
+          )}
+          {reasoning.isError && (
+            <Card className="border-bad-border bg-bad-bg">
+              <p className="text-xs font-semibold text-bad-text">
+                Gagal memuat hasil reasoning backend: {reasoning.error instanceof Error ? reasoning.error.message : 'Timeout / error server'}
+              </p>
+            </Card>
+          )}
           {reasoning.data && (
             <Card className="border-wine bg-[#faf8f9]">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <b className="text-sm text-wine">Ringkasan Penetapan Tarif, Fasilitas, &amp; Kewajiban Pajak</b>
+                {reasoning.isFetching && <span className="text-[11px] font-semibold text-muted">Memperbarui via HermiT&hellip;</span>}
               </div>
               <div className="space-y-2.5 text-xs">
                 <ConceptGroup title="Ketentuan Tarif Pajak" tone="neutral" items={reasoning.data.tarif} onCite={cite} />

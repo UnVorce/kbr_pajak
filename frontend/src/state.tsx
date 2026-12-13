@@ -127,7 +127,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => buildReasonRequest('Simulasi_001', profile, pemda, schemes),
     [profile, pemda, schemes],
   )
-  const debouncedReq = useDebounced(reasonRequest, 450)
+  const debouncedReq = useDebounced(reasonRequest, 1500)
   const reasoning = useReasoning(backendOnline ? debouncedReq : null)
 
   const cite = useCallback((arg: string | CiteData) => {
