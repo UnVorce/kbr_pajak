@@ -72,7 +72,7 @@ def build_rules(doc: dict) -> List[dict]:
             "prohibition": ["Pengeluaran berupa suap, gratifikasi, dan/atau pemberian lain bukan biaya yang dapat mengurangi penghasilan bruto."],
             "quote": _quote(t1, "Pengeluaran berupa suap, gratifikasi,", "pengurang penghasilan bruto."),
             "notes": "Pasal 20A baru: suap/gratifikasi bukan biaya (dasar RP-07).",
-            "domain": "Domain_A2_PPhBadan",
+            "domain": "A2_PPH_BADAN",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -90,7 +90,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "dalam 1 (satu) Tahun Pajak.",
             ),
             "notes": "Pasal 57(1): WP PPh final = OP; badan perseroan perorangan & koperasi.",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -103,7 +103,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "untuk Wajib Pajak badan;",
             ),
             "notes": "Pasal 57(2)a: memilih tarif umum.",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -116,7 +116,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "Pasal 56 ayat (4);",
             ),
             "notes": "Pasal 57(2)b: PT Perorangan jasa keahlian khusus (dasar RP-02/RP-05).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -129,7 +129,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "Khusus beserta perubahan atau penggantinya;",
             ),
             "notes": "Pasal 57(2)c: penerima fasilitas lain.",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -138,7 +138,7 @@ def build_rules(doc: dict) -> List[dict]:
             "exception": ["Bentuk usaha tetap tidak termasuk WP PPh final 0,5%."],
             "quote": _quote(t1, "d. Wajib Pajak bentuk usaha tetap;", "d. Wajib Pajak bentuk usaha tetap;"),
             "notes": "Pasal 57(2)d: BUT dikecualikan.",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -151,7 +151,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "dalam 1 (satu) Tahun Pajak;",
             ),
             "notes": "Pasal 57(2)e: ambang gabungan OP + PT Perorangan (dasar RP-05).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -170,7 +170,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "terdaftar.",
             ),
             "notes": "Pasal 57(2)f: batas 4 Tahun Pajak koperasi (dasar RP-04).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -184,7 +184,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "berdasarkan Peraturan Pemerintah ini,",
             ),
             "notes": "Pasal 57(4): konsekuensi tahun berikutnya (dasar RP-04/RP-05).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/II",
@@ -198,7 +198,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "Tahun Pajak 2026; atau",
             ),
             "notes": "Pasal II huruf a butir 1: peralihan OP (2024 -> 2025-2026).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/II",
@@ -212,7 +212,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "untuk Tahun Pajak2026,",
             ),
             "notes": "Pasal II huruf a butir 2: peralihan OP & PT Perorangan (2025 -> 2026).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/II",
@@ -226,7 +226,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "Tahun Pajak 2029 sepanjang",
             ),
             "notes": "Pasal II huruf b: peralihan koperasi (2025-2029).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/II",
@@ -240,7 +240,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "sampai dengan akhir Tahun Pajak2026;",
             ),
             "notes": "Pasal II huruf f: batas akhir peralihan 2026.",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
         {
             "locator": "PP-2026-20#BT/I",
@@ -258,7 +258,7 @@ def build_rules(doc: dict) -> List[dict]:
                 "didirikan oleh suami dan istri.",
             ),
             "notes": "Pasal 58(2)-(3): penggabungan omzet suami-istri & PT Perorangan (dasar RP-06).",
-            "domain": "Domain_PPh_Final_Sektor",
+            "domain": "PPH_FINAL_SEKTOR",
         },
     ]
 

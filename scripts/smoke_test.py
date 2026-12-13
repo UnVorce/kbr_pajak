@@ -92,9 +92,9 @@ def run(base_url: str, in_process: bool) -> int:
     h = client.get("/api/health").json()
     c.check("health.status", h.get("status"), "ok")
     c.check("health.api_version", h.get("api_version"), "2.0.0")
-    c.check("health.swrl_rules", h.get("swrl_rules"), 97)
-    c.check("health.reasoning_classes", h.get("reasoning_classes"), 157)
-    c.check("health.reasoning_individuals", h.get("reasoning_individuals"), 446)
+    c.check("health.swrl_rules", h.get("swrl_rules"), 569)
+    c.check("health.reasoning_classes", h.get("reasoning_classes"), 271)
+    c.check("health.reasoning_individuals", h.get("reasoning_individuals"), 758)
     c.check("health.ptkp_tiers", h.get("ptkp_tiers"), 8)
     c.check("health.regions", h.get("regions"), 390)
     c.check("health.full_rules_exported", h.get("full_rules_exported"), 12921)
@@ -271,6 +271,34 @@ def run(base_url: str, in_process: bool) -> int:
     c.check("G.ter_A", peg["estimasi_pajak"]["ter_bulanan"]["kategori"], "A")
     c.check("G.formulir_null", spt["formulir_spt"], None)
     c.check("G.status_formulir", spt["status_formulir"], "PERLU_VERIFIKASI")
+
+    # 12. Katalog & cakupan 6 domain baru (PPnBM, Koreksi Fiskal, PBB-P3L, HKPD, KUP Bunga, RP-07/08)
+    cat_api = client.get("/api/catalog").json()
+    c.check("catalog.count", cat_api["count"], 201)
+    dom = _post(client, "/api/reason", {
+        "wp_id": "SMOKE_H_6DOMAIN", "wp_kind": "PT",
+        "has_omzet_tahunan": 80_000_000_000.0,
+        "laba_komersial": 10_000_000_000.0,
+        "is_terdaftar_pkp": True,
+        "biaya_suap_gratifikasi_idr": 100_000_000.0,
+        "is_terlambat_lapor_spt": True,
+        "bulan_terlambat_spt": 3.0,
+        "transaksi_ppn": [{"jenis": "MEWAH", "nilai": 1_000_000_000.0, "tarif_ppnbm_persen": 40.0}],
+        "koreksi_fiskal": [{"jenis": "SUAP", "nilai": 100_000_000.0}],
+        "objek_pbb": [{"jenis": "P3L", "sektor": "MINERBA", "njop": 1_008_000_000.0}],
+        "kendaraan": [{"njkb": 300_000_000.0, "bobot": 1.0, "tarif_pkb_persen": 1.0, "tarif_opsen_persen": 66.0}],
+        "sanksi_kup": [{"pasal": "13_2B", "pokok_kurang_bayar": 100_000_000.0, "bulan_terlambat": 12.0}],
+    })
+    dr = dom["estimasi_pajak"]["rincian"]
+    c.check("H.ppn_keluaran", dr["ppn_keluaran_idr"], 120_000_000.0)
+    c.check("H.ppnbm", dr["ppnbm_terutang_idr"], 400_000_000.0)
+    c.check("H.pph_badan", dr["pph_badan_idr"], 2_222_000_000.0)
+    c.check("H.pbb_p3l", dr["pbb_p3l_terutang_idr"], 2_000_000.0)
+    c.check("H.pkb_opsen", dr["pkb_dan_opsen_idr"], 4_980_000.0)
+    c.check("H.bunga_kup", dr["sanksi_bunga_kup_idr"], 21_000_000.0)
+    rp_dom = {item["pola_id"]: item for item in dom["risiko_fiskal"]}
+    c.check("H.rp07", rp_dom["RP-07"]["estimasi_dampak_idr"], 22_000_000.0)
+    c.check("H.rp08", rp_dom["RP-08"]["estimasi_dampak_idr"], 22_000_000.0)
 
     return c.summary()
 

@@ -31,8 +31,8 @@ Base path **`/api`** (alias `/api/v1`). Route root lama **dihapus**.
 | `GET` | `/api/regions` | **390 Pemda** (dari 524 Perda): zona NPPN, PBB-P2, NJOPTKP, `jumlah_perda` |
 | `GET` | `/api/kbli` & `/api/kbli/{kode}` | 1.453 KBLI SKOS (NPPN/Tax Allowance/Pionir/Padat Karya) |
 | `GET` | `/api/perda` & `/api/perda/{id}` | tarif pajak daerah + kutipan pasal |
-| `POST` | `/api/reason` | inferensi + TER + komparasi 3 skema + rekonsiliasi PPh 29 + PPh Final 4(2) + provenance |
-| `GET` | `/api/catalog` | 103 katalog → `rule_id` |
+| `POST` | `/api/reason` | inferensi Hybrid HermiT + W3C SWRL (6 domain + PP 55 + komparasi + rekonsiliasi + `RP-01..10`) + provenance |
+| `GET` | `/api/catalog` | 201 katalog → `rule_id` |
 | `GET` | `/api/scenarios` | 15 skenario bawaan |
 | `GET` | `/api/sparql/provenance` & `/api/sparql/stats` | 12.921 aturan |
 
@@ -74,7 +74,7 @@ Hasil penting:
 ## Verifikasi
 
 ```bash
-python3 scripts/smoke_test.py --in-process   # 78 cek kontrak
+python3 scripts/smoke_test.py --in-process   # 89 cek kontrak
 python3 scripts/benchmark_api.py --in-process # latensi & gate (hit <1 s, miss <10 s)
-pytest tests/test_api.py -q                  # 17 tes integrasi
+pytest tests/test_api.py -q                  # 19 tes integrasi
 ```

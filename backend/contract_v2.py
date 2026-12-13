@@ -29,7 +29,7 @@ def _load_nppn_kelompok() -> Dict[str, dict]:
 
 _NPPN_KELOMPOK = _load_nppn_kelompok()
 
-WP_KIND = Literal["OrangPribadi", "PT", "CV", "Koperasi", "Yayasan", "BadanUsahaTetap", "BUT", "Badan"]
+WP_KIND = Literal["OrangPribadi", "PT", "CV", "Koperasi", "Yayasan", "Firma", "BadanUsahaTetap", "BUT", "Badan"]
 JENIS_PEKERJAAN = Literal[
     "PEGAWAI_TETAP", "PEGAWAI_TIDAK_TETAP", "PESERTA_KEGIATAN", "PEKERJA_BEBAS", "USAHA_UMKM",
 ]
@@ -99,6 +99,173 @@ class PenghasilanFinalInput(BaseModel):
     pengalihan_tanah_bangunan: Optional[PengalihanInput] = None
     is_jasa_akomodasi_penginapan: bool = False
     is_penghasilan_dibawah_ptkp: bool = False
+
+
+class SumberPenghasilanInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jenis: Literal[
+        "GAJI", "GAJI_PENSIUN", "PEKERJAAN_BEBAS", "NPPN",
+        "USAHA_UMKM", "UMKM", "USAHA_PEMBUKUAN", "PEMBUKUAN",
+        "DIVIDEN", "DIVIDEN_MODAL", "PASIF_FINAL", "LUAR_NEGERI",
+    ]
+    bruto_tahunan: float = Field(default=0, ge=0)
+    iuran_pensiun_tahunan: float = Field(default=0, ge=0)
+    tarif_nppn_persen: float = Field(default=50.0, ge=0, le=100)
+    biaya_fiskal_tahunan: float = Field(default=0, ge=0)
+    bebas_investasi: bool = False
+    is_umkm_final: bool = True
+    neto_tahunan: float = Field(default=0, ge=0)
+
+
+class TransaksiPPNInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jenis: Literal[
+        "LOKAL", "NILAI_LAIN", "MEWAH", "EKSPOR", "KMS",
+        "BESARAN_TERTENTU", "KBL_DTP", "PMSE", "MASUKAN", "PEROLEHAN",
+    ] = "LOKAL"
+    nilai: Optional[float] = Field(default=None, ge=0)
+    harga_jual: Optional[float] = Field(default=None, ge=0)
+    tarif_ppnbm_persen: float = Field(default=0, ge=0, le=200)
+    tarif_persen: float = Field(default=1.1, ge=0, le=100)
+    tarif_dtp_persen: float = Field(default=10.0, ge=0, le=100)
+    nilai_ppn_masukan: Optional[float] = Field(default=None, ge=0)
+    faktur_lengkap: bool = True
+    berhubungan_3m: bool = True
+    bukan_sedan_station_wagon: bool = True
+    usia_faktur_bulan: int = Field(default=1, ge=0, le=120)
+    bukan_besaran_tertentu: bool = True
+
+
+class TransaksiPotputInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pasal: Literal[
+        "PPH_21_PESANGON", "PESANGON", "PPH_21_PENSIUN", "PENSIUN",
+        "PPH_22", "PPH_23", "PPH_26", "PPH_15", "FINAL_4_2",
+    ] = "FINAL_4_2"
+    jenis_objek: str = Field(default="UMUM_20", min_length=1, max_length=80)
+    bruto: float = Field(default=0, ge=0)
+    tanpa_npwp: bool = False
+    memiliki_skd_dgt: bool = False
+    tarif_p3b_persen: float = Field(default=10.0, ge=0, le=100)
+    pokok_deposito: float = Field(default=100_000_000.0, ge=0)
+
+
+class KoreksiFiskalInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jenis: Literal[
+        "SUAP", "SUAP_GRATIFIKASI", "PASAL_9", "POSITIF", "NEGATIF",
+        "PROMOSI", "PIUTANG", "NATURA", "SUMBANGAN", "DER", "VOKASI",
+    ]
+    nilai: float = Field(default=0, ge=0)
+    ada_daftar_nominatif: bool = False
+    memenuhi_syarat_pmk105: bool = False
+    nilai_deductible: float = Field(default=0, ge=0)
+    laba_fiskal_tahun_lalu: float = 0.0
+    utang_rata_rata: float = Field(default=0, ge=0)
+    modal_rata_rata: float = 0.0
+    biaya_bunga: Optional[float] = Field(default=None, ge=0)
+    disetujui: bool = True
+
+
+class AsetFiskalInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kelompok: Literal[
+        "K1", "KELOMPOK_1", "K2", "KELOMPOK_2", "K3", "KELOMPOK_3", "K4", "KELOMPOK_4",
+        "BANGUNAN_PERMANEN", "BANGUNAN_NON_PERMANEN",
+        "TB_K1", "TB_K2", "TB_K3", "TB_K4",
+    ] = "K1"
+    metode: Literal["GL", "SM"] = "GL"
+    harga_perolehan: float = Field(default=0, ge=0)
+    nilai_sisa_buku: Optional[float] = Field(default=None, ge=0)
+    bulan_pakai: int = Field(default=12, ge=1, le=12)
+    tahun_akhir: bool = False
+    penyusutan_komersial: float = Field(default=0, ge=0)
+
+
+class KompensasiKerugianInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    usia_tahun: int = Field(default=1, ge=1, le=20)
+    nilai_rugi: float = Field(default=0, ge=0)
+
+
+class KreditPajakInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pph22: float = Field(default=0, ge=0)
+    pph23: float = Field(default=0, ge=0)
+    penghasilan_ln: float = Field(default=0, ge=0)
+    pajak_dibayar_ln: float = Field(default=0, ge=0)
+    pph25: float = Field(default=0, ge=0)
+
+
+class TransferPricingInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    omzet: Optional[float] = Field(default=None, ge=0)
+    afiliasi_barang: float = Field(default=0, ge=0)
+    afiliasi_jasa: float = Field(default=0, ge=0)
+    ada_transaksi_afiliasi: Optional[bool] = None
+    afiliasi_tarif_rendah: bool = False
+    omzet_grup_konsolidasi: float = Field(default=0, ge=0)
+
+
+class PillarTwoInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    omzet_grup_eur: float = Field(default=0, ge=0)
+    globe_income_idr: float = Field(default=0, ge=0)
+    covered_taxes_idr: float = Field(default=0, ge=0)
+    sbie_idr: float = Field(default=0, ge=0)
+
+
+class ObjekPBBInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jenis: Literal["P2", "P3L"] = "P2"
+    sektor: Literal["PERKEBUNAN", "PERHUTANAN", "MIGAS", "PANAS_BUMI", "MINERBA", "LAINNYA"] = "PERKEBUNAN"
+    njop: float = Field(default=0, ge=0)
+    njoptkp: Optional[float] = Field(default=None, ge=0)
+    njkp_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    tarif_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    wilayah: Optional[str] = Field(default=None, max_length=60)
+    tarif_khusus: Optional[str] = Field(default=None, max_length=60)
+
+
+class KendaraanInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    wilayah: Optional[str] = Field(default=None, max_length=60)
+    njkb: float = Field(default=0, ge=0)
+    bobot: float = Field(default=1.0, gt=0)
+    urutan_kepemilikan: int = Field(default=1, ge=1, le=20)
+    cc: int = Field(default=1500, ge=0)
+    kepemilikan_badan: bool = False
+    tarif_pkb_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    tarif_opsen_persen: Optional[float] = Field(default=None, ge=0, le=100)
+
+
+class PropertiBPHTBInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    npop: float = Field(default=0, ge=0)
+    npoptkp: Optional[float] = Field(default=None, ge=0)
+    tarif_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    perolehan_waris_hibah: bool = False
+
+
+class PajakDaerahLainInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    jenis: Literal[
+        "BBNKB", "PBJT", "PBJT_UMUM", "PBJT_LISTRIK", "LISTRIK_INDUSTRI",
+        "PBJT_HIBURAN", "HIBURAN_KHUSUS", "REKLAME", "PAT", "MBLB", "WALET", "ROKOK",
+    ] = "PBJT"
+    dasar_nilai: float = Field(default=0, ge=0)
+    tarif_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    tarif_opsen_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    dihasilkan_sendiri: bool = False
+    spa_kesehatan_tradisional: bool = False
+
+
+class SanksiKUPInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pasal: Literal["8_5A", "9_2B", "13_2B", "13_3C", "14_5A", "19"] = "13_2B"
+    pokok_kurang_bayar: float = Field(default=0, ge=0)
+    bulan_terlambat: float = Field(default=0, ge=0)
+    suku_bunga_acuan: Optional[float] = Field(default=None, ge=0)
 
 
 class ReasonRequest(BaseModel):
@@ -205,6 +372,40 @@ class ReasonRequest(BaseModel):
     # Override NPPN (dipakai bila KBLI tidak punya tarif norma)
     persentase_nppn: Optional[float] = Field(default=None, ge=0, le=100)
 
+    # Entitas & properti tambahan untuk 6 domain lengkap SWRL
+    laba_komersial: Optional[float] = None
+    is_sektor_pph21_dtp: bool = False
+    is_ekspor_jasa_murni: bool = False
+    is_memilih_nppn: bool = False
+    is_masa_pp55_habis: bool = False
+    is_ekspor_bkp_ppn: bool = False
+    tarif_ppnbm_persen: float = Field(default=0, ge=0, le=200)
+    is_bpt_reinvested: bool = False
+    tarif_bpt_persen: Optional[float] = Field(default=None, ge=0, le=100)
+    tarif_pbb_persen_input: Optional[float] = Field(default=None, ge=0, le=100)
+    biaya_suap_gratifikasi_idr: float = Field(default=0, ge=0)
+    selisih_ekualisasi_idr: float = Field(default=0, ge=0)
+    objek_potput_belum_potong_idr: float = Field(default=0, ge=0)
+    bulan_terlambat_spt: float = Field(default=0, ge=0)
+    has_jumlah_pt_perorangan_dimiliki: int = Field(default=0, ge=0)
+    has_omzet_op_pemilik_ptp: float = Field(default=0, ge=0)
+    has_omzet_pt_perorangan_dimiliki: float = Field(default=0, ge=0)
+
+    sumber_penghasilan: Optional[List[SumberPenghasilanInput]] = None
+    transaksi_ppn: Optional[List[TransaksiPPNInput]] = None
+    transaksi_potput: Optional[List[TransaksiPotputInput]] = None
+    koreksi_fiskal: Optional[List[KoreksiFiskalInput]] = None
+    aset_fiskal: Optional[List[AsetFiskalInput]] = None
+    kompensasi_kerugian: Optional[List[KompensasiKerugianInput]] = None
+    kredit_pajak: Optional[KreditPajakInput] = None
+    transfer_pricing: Optional[TransferPricingInput] = None
+    pillar_two: Optional[PillarTwoInput] = None
+    objek_pbb: Optional[List[ObjekPBBInput]] = None
+    kendaraan: Optional[List[KendaraanInput]] = None
+    properti_bphtb: Optional[List[PropertiBPHTBInput]] = None
+    pajak_daerah_lain: Optional[List[PajakDaerahLainInput]] = None
+    sanksi_kup: Optional[List[SanksiKUPInput]] = None
+
 
 # --------------------------------------------------------------------------------------
 # Request -> internal properties (camelCase untuk engine/ontology)
@@ -234,6 +435,49 @@ def _annual_gross(p: Optional[PekerjaanInput]) -> float:
 def _biaya_jabatan(gross_annual: float) -> float:
     """Biaya jabatan 5% dari bruto, maksimum Rp6.000.000/tahun (UU PPh Pasal 21)."""
     return min(gross_annual * 0.05, 6_000_000.0)
+
+
+def _nppn_for(
+    engine,
+    pekerjaan: Optional[PekerjaanInput],
+    zona: Optional[str],
+    override: Optional[float],
+) -> dict:
+    """Lookup tarif persentase NPPN dari graf KBLI SKOS + pemetaan kelompok PER-17/PJ/2015."""
+    if pekerjaan is None or not pekerjaan.omzet_tahunan:
+        return {"status": "TIDAK_RELEVAN"}
+    if override is not None:
+        return {
+            "status": "TERSEDIA",
+            "persentase_norma": float(override),
+            "sumber_norma": "input_pengguna",
+        }
+    if not pekerjaan.kbli:
+        return {"status": "TIDAK_TERSEDIA", "alasan": "KBLI pekerjaan belum diisi."}
+    info = engine.lookup_kbli(pekerjaan.kbli)
+    if not info:
+        return {"status": "TIDAK_TERSEDIA", "alasan": f"KBLI {pekerjaan.kbli} tidak ditemukan di katalog SKOS."}
+    pct = (info.get("nppn_op") or {}).get(zona or "Daerah_Lain")
+    if pct is None:
+        mapping = _NPPN_KELOMPOK.get(str(pekerjaan.kbli).strip())
+        if mapping:
+            grup = engine.lookup_kbli(mapping["kelompok"])
+            pct_grup = ((grup or {}).get("nppn_op") or {}).get(zona or "Daerah_Lain")
+            if pct_grup is not None:
+                return {
+                    "status": "TERSEDIA",
+                    "persentase_norma": float(pct_grup),
+                    "sumber_norma": f"kelompok {mapping['kelompok']} (dipetakan dari KBLI {pekerjaan.kbli})",
+                    "catatan": mapping.get("catatan"),
+                }
+        return {
+            "status": "TIDAK_TERSEDIA",
+            "alasan": (
+                f"Lampiran NPPN tidak memuat persentase untuk KBLI {pekerjaan.kbli} "
+                f"pada zona {zona or 'Daerah_Lain'}. Isi `persentase_nppn` secara manual."
+            ),
+        }
+    return {"status": "TERSEDIA", "persentase_norma": float(pct), "sumber_norma": f"KBLI {pekerjaan.kbli} ({zona})"}
 
 
 def resolve_ptkp_status(req: ReasonRequest) -> str:
@@ -295,14 +539,53 @@ def to_internal(engine, req: ReasonRequest) -> Tuple[str, Dict[str, Any], Dict[s
         if req.wp_kind == "OrangPribadi":
             props["hasPenghasilanBrutoBulanan"] = bruto_bulanan
 
-    # PTKP & neto (dipakai untuk PKP agar klasifikasi lapisan Pasal 17 ikut aktif)
+    # PTKP & lookup NPPN (dipakai untuk materialisasi entitas ke SWRL; 0 kalkulasi di Python)
     ptkp_status = resolve_ptkp_status(req) if req.wp_kind == "OrangPribadi" else None
     ptkp_table = engine.get_ptkp_table() if req.wp_kind == "OrangPribadi" else {}
     ptkp_nominal = float((ptkp_table.get(ptkp_status or "") or {}).get("nominal") or 0.0)
 
-    neto_utama_benar, neto_utama_prd = _neto_utama(utama, req.wp_kind)
     if req.has_penghasilan_kena_pajak_tahunan is not None:
         props["hasPenghasilanKenaPajakTahunan"] = float(req.has_penghasilan_kena_pajak_tahunan)
+
+    # Flag boolean & angka untuk entitas/risiko SWRL (disiapkan sebagai input faktual, tanpa kalkulasi rumus)
+    props.update({
+        "isPKP": bool(req.is_terdaftar_pkp),
+        "isEksporJasaMurni": bool(req.is_ekspor_jasa_murni),
+        "isMemilihNPPN": bool(req.is_memilih_nppn),
+        "isMasaPP55Habis": bool(req.is_masa_pp55_habis),
+        "isStatusPHMT": bool(req.is_pisah_harta),
+        "hasOmzetPasanganIDR": float(req.omzet_pasangan or 0.0),
+        "isMembebankanSuapFlag": bool(req.is_membebankan_suap_gratifikasi),
+        "hasBiayaSuapGratifikasiIDR": float(req.biaya_suap_gratifikasi_idr or 0.0),
+        "hasBulanTerlambatSPTWP": float(req.bulan_terlambat_spt or 0.0),
+        "isSelisihEkualisasiFlag": bool(req.has_selisih_ekualisasi),
+        "hasSelisihEkualisasiIDR": float(req.selisih_ekualisasi_idr or 0.0),
+        "isTidakMemotongPotputFlag": bool(req.is_tidak_memotong_pph_pihak_ketiga),
+        "hasObjekPotputBelumPotongIDR": float(req.objek_potput_belum_potong_idr or 0.0),
+        "hasJumlahPTPeroranganDimiliki": int(req.has_jumlah_pt_perorangan_dimiliki or 0),
+        "isPekerjaanBebasFlag": any(
+            p.jenis == "PEKERJA_BEBAS" for p in (utama, sekunder) if p is not None
+        ) or bool(req.wp_kind == "PT" and req.memiliki_keahlian_khusus),
+    })
+    if req.omzet_gabungan_grup is not None:
+        props["hasOmzetGrupOPPTP"] = float(req.omzet_gabungan_grup)
+    if req.wp_kind == "OrangPribadi":
+        props["isSektorPPh21DTP"] = bool(req.is_sektor_pph21_dtp)
+    else:
+        if req.laba_komersial is not None:
+            props["hasLabaKomersial"] = float(req.laba_komersial)
+        elif req.koreksi_fiskal or req.aset_fiskal or req.kompensasi_kerugian:
+            props["hasLabaKomersial"] = 0.0
+        if req.wp_kind in ("BUT", "BadanUsahaTetap"):
+            props["isBPTReinvested"] = bool(req.is_bpt_reinvested)
+            if req.tarif_bpt_persen is not None:
+                props["hasTarifBPTPersen"] = float(req.tarif_bpt_persen)
+    if req.is_ekspor_bkp_ppn:
+        props["isEksporBKP_PPN"] = True
+    if req.tarif_ppnbm_persen:
+        props["hasTarifPPnBMPersen"] = float(req.tarif_ppnbm_persen)
+    if req.tarif_pbb_persen_input is not None:
+        props["hasTarifPBBP2Input"] = float(req.tarif_pbb_persen_input)
 
     # Bendera & angka umum (dipisah per domain properti agar tidak melanggar disjointness OWL)
     props.update({
@@ -402,257 +685,341 @@ def to_internal(engine, req: ReasonRequest) -> Tuple[str, Dict[str, Any], Dict[s
         if finals:
             props["memilikiPenghasilanFinal"] = finals
 
+    nppn_lookup = _nppn_for(engine, sekunder, zona_internal, req.persentase_nppn)
+    entities: Dict[str, Any] = {}
+
+    if req.sumber_penghasilan:
+        entities["sumber_penghasilan"] = [s.model_dump() for s in req.sumber_penghasilan]
+    elif (
+        req.wp_kind == "OrangPribadi"
+        and utama is not None
+        and utama.jenis == "PEKERJA_BEBAS"
+        and sekunder is None
+        and not req.is_umkm_pp55
+        and req.is_pemberitahuan_nppn_tepat_waktu
+    ):
+        u_nppn = _nppn_for(engine, utama, zona_internal, req.persentase_nppn)
+        if u_nppn.get("status") == "TERSEDIA" and float(utama.omzet_tahunan or 0.0) > 0:
+            entities["sumber_penghasilan"] = [{
+                "jenis": "PEKERJAAN_BEBAS",
+                "bruto_tahunan": float(utama.omzet_tahunan or 0.0),
+                "tarif_nppn_persen": float(u_nppn["persentase_norma"]),
+            }]
+
+    if sekunder is not None:
+        if req.wp_kind == "OrangPribadi":
+            jenis_pp55 = "OP"
+        elif req.wp_kind == "PT":
+            jenis_pp55 = "PT_Perorangan" if req.is_perseroan_perorangan else "PT_Biasa"
+        elif req.wp_kind in ("BUT", "BadanUsahaTetap"):
+            jenis_pp55 = "BUT"
+        elif req.wp_kind == "Badan":
+            jenis_pp55 = "PT_Biasa"
+        else:
+            jenis_pp55 = req.wp_kind
+
+        omz_sek = float(sekunder.omzet_tahunan or 0.0)
+        entities["pp55"] = {
+            "jenis_wp": jenis_pp55,
+            "status_kawin": "PH_MT" if req.is_pisah_harta else "KK",
+            "omzet_wp": omz_sek,
+            "omzet_pasangan": float(req.omzet_pasangan or 0.0),
+            "omzet_pt_perorangan": float(req.has_omzet_pt_perorangan_dimiliki or 0.0),
+            "omzet_op_pemilik": float(req.has_omzet_op_pemilik_ptp or 0.0),
+            "omzet_gabungan_explicit": float(req.omzet_gabungan_grup) if req.omzet_gabungan_grup is not None else None,
+            "tahun_pajak": int(req.tahun_pajak),
+            "tahun_mulai_pp55": req.tahun_mulai_pp55,
+            "tahun_terdaftar": req.tahun_terdaftar,
+            "use_no_default_end": True,
+            "is_bukan_usaha": sekunder.jenis not in ("USAHA_UMKM", "PEKERJA_BEBAS"),
+            "is_pekerjaan_bebas_sekunder": sekunder.jenis == "PEKERJA_BEBAS",
+            "memilih_tarif_umum": bool(req.is_memilih_tarif_umum),
+            "pt_perorangan_jasa_khusus": bool(req.wp_kind == "PT" and req.is_perseroan_perorangan and req.memiliki_keahlian_khusus),
+            "fasilitas_lain": bool(req.menerima_fasilitas_lain),
+        }
+
+        if sekunder.jenis in ("USAHA_UMKM", "PEKERJA_BEBAS"):
+            biaya_sek = float(sekunder.hpp_tahunan or 0.0) + float(sekunder.biaya_operasional_tahunan or 0.0)
+            entities["komparasi"] = [
+                {
+                    "skema": "PP55",
+                    "is_badan": False,
+                    "bebas_500jt": False,
+                    "omzet": omz_sek,
+                    "ptkp": 0.0,
+                },
+                {
+                    "skema": "NPPN",
+                    "is_badan": False,
+                    "tersedia": nppn_lookup.get("status") == "TERSEDIA",
+                    "omzet": omz_sek,
+                    "tarif_nppn_persen": float(nppn_lookup.get("persentase_norma") or 0.0),
+                    "neto_lain": 0.0,
+                    "ptkp": 0.0,
+                },
+                {
+                    "skema": "PEMBUKUAN",
+                    "is_badan": False,
+                    "tersedia": True,
+                    "omzet": omz_sek,
+                    "biaya_usaha": biaya_sek,
+                    "neto_lain": 0.0,
+                    "ptkp": 0.0,
+                },
+            ]
+
+    if req.wp_kind == "OrangPribadi":
+        is_emp = _is_employee(utama)
+        bruto_u = _annual_gross(utama) if is_emp else float((utama.omzet_tahunan or 0.0) if utama else 0.0)
+        biaya_u = 0.0 if (is_emp or utama is None) else float((utama.hpp_tahunan or 0.0) + (utama.biaya_operasional_tahunan or 0.0))
+        ambil_sek_wp = bool(sekunder is not None and "komparasi" in entities)
+        entities["rekonsiliasi"] = [
+            {
+                "mode": "benar",
+                "dari_input_neto": True,
+                "utama_pegawai": is_emp,
+                "tanpa_biaya_jabatan": False,
+                "bruto_utama": bruto_u,
+                "biaya_utama": biaya_u,
+                "ambil_neto_sekunder_dari_wp": ambil_sek_wp,
+                "neto_sekunder": 0.0,
+                "ptkp": ptkp_nominal,
+                "kredit_pph21": float(req.kredit_pajak_1721a1 or 0.0),
+            },
+            {
+                "mode": "prd",
+                "dari_input_neto": True,
+                "utama_pegawai": is_emp,
+                "tanpa_biaya_jabatan": True,
+                "bruto_utama": bruto_u,
+                "biaya_utama": biaya_u,
+                "ambil_neto_sekunder_dari_wp": ambil_sek_wp,
+                "neto_sekunder": 0.0,
+                "ptkp": ptkp_nominal,
+                "kredit_pph21": float(req.kredit_pajak_1721a1 or 0.0),
+            },
+        ]
+
+    # Teruskan entitas 6 domain baru bila diberikan oleh payload
+    for key, val in (
+        ("transaksi_ppn", req.transaksi_ppn),
+        ("transaksi_potput", req.transaksi_potput),
+        ("koreksi_fiskal", req.koreksi_fiskal),
+        ("aset_fiskal", req.aset_fiskal),
+        ("kompensasi_kerugian", req.kompensasi_kerugian),
+        ("objek_pbb", req.objek_pbb),
+        ("kendaraan", req.kendaraan),
+        ("properti_bphtb", req.properti_bphtb),
+        ("pajak_daerah_lain", req.pajak_daerah_lain),
+        ("sanksi_kup", req.sanksi_kup),
+    ):
+        if val:
+            dumped = []
+            for item in val:
+                d = item.model_dump(exclude_none=True)
+                if key == "transaksi_ppn" and d.get("nilai") is None and d.get("harga_jual") is None:
+                    d["nilai"] = 0.0
+                dumped.append(d)
+            entities[key] = dumped
+
+    for key, val in (
+        ("kredit_pajak", req.kredit_pajak),
+        ("transfer_pricing", req.transfer_pricing),
+        ("pillar_two", req.pillar_two),
+    ):
+        if val is not None:
+            entities[key] = val.model_dump(exclude_none=True)
+
     ctx = {
         "ptkp_status": ptkp_status,
         "ptkp_nominal": ptkp_nominal,
-        "neto_utama_benar": neto_utama_benar,
-        "neto_utama_prd": neto_utama_prd,
         "omzet_bisnis": omzet_bisnis,
         "utama": utama,
         "sekunder": sekunder,
         "zona_nppn": zona_internal,
+        "nppn_lookup": nppn_lookup,
         "gaji_bruto_bulanan": float(bruto_bulanan) if bruto_bulanan else None,
+        "entities": entities,
     }
-
-    # Estimasi awal dipakai untuk mengaktifkan klasifikasi lapisan Pasal 17 di ontologi.
-    pp55 = _pp55_eligibility(req, sekunder)
-    komparasi = _komparasi(engine, req, sekunder, zona_internal, pp55)
-    ctx["pp55"] = pp55
-    ctx["komparasi"] = komparasi
-    rekonsiliasi = _rekonsiliasi(engine, req, ctx, komparasi, mode="benar")
-    ctx["rekonsiliasi"] = rekonsiliasi
-    ctx["rekonsiliasi_prd"] = _rekonsiliasi(engine, req, ctx, komparasi, mode="prd")
-    if (
-        rekonsiliasi is not None
-        and req.has_penghasilan_kena_pajak_tahunan is None
-        and rekonsiliasi["penghasilan_kena_pajak_pkp"] > 0
-    ):
-        props["hasPenghasilanKenaPajakTahunan"] = rekonsiliasi["penghasilan_kena_pajak_pkp"]
 
     return req.wp_kind, props, ctx
 
 
-def _neto_utama(p: Optional[PekerjaanInput], wp_kind: str) -> Tuple[float, float]:
-    """(neto mode benar, neto mode PRD) untuk penghasilan utama."""
-    if p is None:
-        return 0.0, 0.0
-    if _is_employee(p):
-        gross = _annual_gross(p)
-        return max(0.0, gross - _biaya_jabatan(gross)), gross
-    omzet = float(p.omzet_tahunan or 0.0)
-    neto = max(0.0, omzet - float(p.hpp_tahunan or 0.0) - float(p.biaya_operasional_tahunan or 0.0))
-    return neto, neto
-
-
 # --------------------------------------------------------------------------------------
-# Perhitungan komparasi 3 skema & rekonsiliasi
+# Penyajian hasil PP 55, Komparasi 3 Skema & Rekonsiliasi dari output SWRL (0 math Python)
 # --------------------------------------------------------------------------------------
-_PP55_LIMIT = {"OrangPribadi": 7, "CV": 4, "Firma": 4, "Koperasi": 4, "PT": 3, "BadanUsahaTetap": 0, "Badan": 4}
-
 _PP55_REFS_PATH = Path(__file__).with_name("pp55_rules.json")
 _PP55_REFS: Dict[str, Any] = (
     json.loads(_PP55_REFS_PATH.read_text(encoding="utf-8")) if _PP55_REFS_PATH.exists() else {}
 )
 
 
-def _pp55_eligibility(req: ReasonRequest, sekunder: Optional[PekerjaanInput]) -> dict:
-    """Kelayakan PPh Final 0,5% menurut PP 55/2022 jo. PP 20/2026 (Pasal 57 & peralihan).
-
-    Semua batas diambil dari `backend/pp55_rules.json` (hasil kurasi X-1),
-    bukan konstanta yang dikarang di kode.
-    """
-    p = sekunder
+def _format_pp55_from_swrl(req: ReasonRequest, sekunder: Optional[PekerjaanInput], swrl_pp55: Optional[dict]) -> dict:
+    """Bangun struktur `pp55` & dasar hukum dari kode putusan SWRL (`EvaluasiPP55`)."""
     refs = _PP55_REFS
-    dasar = [refs["pasal_57_1"]] if refs.get("pasal_57_1") else []
-
-    if p is None:
-        return {"status": "TIDAK_RELEVAN", "alasan": "Tidak ada penghasilan sekunder dari usaha.", "dasar_hukum": []}
-    if p.jenis == "PEKERJA_BEBAS":
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": "Pasal 56(3)a PP 55/2022: penghasilan pekerjaan bebas dikecualikan dari PPh Final 0,5%.",
-            "dasar_hukum": [refs["pasal_57_2b"]] if refs.get("pasal_57_2b") else [],
-        }
-    if p.jenis != "USAHA_UMKM":
-        return {"status": "TIDAK_RELEVAN", "alasan": "Bukan penghasilan usaha.", "dasar_hukum": []}
-
-    if req.wp_kind in ("BadanUsahaTetap", "BUT"):
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": "Pasal 57(2)d PP 55/2022 jo. PP 20/2026: bentuk usaha tetap dikecualikan.",
-            "dasar_hukum": [refs["pasal_57_2d"]] if refs.get("pasal_57_2d") else [],
-        }
-    if req.is_memilih_tarif_umum:
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": "Pasal 57(2)a: Wajib Pajak memilih dikenai tarif umum Pasal 17.",
-            "dasar_hukum": [refs["pasal_57_2a"]] if refs.get("pasal_57_2a") else [],
-        }
-    if req.menerima_fasilitas_lain:
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": "Pasal 57(2)c: menerima fasilitas PPh lain (Pasal 31A / PP 94/2010 / KEK).",
-            "dasar_hukum": [refs["pasal_57_2c"]] if refs.get("pasal_57_2c") else [],
-        }
-    if req.wp_kind == "PT" and req.is_perseroan_perorangan and req.memiliki_keahlian_khusus:
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": "Pasal 57(2)b: perseroan perorangan milik OP dengan keahlian khusus (jasa sejenis pekerjaan bebas).",
-            "dasar_hukum": [refs["pasal_57_2b"]] if refs.get("pasal_57_2b") else [],
-        }
-
-    batas = float(refs.get("omzet_batas_idr") or 4_800_000_000)
-    omzet = float(p.omzet_tahunan or 0.0)
-    if omzet > batas:
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": f"Peredaran bruto Rp{omzet:,.0f} melebihi batas Rp{batas:,.0f} (Pasal 57(1)).",
-            "dasar_hukum": dasar,
-        }
-    gabungan = float(req.omzet_gabungan_grup) if req.omzet_gabungan_grup is not None else None
-    if gabungan is not None and gabungan > batas:
-        return {
-            "status": "DISKUALIFIKASI",
-            "alasan": (
-                "Pasal 57(2)e: omzet gabungan Wajib Pajak orang pribadi beserta seluruh perseroan perorangan "
-                f"miliknya Rp{gabungan:,.0f} melebihi Rp{batas:,.0f}."
-            ),
-            "dasar_hukum": [refs["pasal_57_2e"]] if refs.get("pasal_57_2e") else [],
-        }
-
-    # Koperasi: batas 4 Tahun Pajak sejak tahun terdaftar (Pasal 57(2)f)
-    if req.wp_kind == "Koperasi" and req.tahun_terdaftar is not None:
-        batas_tahun = int(refs.get("koperasi_batas_tahun") or 4)
-        if req.tahun_pajak - req.tahun_terdaftar >= batas_tahun:
-            return {
-                "status": "DISKUALIFIKASI",
-                "alasan": (
-                    f"Pasal 57(2)f: koperasi telah melewati {batas_tahun} Tahun Pajak sejak Tahun Pajak terdaftar "
-                    f"({req.tahun_terdaftar})."
-                ),
-                "dasar_hukum": [refs["pasal_57_2f"]] if refs.get("pasal_57_2f") else [],
-            }
-
-    # Bentuk badan lama (CV/Firma/PT non-perorangan) hanya lewat masa peralihan
-    if req.wp_kind not in ("OrangPribadi", "Koperasi") and not (
-        req.wp_kind == "PT" and req.is_perseroan_perorangan
-    ):
-        if req.tahun_mulai_pp55 is None:
-            return {
-                "status": "DISKUALIFIKASI",
-                "alasan": (
-                    "Pasal 57(1) hanya mencakup OP, perseroan perorangan, dan koperasi. Bentuk badan ini hanya dapat "
-                    "melanjutkan masa peralihan bila jangka waktu lama belum berakhir — isi `tahun_mulai_pp55`."
-                ),
-                "dasar_hukum": dasar,
-            }
-        lama = 4 if req.wp_kind in ("CV", "Firma") else 3
-        selesai = req.tahun_mulai_pp55 + lama
-        if req.tahun_pajak > selesai:
-            return {
-                "status": "DISKUALIFIKASI",
-                "alasan": f"Masa peralihan berakhir pada Tahun Pajak {selesai}; Tahun Pajak {req.tahun_pajak} dikenai tarif umum.",
-                "dasar_hukum": [refs["pasal_57_4"]] if refs.get("pasal_57_4") else dasar,
-            }
-        return {
-            "status": "LAYAK",
-            "alasan": f"Masih dalam masa peralihan PP 55/2022 (berakhir Tahun Pajak {selesai}).",
-            "dasar_hukum": dasar,
-        }
-
-    # OP: peralihan bila masa lama berakhir 2024/2025 (Pasal II)
-    if req.wp_kind == "OrangPribadi" and req.tahun_mulai_pp55 is not None:
-        selesai = req.tahun_mulai_pp55 + 7
-        if selesai in (2024, 2025) and req.tahun_pajak in (2025, 2026):
-            return {
-                "status": "LAYAK",
-                "alasan": f"Pasal II PP 20/2026: masa final lama berakhir {selesai}, diperpanjang untuk Tahun Pajak 2025–2026.",
-                "dasar_hukum": [refs["peralihan_a1"]] if refs.get("peralihan_a1") else dasar,
-            }
-        if selesai < req.tahun_pajak and req.tahun_pajak > 2026:
-            return {
-                "status": "PERLU_VERIFIKASI",
-                "alasan": (
-                    f"Masa final lama berakhir {selesai}. Pasal 59 PP 55/2022 dihapus oleh PP 20/2026; "
-                    "batas waktu baru tidak lagi diatur eksplisit — verifikasi dengan KPP."
-                ),
-                "dasar_hukum": dasar,
-            }
-
-    if req.tahun_mulai_pp55 is None:
-        return {
-            "status": "LAYAK",
-            "alasan": "Memenuhi syarat omzet; masa berlaku tidak lagi dibatasi eksplisit (Pasal 59 dihapus oleh PP 20/2026).",
-            "dasar_hukum": dasar,
-            "catatan": "Isi tahun_mulai_pp55 bila ingin menguji masa peralihan 2024/2025.",
-        }
-    return {"status": "LAYAK", "alasan": "Memenuhi syarat omzet dan tidak termasuk pengecualian Pasal 57(2).", "dasar_hukum": dasar}
-
-
-def _nppn_for(engine, sekunder: Optional[PekerjaanInput], zona: Optional[str], override: Optional[float]) -> dict:
-    if sekunder is None or not sekunder.omzet_tahunan:
-        return {"status": "TIDAK_RELEVAN"}
-    if override is not None:
-        return {
-            "status": "TERSEDIA",
-            "persentase_norma": float(override),
-            "sumber_norma": "input_pengguna",
-        }
-    if not sekunder.kbli:
-        return {"status": "TIDAK_TERSEDIA", "alasan": "KBLI pekerjaan sekunder belum diisi."}
-    info = engine.lookup_kbli(sekunder.kbli)
-    if not info:
-        return {"status": "TIDAK_TERSEDIA", "alasan": f"KBLI {sekunder.kbli} tidak ditemukan di katalog SKOS."}
-    pct = (info.get("nppn_op") or {}).get(zona or "Daerah_Lain")
-    if pct is None:
-        mapping = _NPPN_KELOMPOK.get(str(sekunder.kbli).strip())
-        if mapping:
-            grup = engine.lookup_kbli(mapping["kelompok"])
-            pct_grup = ((grup or {}).get("nppn_op") or {}).get(zona or "Daerah_Lain")
-            if pct_grup is not None:
-                return {
-                    "status": "TERSEDIA",
-                    "persentase_norma": float(pct_grup),
-                    "sumber_norma": f"kelompok {mapping['kelompok']} (dipetakan dari KBLI {sekunder.kbli})",
-                    "catatan": mapping.get("catatan"),
-                }
-        return {
-            "status": "TIDAK_TERSEDIA",
-            "alasan": (
-                f"Lampiran NPPN tidak memuat persentase untuk KBLI {sekunder.kbli} "
-                f"pada zona {zona or 'Daerah_Lain'}. Isi `persentase_nppn` secara manual."
-            ),
-        }
-    return {"status": "TERSEDIA", "persentase_norma": float(pct), "sumber_norma": f"KBLI {sekunder.kbli} ({zona})"}
-
-
-def _komparasi(engine, req: ReasonRequest, sekunder: Optional[PekerjaanInput], zona: Optional[str], pp55: dict) -> dict:
+    dasar_umum = [refs["pasal_57_1"]] if refs.get("pasal_57_1") else []
     if sekunder is None:
+        return {"status": "TIDAK_RELEVAN", "alasan": "Tidak ada penghasilan sekunder dari usaha.", "dasar_hukum": []}
+    if not swrl_pp55:
+        return {"status": "TIDAK_RELEVAN", "alasan": "Evaluasi PP 55 tidak dijalankan.", "dasar_hukum": []}
+
+    kode = str(swrl_pp55.get("alasan_kode") or "")
+    status = str(swrl_pp55.get("status_kode") or ("LAYAK" if swrl_pp55.get("eligible") else "DISKUALIFIKASI"))
+    end_yr = swrl_pp55.get("tahun_selesai")
+    agg = float(swrl_pp55.get("omzet_agregat") or 0.0)
+    omz = float(sekunder.omzet_tahunan or 0.0)
+
+    alasan_map = {
+        "TIDAK_RELEVAN": ("Bukan penghasilan usaha.", []),
+        "PASAL_56_3A_PEKERJAAN_BEBAS": (
+            "Pasal 56(3)a PP 55/2022: penghasilan pekerjaan bebas dikecualikan dari PPh Final 0,5%.",
+            [refs["pasal_57_2b"]] if refs.get("pasal_57_2b") else [],
+        ),
+        "PASAL_57_2D_BUT": (
+            "Pasal 57(2)d PP 55/2022 jo. PP 20/2026: bentuk usaha tetap dikecualikan.",
+            [refs["pasal_57_2d"]] if refs.get("pasal_57_2d") else [],
+        ),
+        "PASAL_57_2A_MEMILIH_UMUM": (
+            "Pasal 57(2)a: Wajib Pajak memilih dikenai tarif umum Pasal 17.",
+            [refs["pasal_57_2a"]] if refs.get("pasal_57_2a") else [],
+        ),
+        "PASAL_57_2C_FASILITAS_LAIN": (
+            "Pasal 57(2)c: menerima fasilitas PPh lain (Pasal 31A / PP 94/2010 / KEK).",
+            [refs["pasal_57_2c"]] if refs.get("pasal_57_2c") else [],
+        ),
+        "PASAL_57_2B_PEKERJAAN_BEBAS": (
+            "Pasal 57(2)b: perseroan perorangan milik OP dengan keahlian khusus (jasa sejenis pekerjaan bebas).",
+            [refs["pasal_57_2b"]] if refs.get("pasal_57_2b") else [],
+        ),
+        "PASAL_57_1_OMZET_MELEBIHI_4_8M": (
+            f"Peredaran bruto Rp{omz:,.0f} melebihi batas Rp4,800,000,000 (Pasal 57(1)).",
+            dasar_umum,
+        ),
+        "PASAL_57_2E_AMBANG_4_8M": (
+            f"Pasal 57(2)e: omzet gabungan Wajib Pajak orang pribadi beserta seluruh perseroan perorangan miliknya Rp{agg:,.0f} melebihi Rp4.800.000.000.",
+            [refs["pasal_57_2e"]] if refs.get("pasal_57_2e") else [],
+        ),
+        "PASAL_57_2F_MASA_KOPERASI_HABIS": (
+            f"Pasal 57(2)f: koperasi telah melewati {int(refs.get('koperasi_batas_tahun') or 4)} Tahun Pajak sejak Tahun Pajak terdaftar ({req.tahun_terdaftar}).",
+            [refs["pasal_57_2f"]] if refs.get("pasal_57_2f") else [],
+        ),
+        "PASAL_57_1_NON_SUBJEK_BUTUH_PERALIHAN": (
+            "Pasal 57(1) hanya mencakup OP, perseroan perorangan, dan koperasi. Bentuk badan ini hanya dapat melanjutkan masa peralihan bila jangka waktu lama belum berakhir — isi `tahun_mulai_pp55`.",
+            dasar_umum,
+        ),
+        "MASA_PERALIHAN_BERAKHIR": (
+            f"Masa peralihan berakhir pada Tahun Pajak {end_yr}; Tahun Pajak {req.tahun_pajak} dikenai tarif umum.",
+            [refs["pasal_57_4"]] if refs.get("pasal_57_4") else dasar_umum,
+        ),
+        "MASIH_MASA_PERALIHAN_PP55": (
+            f"Masih dalam masa peralihan PP 55/2022 (berakhir Tahun Pajak {end_yr}).",
+            dasar_umum,
+        ),
+        "PASAL_II_PERALIHAN_2025_2026": (
+            f"Pasal II PP 20/2026: masa final lama berakhir {end_yr}, diperpanjang untuk Tahun Pajak 2025–2026.",
+            [refs["peralihan_a1"]] if refs.get("peralihan_a1") else dasar_umum,
+        ),
+        "PASAL_II_PERALIHAN_KOPERASI_2029": (
+            "Pasal II PP 20/2026: masa peralihan koperasi berlaku hingga Tahun Pajak 2029.",
+            [refs["peralihan_a1"]] if refs.get("peralihan_a1") else dasar_umum,
+        ),
+        "PASAL_59_DIHAPUS_PERLU_VERIFIKASI": (
+            f"Masa final lama berakhir {end_yr}. Pasal 59 PP 55/2022 dihapus oleh PP 20/2026; batas waktu baru tidak lagi diatur eksplisit — verifikasi dengan KPP.",
+            dasar_umum,
+        ),
+        "MEMENUHI_PP55_TANPA_BATAS_PASAL_59": (
+            "Memenuhi syarat omzet; masa berlaku tidak lagi dibatasi eksplisit (Pasal 59 dihapus oleh PP 20/2026).",
+            dasar_umum,
+        ),
+        "MEMENUHI_PP55_PP20": (
+            "Memenuhi syarat omzet dan tidak termasuk pengecualian Pasal 57(2).",
+            dasar_umum,
+        ),
+        "MASA_BERLAKU_HABIS": (
+            f"Masa berlaku PP 55 berakhir pada Tahun Pajak {end_yr}; Tahun Pajak {req.tahun_pajak} dikenai tarif umum.",
+            [refs["pasal_57_4"]] if refs.get("pasal_57_4") else dasar_umum,
+        ),
+    }
+    alasan_txt, dasar = alasan_map.get(kode, (kode or "Evaluasi PP 55 selesai.", dasar_umum))
+    out: Dict[str, Any] = {"status": status, "alasan": alasan_txt, "dasar_hukum": dasar}
+    if kode == "MEMENUHI_PP55_TANPA_BATAS_PASAL_59":
+        out["catatan"] = "Isi tahun_mulai_pp55 bila ingin menguji masa peralihan 2024/2025."
+    return out
+
+
+_TARIF_CACHE: Dict[str, float] = {}
+
+
+def _tarif_persen(engine, katalog_id: str) -> float:
+    """Ambil tarif dari katalog ontologi (`rule_map.json` / graf OWL), 0% hardcode."""
+    if katalog_id in _TARIF_CACHE:
+        return _TARIF_CACHE[katalog_id]
+    g = engine.get_ontology_graph()
+    q = f"""
+    PREFIX kbr: <http://www.semanticweb.org/ontology/kbr_pajak#>
+    SELECT ?pct WHERE {{ kbr:{katalog_id} kbr:hasTarifPersen ?pct . }}
+    """
+    for row in g.query(q):
+        _TARIF_CACHE[katalog_id] = float(row.pct)
+        return _TARIF_CACHE[katalog_id]
+    cat_entry = engine.get_catalog().get(katalog_id) or {}
+    pct = float(cat_entry.get("tarif_pct") or 0.0)
+    _TARIF_CACHE[katalog_id] = pct
+    return pct
+
+
+def _format_komparasi_from_swrl(
+    engine,
+    sekunder: Optional[PekerjaanInput],
+    nppn: dict,
+    pp55: dict,
+    swrl_komp: Optional[List[dict]],
+    computed: Dict[str, Any],
+) -> dict:
+    """Bangun respons `komparasi_skema` langsung dari triple SWRL (`SkemaKomparasi` + pilihan SWRL)."""
+    if sekunder is None or not swrl_komp:
         return {"objek_komparasi": "penghasilan_sekunder", "status": "TIDAK_RELEVAN"}
+
+    by_skema = {row["skema"]: row for row in swrl_komp}
+    pb = by_skema.get("SkemaPembukuan") or {}
+    np = by_skema.get("SkemaNPPN") or {}
+    pp = by_skema.get("SkemaPP55") or {}
 
     omzet = float(sekunder.omzet_tahunan or 0.0)
     hpp = float(sekunder.hpp_tahunan or 0.0)
     biaya = float(sekunder.biaya_operasional_tahunan or 0.0)
-    neto_pembukuan = max(0.0, omzet - hpp - biaya)
-    pph_pembukuan, _ = engine.progressive_pph17(neto_pembukuan)
 
-    nppn = _nppn_for(engine, sekunder, zona, req.persentase_nppn)
-    neto_nppn = None
-    pph_nppn = None
-    if nppn["status"] == "TERSEDIA":
-        neto_nppn = round(omzet * (nppn["persentase_norma"] / 100.0), 2)
-        pph_nppn, _ = engine.progressive_pph17(neto_nppn)
+    neto_pembukuan = round(float(pb.get("neto") or 0.0), 2)
+    pph_pembukuan = round(float(pb.get("pph") or 0.0), 2)
+
+    nppn_avail = nppn.get("status") == "TERSEDIA"
+    neto_nppn = round(float(np["neto"]), 2) if (nppn_avail and np.get("neto") is not None) else None
+    pph_nppn = round(float(np["pph"]), 2) if (nppn_avail and np.get("pph") is not None) else None
 
     tarif_pp55 = _tarif_persen(engine, "Fasilitas_PP55_Final_0_5Pct")
-    pph_pp55 = round(omzet * (tarif_pp55 / 100.0), 2) if pp55["status"] == "LAYAK" else None
+    pp55_layak = pp55.get("status") == "LAYAK"
+    pph_pp55 = round(float(pp["pph"]), 2) if (pp55_layak and pp.get("pph") is not None) else None
 
-    skema = {
+    kode_terpilih = str(computed.get("hasilSkemaTerpilihKomparasi") or "skema_pembukuan")
+    pph_terpilih = round(float(computed.get("hasilPPhTerpilihKomparasi") or pph_pembukuan), 2)
+    sav_pph = round(float(computed.get("hasilPenghematanPPhKomparasi") or 0.0), 2)
+    sav_dpp = round(float(computed.get("hasilPenghematanDPPKomparasi") or 0.0), 2)
+
+    label_map = {
+        "skema_pp55_final": "PPh Final UMKM 0,5%",
+        "skema_norma_nppn": "Norma Penghitungan Penghasilan Neto (NPPN)",
+        "skema_pembukuan": "Pembukuan tarif umum Pasal 17",
+    }
+
+    return {
+        "objek_komparasi": "penghasilan_sekunder",
+        "omzet_sekunder": omzet,
         "skema_pp55_final": {
             "status": pp55["status"],
             "alasan": pp55.get("alasan"),
             "dasar_hukum": pp55.get("dasar_hukum") or [],
             "omzet": omzet,
-            "tarif_persen": tarif_pp55 if pp55["status"] == "LAYAK" else None,
+            "tarif_persen": tarif_pp55 if pp55_layak else None,
             "pph_idr": pph_pp55,
         },
         "skema_pembukuan": {
@@ -660,7 +1027,7 @@ def _komparasi(engine, req: ReasonRequest, sekunder: Optional[PekerjaanInput], z
             "omzet": omzet,
             "hpp_tahunan": hpp,
             "biaya_operasional_tahunan": biaya,
-            "penghasilan_neto": round(neto_pembukuan, 2),
+            "penghasilan_neto": neto_pembukuan,
             "estimasi_pph_idr": pph_pembukuan,
             "catatan": "Estimasi PPh atas penghasilan sekunder saja (sebelum PTKP).",
         },
@@ -674,35 +1041,12 @@ def _komparasi(engine, req: ReasonRequest, sekunder: Optional[PekerjaanInput], z
             "estimasi_pph_idr": pph_nppn,
             "catatan": "Estimasi PPh atas penghasilan sekunder saja (sebelum PTKP).",
         },
-    }
-
-    kandidat: List[Tuple[float, str, str]] = []
-    if pph_pp55 is not None:
-        kandidat.append((pph_pp55, "skema_pp55_final", "PPh Final UMKM 0,5%"))
-    if pph_nppn is not None:
-        kandidat.append((pph_nppn, "skema_norma_nppn", "Norma Penghitungan Penghasilan Neto (NPPN)"))
-    kandidat.append((pph_pembukuan, "skema_pembukuan", "Pembukuan tarif umum Pasal 17"))
-
-    # Tie-break: PP 55 -> NPPN -> pembukuan (urutan kandidat sudah mencerminkan prioritas)
-    kandidat.sort(key=lambda x: (x[0], ["skema_pp55_final", "skema_norma_nppn", "skema_pembukuan"].index(x[1])))
-    pph_terpilih, kode_terpilih, label_terpilih = kandidat[0]
-
-    neto_terpilih = neto_pembukuan
-    if kode_terpilih == "skema_norma_nppn" and neto_nppn is not None:
-        neto_terpilih = neto_nppn
-    elif kode_terpilih == "skema_pp55_final":
-        neto_terpilih = omzet
-
-    return {
-        "objek_komparasi": "penghasilan_sekunder",
-        "omzet_sekunder": omzet,
-        **skema,
         "rekomendasi_skema": {
             "skema_terpilih": kode_terpilih,
-            "label": label_terpilih,
+            "label": label_map.get(kode_terpilih, kode_terpilih),
             "estimasi_pph_idr": pph_terpilih,
-            "penghematan_pph_idr": round(pph_pembukuan - pph_terpilih, 2),
-            "penghematan_dasar_kena_pajak": round(max(0.0, neto_pembukuan - neto_terpilih), 2),
+            "penghematan_pph_idr": sav_pph,
+            "penghematan_dasar_kena_pajak": sav_dpp,
             "alasan": _alasan_rekomendasi(kode_terpilih, neto_pembukuan, neto_nppn, omzet),
         },
     }
@@ -719,62 +1063,56 @@ def _alasan_rekomendasi(kode: str, neto_pembukuan: float, neto_nppn: Optional[fl
     return "Pembukuan menghasilkan beban pajak terkecil di antara skema yang tersedia."
 
 
-_TARIF_CACHE: Dict[str, float] = {}
+_FULL_BRACKET_ROWS = [
+    (5.0, 60_000_000.0, 3_000_000.0),
+    (15.0, 190_000_000.0, 28_500_000.0),
+    (25.0, 250_000_000.0, 62_500_000.0),
+    (30.0, 4_500_000_000.0, 1_350_000_000.0),
+    (35.0, 0.0, 0.0),
+]
 
 
-def _tarif_persen(engine, katalog_id: str) -> float:
-    """Ambil tarif dari ontologi (0% hardcode)."""
-    if katalog_id in _TARIF_CACHE:
-        return _TARIF_CACHE[katalog_id]
-    g = engine.get_ontology_graph()
-    q = f"""
-    PREFIX kbr: <http://www.semanticweb.org/ontology/kbr_pajak#>
-    SELECT ?pct WHERE {{ kbr:{katalog_id} kbr:hasTarifPersen ?pct . }}
-    """
-    for row in g.query(q):
-        _TARIF_CACHE[katalog_id] = float(row.pct)
-        return _TARIF_CACHE[katalog_id]
-    _TARIF_CACHE[katalog_id] = 0.5 if katalog_id.startswith("Fasilitas_PP55") else 0.0
-    return _TARIF_CACHE[katalog_id]
+def _format_lapisan_from_swrl(rk: dict) -> List[dict]:
+    max_tier = int(rk.get("max_lapisan") or 0)
+    if max_tier <= 0:
+        return []
+    rows: List[dict] = []
+    for idx in range(1, max_tier):
+        pct, width, tax = _FULL_BRACKET_ROWS[idx - 1]
+        rows.append({"lapisan_persen": pct, "dasar_idr": width, "pph_idr": tax})
+    top_pct = _FULL_BRACKET_ROWS[max_tier - 1][0]
+    rows.append({
+        "lapisan_persen": top_pct,
+        "dasar_idr": round(float(rk.get("top_lapisan_dasar") or 0.0), 2),
+        "pph_idr": round(float(rk.get("top_lapisan_pph") or 0.0), 2),
+    })
+    return rows
 
 
-def _rekonsiliasi(engine, req: ReasonRequest, ctx: dict, komparasi: dict, mode: str) -> Optional[dict]:
-    if req.wp_kind != "OrangPribadi":
+def _format_rekonsiliasi_from_swrl(
+    req: ReasonRequest,
+    ctx: dict,
+    rk: Optional[dict],
+    computed: Dict[str, Any],
+    mode: str,
+) -> Optional[dict]:
+    if req.wp_kind != "OrangPribadi" or rk is None:
         return None
-    neto_utama = ctx["neto_utama_benar"] if mode == "benar" else ctx["neto_utama_prd"]
-    neto_sekunder = 0.0
-    pph_final_terpisah = 0.0
-    if komparasi.get("status") != "TIDAK_RELEVAN":
-        pilih = (komparasi.get("rekomendasi_skema") or {}).get("skema_terpilih")
-        if pilih == "skema_pp55_final":
-            pph_final_terpisah = float((komparasi.get("skema_pp55_final") or {}).get("pph_idr") or 0.0)
-            neto_sekunder = 0.0  # final, tidak masuk PKP
-        elif pilih == "skema_norma_nppn":
-            neto_sekunder = float((komparasi.get("skema_norma_nppn") or {}).get("penghasilan_neto") or 0.0)
-        else:
-            neto_sekunder = float((komparasi.get("skema_pembukuan") or {}).get("penghasilan_neto") or 0.0)
-
-    total_neto = round(neto_utama + neto_sekunder, 2)
-    pkp = max(0.0, total_neto - ctx["ptkp_nominal"])
-    pph17, lapisan = engine.progressive_pph17(pkp)
-    kredit = float(req.kredit_pajak_1721a1 or 0.0)
-    kurang = round(max(0.0, pph17 - kredit), 2)
-    lebih = round(max(0.0, kredit - pph17), 2)
     return {
         "mode": "perhitungan_benar" if mode == "benar" else "mode_prd",
-        "penghasilan_neto_utama": round(neto_utama, 2),
-        "penghasilan_neto_sekunder": round(neto_sekunder, 2),
-        "total_penghasilan_neto_gabungan": total_neto,
+        "penghasilan_neto_utama": round(float(rk.get("neto_utama") or 0.0), 2),
+        "penghasilan_neto_sekunder": round(float(rk.get("neto_sekunder") or 0.0), 2),
+        "total_penghasilan_neto_gabungan": round(float(rk.get("total_neto") or 0.0), 2),
         "ptkp_status": ctx["ptkp_status"],
-        "ptkp_idr": ctx["ptkp_nominal"],
-        "penghasilan_kena_pajak_pkp": round(pkp, 2),
-        "pph_terutang_pasal_17_idr": pph17,
-        "lapisan_pasal_17": lapisan,
-        "pph_final_terpisah_idr": pph_final_terpisah,
-        "kredit_pajak_1721a1_idr": kredit,
+        "ptkp_idr": round(float(rk.get("ptkp") if rk.get("ptkp") is not None else ctx["ptkp_nominal"]), 2),
+        "penghasilan_kena_pajak_pkp": round(float(rk.get("pkp") or 0.0), 2),
+        "pph_terutang_pasal_17_idr": round(float(rk.get("pph17") or 0.0), 2),
+        "lapisan_pasal_17": _format_lapisan_from_swrl(rk),
+        "pph_final_terpisah_idr": round(float(computed.get("hasilPPhFinalTerpisahOP") or 0.0), 2),
+        "kredit_pajak_1721a1_idr": round(float(req.kredit_pajak_1721a1 or 0.0), 2),
         "jumlah_bukti_potong": req.jumlah_bukti_potong,
-        "pph_pasal_29_kurang_bayar_idr": kurang,
-        "pph_lebih_bayar_idr": lebih,
+        "pph_pasal_29_kurang_bayar_idr": round(float(rk.get("pph29_kurang_bayar") or 0.0), 2),
+        "pph_lebih_bayar_idr": round(float(rk.get("pph28a_lebih_bayar") or 0.0), 2),
     }
 
 
@@ -936,15 +1274,19 @@ def build_response(engine, req: ReasonRequest, v1: dict, ctx: dict) -> dict:
             "catatan_pbb": (region or {}).get("catatan_pbb"),
         }
 
-    zona_internal = ctx.get("zona_nppn")
-    pp55 = ctx.get("pp55") or _pp55_eligibility(req, ctx["sekunder"])
-    komparasi = ctx.get("komparasi") or _komparasi(engine, req, ctx["sekunder"], zona_internal, pp55)
-    rekonsiliasi = ctx.get("rekonsiliasi")
-    if rekonsiliasi is None and req.wp_kind == "OrangPribadi":
-        rekonsiliasi = _rekonsiliasi(engine, req, ctx, komparasi, mode="benar")
-    rekonsiliasi_prd = ctx.get("rekonsiliasi_prd")
-    if rekonsiliasi_prd is None and req.wp_kind == "OrangPribadi":
-        rekonsiliasi_prd = _rekonsiliasi(engine, req, ctx, komparasi, mode="prd")
+    ent_computed = v1.get("entities_computed") or {}
+    comp = v1.get("computed") or {}
+
+    pp55 = _format_pp55_from_swrl(req, ctx["sekunder"], ent_computed.get("pp55"))
+    komparasi = _format_komparasi_from_swrl(
+        engine, ctx["sekunder"], ctx["nppn_lookup"], pp55, ent_computed.get("komparasi"), comp
+    )
+
+    rek_list = ent_computed.get("rekonsiliasi_list") or []
+    rk_benar = next((r for r in rek_list if r.get("mode") == "benar"), None)
+    rk_prd = next((r for r in rek_list if r.get("mode") == "prd"), None)
+    rekonsiliasi = _format_rekonsiliasi_from_swrl(req, ctx, rk_benar, comp, mode="benar")
+    rekonsiliasi_prd = _format_rekonsiliasi_from_swrl(req, ctx, rk_prd, comp, mode="prd")
 
     rincian = (v1.get("estimasi_pajak") or {}).get("rincian") or {}
     ter_bulanan = None
@@ -959,12 +1301,14 @@ def build_response(engine, req: ReasonRequest, v1: dict, ctx: dict) -> dict:
             "bracket_order": rincian.get("pph21_ter_bracket_order"),
         }
 
+    neto_utama_benar = round(float((rk_benar or {}).get("neto_utama") or 0.0), 2)
+    neto_utama_prd = round(float((rk_prd or {}).get("neto_utama") or 0.0), 2)
     pekerjaan_info = {
         "multi_stream": req.pekerjaan_sekunder is not None,
         "utama": req.pekerjaan_utama.model_dump() if req.pekerjaan_utama else None,
         "sekunder": req.pekerjaan_sekunder.model_dump() if req.pekerjaan_sekunder else None,
-        "neto_utama_idr": round(ctx["neto_utama_benar"], 2),
-        "neto_utama_mode_prd_idr": round(ctx["neto_utama_prd"], 2),
+        "neto_utama_idr": neto_utama_benar,
+        "neto_utama_mode_prd_idr": neto_utama_prd,
         "catatan": (
             "Multi-stream income terdeteksi; perhitungan benar memakai biaya jabatan 5% (maks Rp6 jt/tahun)."
             if req.pekerjaan_sekunder else None
@@ -1018,7 +1362,13 @@ def build_response(engine, req: ReasonRequest, v1: dict, ctx: dict) -> dict:
                 ) if k in rincian
             },
             "rincian": rincian,
-            "catatan": "Estimasi indikatif, bukan pengganti perhitungan SPT resmi.",
+            "catatan": "Estimasi indikatif berbasis W3C SWRL + HermiT OWL 2, bukan pengganti perhitungan SPT resmi.",
+        },
+        "detail_domain_lengkap": {
+            "computed_swrl": comp,
+            "entities": ent_computed,
+            "modules_loaded": v1.get("modules_loaded") or [],
+            "swrl_stats": v1.get("swrl_stats") or {},
         },
         "risiko_fiskal": risiko,
         "cbr_matches": cbr_matches,

@@ -25,7 +25,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from owlready2 import ThingClass, World, destroy_entity, sync_reasoner_hermit
+from owlready2 import ThingClass, World
+
+from src.ontology import BASE_IRI as ONT_BASE_IRI, reason_wajib_pajak
 from rdflib import Graph, Namespace, RDF, RDFS
 
 BASE_IRI = "http://www.semanticweb.org/ontology/kbr_pajak#"
@@ -167,17 +169,23 @@ class KBRReasoningEngine:
             g = self.get_ontology_graph()
             q = f"""
             PREFIX kbr: <{BASE_IRI}>
+            PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-            SELECT ?label ?nominal WHERE {{
-              ?ind a kbr:PTKP ;
-                   rdfs:label ?label ;
+            SELECT ?ind ?lbl ?jdl ?nominal WHERE {{
+              ?ind rdf:type/rdfs:subClassOf* kbr:PTKP ;
                    kbr:hasNominalRupiah ?nominal .
+              OPTIONAL {{ ?ind rdfs:label ?lbl . }}
+              OPTIONAL {{ ?ind kbr:hasJudul ?jdl . }}
             }}
             """
             table: Dict[str, dict] = {}
             for row in g.query(q):
-                label = str(row.label)
-                status = label.replace("PTKP", "").strip()
+                raw_lbl = str(row.jdl or row.lbl or str(row.ind).split("#")[-1])
+                status = raw_lbl.replace("PTKP", "").strip()
+                if status.startswith("PTKP_"):
+                    parts = status.split("_")
+                    if len(parts) == 3:
+                        status = f"{parts[1]}/{parts[2]}"
                 table[status] = {"status": status, "nominal": float(row.nominal)}
             self._ptkp_cache = table
             return table
@@ -203,28 +211,6 @@ class KBRReasoningEngine:
                 (30.0, 5_000_000_000.0), (35.0, float("inf")),
             ]
             return self._tarif_prog_cache
-
-    def progressive_pph17(self, pkp: float) -> Tuple[float, List[dict]]:
-        """PPh Pasal 17 progresif; tarif dari ontologi, ambang lapisan tetap (UU HPP)."""
-        pkp = max(0.0, float(pkp))
-        total = 0.0
-        rows: List[dict] = []
-        lower = 0.0
-        for pct, upper in self.get_tarif_progresif():
-            if pkp <= lower:
-                break
-            lapisan = min(pkp, upper) - lower
-            if lapisan <= 0:
-                continue
-            nominal = lapisan * (pct / 100.0)
-            rows.append({
-                "lapisan_persen": pct,
-                "dasar_idr": round(lapisan, 2),
-                "pph_idr": round(nominal, 2),
-            })
-            total += nominal
-            lower = upper
-        return round(total, 2), rows
 
     def list_regions(self) -> List[dict]:
         """390 Pemda kanonik + zona NPPN + tarif PBB-P2 umum + NJOPTKP + jumlah Perda."""
@@ -745,14 +731,44 @@ class KBRReasoningEngine:
             })
         self._options_cache = {"jobs": jobs, "regions": regions, "final_income_objects": final_objects}
         return self._options_cache
-    def reason(self, wp_id: str, wp_kind: str, props: Dict[str, Any]) -> dict:
-        """Evaluasi 1 individu WajibPajak dengan HermiT di World() terisolasi."""
+    def _resolve_ter_kategori_from_props(self, wp_kind: str, props: Dict[str, Any]) -> Optional[str]:
+        if wp_kind != "OrangPribadi" and "hasPenghasilanBrutoBulanan" not in props:
+            return None
+        ptkp = str(props.get("memilikiStatusPTKP") or "")
+        if ptkp:
+            ptkp = ptkp.replace("PTKP_", "")
+            if ptkp in ("TK_0", "TK_1", "K_0"):
+                return "TER_A"
+            if ptkp in ("TK_2", "TK_3", "K_1", "K_2"):
+                return "TER_B"
+            if ptkp == "K_3":
+                return "TER_C"
+        is_k = bool(props.get("isKawin", False))
+        tg = min(3, max(0, int(props.get("hasJumlahTanggungan", 0) or 0)))
+        if (not is_k and tg <= 1) or (is_k and tg == 0):
+            return "TER_A"
+        if is_k and tg >= 3:
+            return "TER_C"
+        return "TER_B"
+
+    def reason(
+        self,
+        wp_id: str,
+        wp_kind: str,
+        props: Dict[str, Any],
+        *,
+        entities: Optional[Dict[str, Any]] = None,
+    ) -> dict:
+        """Evaluasi profil Wajib Pajak dengan OWL Modular + Hybrid HermiT & W3C SWRL + SPARQL SELECT."""
         if not self.paths.reasoning_owl.exists():
             raise FileNotFoundError(f"File ontologi tidak ditemukan: {self.paths.reasoning_owl}")
 
-        # Materialisasi pra-reasoning dari graf SKOS kbr_kbli.ttl & graf Perda kbr-perda-rates.ttl
+        # 1. Materialisasi lookup referensi (Perda, KBLI, TER) sebelum reasoning (tanpa perhitungan pajak di Python)
         effective_props = dict(props)
+        effective_entities = copy.deepcopy(entities or {})
         perda_info = None
+        pbb_meta: Dict[str, Any] = {}
+
         if effective_props.get("pemdaId"):
             perda_info = self.lookup_pemda(str(effective_props["pemdaId"]))
             if perda_info:
@@ -765,11 +781,68 @@ class KBRReasoningEngine:
                         "KOTA_SEMARANG": "Wilayah_Kota_Semarang",
                         "PROV_BALI": "Wilayah_Prov_Bali",
                     }
-                    effective_props["berdomisiliDi"] = [pilot_map.get(pid_up, "Wilayah_Nasional_NonDKI")]
+                    effective_props["berdomisiliDi"] = pilot_map.get(pid_up, "Wilayah_Nasional_NonDKI")
                 if wp_kind == "OrangPribadi" and not effective_props.get("kelompokWilayahNPPN"):
                     effective_props["kelompokWilayahNPPN"] = perda_info["nppn_wilayah_kelompok"]
 
+                td = perda_info.get("tarif_daerah") or {}
+                pilot_regions = {"PROV_DKI_JAKARTA", "KOTA_SURABAYA", "KOTA_SEMARANG"}
+                if effective_props.get("isMemilikiObjekPBB") and not effective_entities.get("objek_pbb"):
+                    if "hasNJOPTKP_PBB" in effective_props and effective_props["hasNJOPTKP_PBB"] is not None:
+                        njoptkp_sumber = "input_pengguna"
+                        njoptkp_val = float(effective_props["hasNJOPTKP_PBB"])
+                    elif (td.get("NJOPTKP") or {}).get("nominal_idr") is not None:
+                        njoptkp_val = float((td.get("NJOPTKP") or {})["nominal_idr"])
+                        effective_props["hasNJOPTKP_PBB"] = njoptkp_val
+                        njoptkp_sumber = "perda"
+                    else:
+                        njoptkp_val = 10_000_000.0
+                        effective_props["hasNJOPTKP_PBB"] = njoptkp_val
+                        njoptkp_sumber = "default_10jt"
+
+                    if pid_up not in pilot_regions:
+                        pbb_entry = td.get("PBB_P2")
+                        if pbb_entry and pbb_entry.get("tarif_persen") is not None and "hasTarifPBBP2Input" not in effective_props:
+                            effective_props["hasTarifPBBP2Input"] = float(pbb_entry["tarif_persen"])
+                            pbb_meta = {
+                                "pbb_pemda_tarif_persen": float(pbb_entry["tarif_persen"]),
+                                "pbb_pemda_njoptkp_idr": njoptkp_val,
+                                "pbb_njoptkp_sumber": njoptkp_sumber,
+                                "pbb_status": "INDIKATIF" if njoptkp_sumber == "default_10jt" else "TERVERIFIKASI_PERDA",
+                            }
+                        elif td.get("PBB_P2_Khusus") and not pbb_entry and "hasTarifPBBP2Input" not in effective_props:
+                            effective_props["isPBBTarifTidakTerekstrak"] = True
+                            pbb_meta = {"pbb_status": "TARIF_UMUM_TIDAK_TEREKSTRAK"}
+
+                # Suntikkan tarif Perda default ke entitas eksplisit HKPD bila belum diisi pengguna
+                for po in effective_entities.get("objek_pbb") or []:
+                    if str(po.get("jenis", "P2")).upper() == "P2":
+                        if pid_up not in pilot_regions and po.get("tarif_persen") is None and (td.get("PBB_P2") or {}).get("tarif_persen") is not None:
+                            po["tarif_persen"] = float(td["PBB_P2"]["tarif_persen"])
+                        if po.get("njoptkp") is None and (td.get("NJOPTKP") or {}).get("nominal_idr") is not None:
+                            po["njoptkp"] = float(td["NJOPTKP"]["nominal_idr"])
+                for bp in effective_entities.get("properti_bphtb") or []:
+                    if bp.get("tarif_persen") is None and (td.get("BPHTB") or {}).get("tarif_persen") is not None:
+                        bp["tarif_persen"] = float(td["BPHTB"]["tarif_persen"])
+                    if bp.get("npoptkp") is None:
+                        key_np = "NPOPTKP_WARIS" if bp.get("perolehan_waris_hibah") else "NPOPTKP_UMUM"
+                        if (td.get(key_np) or {}).get("nominal_idr") is not None:
+                            bp["npoptkp"] = float(td[key_np]["nominal_idr"])
+                for kd in effective_entities.get("kendaraan") or []:
+                    if kd.get("tarif_pkb_persen") is None and (td.get("PKB") or {}).get("tarif_persen") is not None:
+                        kd["tarif_pkb_persen"] = float(td["PKB"]["tarif_persen"])
+                    if kd.get("tarif_opsen_persen") is None and (td.get("OPSEN_PKB") or {}).get("tarif_persen") is not None:
+                        kd["tarif_opsen_persen"] = float(td["OPSEN_PKB"]["tarif_persen"])
+                for dl in effective_entities.get("pajak_daerah_lain") or []:
+                    jmap = {"BBNKB": "BBNKB", "PBJT": "PBJT", "PAT": "PAT", "MBLB": "MBLB", "REKLAME": "REKLAME"}
+                    jk = jmap.get(str(dl.get("jenis", "")).upper())
+                    if jk and dl.get("tarif_persen") is None and (td.get(jk) or {}).get("tarif_persen") is not None:
+                        dl["tarif_persen"] = float(td[jk]["tarif_persen"])
+
         kbli_info = None
+        wil_nppn_resolved: Optional[str] = None
+        nppn_pct_resolved: Optional[float] = None
+        norma_pem_pct_resolved: Optional[float] = None
         if effective_props.get("kodeKBLI"):
             kbli_info = self.lookup_kbli(str(effective_props["kodeKBLI"]))
             if kbli_info:
@@ -786,7 +859,7 @@ class KBRReasoningEngine:
                         loc_txt = (
                             str(effective_props.get("lokasiProvinsiTaxAllowance") or "")
                             or (perda_info["nama_resmi"] if perda_info else "")
-                            or " ".join(effective_props.get("berdomisiliDi") or [])
+                            or " ".join(effective_props.get("berdomisiliDi") or [] if isinstance(effective_props.get("berdomisiliDi"), list) else [str(effective_props.get("berdomisiliDi") or "")])
                             or ("DKI Jakarta" if effective_props.get("isDomisiliDKI") else "")
                         ).strip()
                         if ta.get("lampiran") == "LAMPIRAN_I":
@@ -799,22 +872,61 @@ class KBRReasoningEngine:
                             loc_up = loc_txt.upper()
                             effective_props["isLokasiProvinsiMemenuhiTaxAllowance"] = any(p in loc_up for p in provs if p)
                 pionir = kbli_info.get("industri_pionir") or {}
-                if wp_kind != "OrangPribadi" and pionir.get("eligible_kbli"):
-                    if "isIndustriPionir" not in effective_props:
-                        effective_props["isIndustriPionir"] = True
+                if wp_kind != "OrangPribadi" and pionir.get("eligible_kbli") and "isIndustriPionir" not in effective_props:
+                    effective_props["isIndustriPionir"] = True
                 pk = kbli_info.get("industri_padat_karya") or {}
-                if wp_kind != "OrangPribadi" and pk.get("eligible_kbli"):
-                    if "isIndustriPadatKarya" not in effective_props:
-                        loc_txt = (
-                            str(effective_props.get("lokasiProvinsiTaxAllowance") or "")
-                            or (perda_info["nama_resmi"] if perda_info else "")
-                            or " ".join(effective_props.get("berdomisiliDi") or [])
-                            or ("DKI Jakarta" if effective_props.get("isDomisiliDKI") else "")
-                        ).strip()
-                        if pk.get("kecuali_dki") and loc_txt and (("DKI" in loc_txt.upper()) or ("JAKARTA" in loc_txt.upper())):
-                            effective_props["isIndustriPadatKarya"] = False
+                if wp_kind != "OrangPribadi" and pk.get("eligible_kbli") and "isIndustriPadatKarya" not in effective_props:
+                    loc_txt = (
+                        str(effective_props.get("lokasiProvinsiTaxAllowance") or "")
+                        or (perda_info["nama_resmi"] if perda_info else "")
+                        or " ".join(effective_props.get("berdomisiliDi") or [] if isinstance(effective_props.get("berdomisiliDi"), list) else [str(effective_props.get("berdomisiliDi") or "")])
+                        or ("DKI Jakarta" if effective_props.get("isDomisiliDKI") else "")
+                    ).strip()
+                    effective_props["isIndustriPadatKarya"] = not (
+                        pk.get("kecuali_dki") and loc_txt and (("DKI" in loc_txt.upper()) or ("JAKARTA" in loc_txt.upper()))
+                    )
+
+                if effective_props.get("hasOmzetTahunan") is not None:
+                    wil_raw = effective_props.get("kelompokWilayahNPPN")
+                    if not wil_raw:
+                        bval = effective_props.get("berdomisiliDi")
+                        b_first = bval[0] if isinstance(bval, list) and bval else bval
+                        if b_first:
+                            wil_raw = _resolve_nppn_wilayah(str(b_first))
+                        elif effective_props.get("isDomisiliDKI"):
+                            wil_raw = "10_IbuKota_Provinsi"
                         else:
-                            effective_props["isIndustriPadatKarya"] = True
+                            wil_raw = "Daerah_Lain"
+                    else:
+                        wil_raw = _resolve_nppn_wilayah(str(wil_raw))
+                    wil_nppn_resolved = wil_raw
+                    nppn_pct_resolved = (kbli_info.get("nppn_op") or {}).get(wil_raw)
+                    pem_bucket = "nppn_pemeriksaan_op" if wp_kind == "OrangPribadi" else "nppn_pemeriksaan_badan"
+                    norma_pem_pct_resolved = (kbli_info.get(pem_bucket) or {}).get(wil_raw)
+                    if norma_pem_pct_resolved is not None:
+                        effective_props["hasTarifNormaPemeriksaanPersen"] = float(norma_pem_pct_resolved)
+                    if (
+                        wp_kind == "OrangPribadi"
+                        and nppn_pct_resolved is not None
+                        and effective_props.get("isPemberitahuanNPPNTepatWaktu") is not False
+                        and not effective_entities.get("sumber_penghasilan")
+                        and not effective_entities.get("komparasi")
+                        and not effective_props.get("isUMKM_PP55")
+                        and float(effective_props["hasOmzetTahunan"] or 0.0) <= 4_800_000_000.0
+                    ):
+                        effective_entities["sumber_penghasilan"] = [{
+                            "jenis": "PEKERJAAN_BEBAS",
+                            "bruto_tahunan": float(effective_props["hasOmzetTahunan"]),
+                            "tarif_nppn_persen": float(nppn_pct_resolved),
+                        }]
+
+        ter_hit: Optional[dict] = None
+        ter_cat_lookup = self._resolve_ter_kategori_from_props(wp_kind, effective_props)
+        bruto_bln = effective_props.get("hasPenghasilanBrutoBulanan")
+        if bruto_bln is not None and ter_cat_lookup:
+            ter_hit = self.lookup_ter_rate(ter_cat_lookup, float(bruto_bln))
+            if ter_hit and "hasTarifTERPersen" not in effective_props:
+                effective_props["hasTarifTERPersen"] = float(ter_hit["tarif_persen"])
 
         # Materialisasi otomatis objek PPh Final tidak-ambigu jika nominal bruto > 0 diisi
         cur_finals = list(effective_props.get("memilikiPenghasilanFinal") or [])
@@ -828,8 +940,16 @@ class KBRReasoningEngine:
         if cur_finals:
             effective_props["memilikiPenghasilanFinal"] = cur_finals
 
+        # Normalisasi berdomisiliDi ke string tunggal agar kompatibel dengan reason_wajib_pajak
+        if isinstance(effective_props.get("berdomisiliDi"), list):
+            effective_props["berdomisiliDi"] = effective_props["berdomisiliDi"][0] if effective_props["berdomisiliDi"] else None
+
         cache_key = hashlib.sha1(
-            json.dumps({"id": wp_id, "kind": wp_kind, "props": effective_props}, sort_keys=True, default=str).encode("utf-8")
+            json.dumps(
+                {"id": wp_id, "kind": wp_kind, "props": effective_props, "entities": effective_entities},
+                sort_keys=True,
+                default=str,
+            ).encode("utf-8")
         ).hexdigest()
         self._reason_calls += 1
         t_req = time.perf_counter()
@@ -842,182 +962,78 @@ class KBRReasoningEngine:
 
         t0 = time.perf_counter()
         with self._reasoner_lock:
-            w = World()
-            onto = w.get_ontology(str(self.paths.reasoning_owl)).load()
-            with onto:
-                # Bersihkan individu skenario demo & aturan non-katalog agar inferensi steril.
-                for ind in list(onto.WajibPajak.instances()):
-                    destroy_entity(ind)
-                linked_aturan = set()
-                for cat_cls in (onto.TarifPajak, onto.FasilitasPerpajakan, onto.KewajibanPajak, onto.SanksiAdministratif):
-                    for it in cat_cls.instances():
-                        for at in getattr(it, "didasarkanPadaAturan", []):
-                            linked_aturan.add(at.name)
-                for ind in list(onto.AturanHukum.instances()):
-                    if ind.name not in linked_aturan:
-                        destroy_entity(ind)
-
-                cls = getattr(onto, wp_kind, None)
-                if cls is None:
-                    cls = onto.Badan if wp_kind == "Badan" else onto.OrangPribadi
-                wp = cls(wp_id)
-                applied_props: Dict[str, Any] = {}
-                for k, v in effective_props.items():
-                    if v is None:
-                        continue
-                    if k in ("memilikiPekerjaan", "berdomisiliDi", "memilikiPenghasilanFinal"):
-                        vals = v if isinstance(v, (list, tuple)) else [v]
-                        objs = [getattr(onto, str(item), None) for item in vals]
-                        resolved = [o for o in objs if o is not None]
-                        setattr(wp, k, resolved)
-                        applied_props[k] = [o.name for o in resolved]
-                    elif hasattr(wp, k):
-                        setattr(wp, k, v)
-                        applied_props[k] = v
-                sync_reasoner_hermit(w, infer_property_values=True, debug=0)
-
+            core_res = reason_wajib_pajak(
+                self.paths.reasoning_owl,
+                wp_id,
+                wp_kind,
+                effective_props,
+                entities=effective_entities or None,
+                return_rdf_graph=True,
+            )
+            rdf_graph = core_res.pop("_rdf_graph")
+            estimasi_pajak = self._estimate_nominal_sparql(
+                rdf_graph, wp_id, inferred_classes=core_res["inferred_classes"]
+            )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-        def _explain(items) -> List[dict]:
-            out = []
-            seen = set()
-            for it in items:
-                if it.name in seen:
-                    continue
-                seen.add(it.name)
-                just = []
-                for at in getattr(it, "didasarkanPadaAturan", []):
-                    just.append({
-                        "rule_id": getattr(at, "hasRuleId", None),
-                        "source_locator": getattr(at, "hasSourceLocator", None),
-                        "source_quote": getattr(at, "hasSourceQuote", None),
-                        "validation_status": getattr(at, "hasStatusValidasi", None),
-                        "regulasi": [r.hasDocumentId for r in getattr(at, "diaturDalam", [])],
-                        "mk_refs": [m.hasDocumentId for m in getattr(at, "terdampakPutusanMK", [])],
-                        "sema_refs": [s.hasDocumentId for s in getattr(at, "merujukSEMA", [])],
-                    })
-                out.append({
-                    "id": it.name,
-                    "label": it.label[0] if it.label else it.name,
-                    "tarif_persen": getattr(it, "hasTarifPersen", None),
-                    "nominal_idr": getattr(it, "hasNominalSanksi", None) or getattr(it, "hasNominalRupiah", None),
-                    "justifikasi": just,
-                })
-            return sorted(out, key=lambda x: x["id"])
+        # Tambahan metadata lookup non-kalkulasi dari RDF (TER / NPPN KBLI / PBB Perda status)
+        inferred_classes = core_res["inferred_classes"]
+        if ter_hit is not None:
+            ter_cat = next(
+                (c.replace("OP_TER_Kategori_", "TER_") for c in inferred_classes if c.startswith("OP_TER_Kategori_")),
+                ter_cat_lookup,
+            )
+            ter_swrl_bln = estimasi_pajak["rincian"].get("pph21_ter_bulanan_idr")
+            if ter_swrl_bln is not None:
+                estimasi_pajak["rincian"]["pph21_ter_kategori"] = ter_cat
+                estimasi_pajak["rincian"]["pph21_ter_persen"] = ter_hit["tarif_persen"]
+                estimasi_pajak["rincian"]["pph21_ter_bracket_order"] = ter_hit["bracket_order"]
 
-        direct_classes = sorted(
-            c.name for c in wp.is_a
-            if isinstance(c, ThingClass) and c.name != "Thing"
-        )
-        inferred_classes = sorted(
-            c.name for c in wp.INDIRECT_is_a
-            if isinstance(c, ThingClass) and c.name != "Thing"
-        )
-
-        estimasi_pajak = self._estimate_nominal_sparql(w, wp_id)
-
-        # Tambahan SPARQL Lookup untuk TER PPh 21 (kbr_ter_pph21.ttl) & NPPN KBLI (kbr_kbli.ttl)
-        bruto_bln = effective_props.get("hasPenghasilanBrutoBulanan")
-        if bruto_bln is not None:
-            ter_cat = None
-            if "OP_TER_Kategori_A" in inferred_classes:
-                ter_cat = "TER_A"
-            elif "OP_TER_Kategori_B" in inferred_classes:
-                ter_cat = "TER_B"
-            elif "OP_TER_Kategori_C" in inferred_classes:
-                ter_cat = "TER_C"
-            if ter_cat:
-                ter_hit = self.lookup_ter_rate(ter_cat, float(bruto_bln))
-                if ter_hit:
-                    estimasi_pajak["rincian"]["pph21_ter_kategori"] = ter_cat
-                    estimasi_pajak["rincian"]["pph21_ter_persen"] = ter_hit["tarif_persen"]
-                    estimasi_pajak["rincian"]["pph21_ter_bulanan_idr"] = round(
-                        float(bruto_bln) * (ter_hit["tarif_persen"] / 100.0), 2
-                    )
-                    estimasi_pajak["rincian"]["pph21_ter_bracket_order"] = ter_hit["bracket_order"]
-
-        if kbli_info and effective_props.get("hasOmzetTahunan") is not None:
-            omzet_val = float(effective_props["hasOmzetTahunan"])
-            wil_raw = effective_props.get("kelompokWilayahNPPN")
-            if not wil_raw:
-                wil_list = effective_props.get("berdomisiliDi") or []
-                if wil_list:
-                    wil_raw = _resolve_nppn_wilayah(str(wil_list[0]))
-                elif effective_props.get("isDomisiliDKI"):
-                    wil_raw = "10_IbuKota_Provinsi"
-                else:
-                    wil_raw = "Daerah_Lain"
-            else:
-                wil_raw = _resolve_nppn_wilayah(wil_raw)
-
-            fas_ids = {f.name for f in wp.memilikiFasilitas}
-            san_ids = {s.name for s in wp.berisikoSanksi}
+        fas_ids = {f["id"] for f in core_res.get("fasilitas") or []}
+        san_ids = {s["id"] for s in core_res.get("sanksi") or []}
+        if kbli_info and effective_props.get("hasOmzetTahunan") is not None and wil_nppn_resolved:
             if (
                 "Fasilitas_NPPN_OP_Dibawah_4_8M" in fas_ids
                 and effective_props.get("isPemberitahuanNPPNTepatWaktu") is not False
+                and nppn_pct_resolved is not None
+                and "penghasilan_neto_nppn_idr" in estimasi_pajak["rincian"]
             ):
-                pct_nppn = (kbli_info.get("nppn_op") or {}).get(wil_raw)
-                if pct_nppn is not None:
-                    estimasi_pajak["rincian"]["nppn_wilayah_kelompok"] = wil_raw
-                    estimasi_pajak["rincian"]["nppn_persen"] = pct_nppn
-                    estimasi_pajak["rincian"]["penghasilan_neto_nppn_idr"] = round(omzet_val * (pct_nppn / 100.0), 2)
-            elif "Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5" in san_ids:
-                bucket = "nppn_pemeriksaan_op" if wp_kind == "OrangPribadi" else "nppn_pemeriksaan_badan"
-                pct_pem = (kbli_info.get(bucket) or {}).get(wil_raw)
-                if pct_pem is not None:
-                    estimasi_pajak["rincian"]["norma_pemeriksaan_wilayah"] = wil_raw
-                    estimasi_pajak["rincian"]["norma_pemeriksaan_persen"] = pct_pem
-                    estimasi_pajak["rincian"]["penghasilan_neto_norma_pemeriksaan_idr"] = round(
-                        omzet_val * (pct_pem / 100.0), 2
-                    )
+                estimasi_pajak["rincian"]["nppn_wilayah_kelompok"] = wil_nppn_resolved
+                estimasi_pajak["rincian"]["nppn_persen"] = nppn_pct_resolved
+            elif "Sanksi_NPPN_Norma_Pemeriksaan_Pasal14_5" in san_ids and norma_pem_pct_resolved is not None:
+                if "penghasilan_neto_norma_pemeriksaan_idr" in estimasi_pajak["rincian"]:
+                    estimasi_pajak["rincian"]["norma_pemeriksaan_wilayah"] = wil_nppn_resolved
+                    estimasi_pajak["rincian"]["norma_pemeriksaan_persen"] = norma_pem_pct_resolved
 
-        # Hybrid 524-Perda PBB-P2 estimasi lokal (jika belum dihitung oleh tarif 5 pilot di OWL)
-        if (
-            perda_info
-            and effective_props.get("isMemilikiObjekPBB")
-            and effective_props.get("hasNilaiNJOP") is not None
-            and "pbb_terutang_idr" not in estimasi_pajak["rincian"]
-        ):
-            td = perda_info.get("tarif_daerah") or {}
-            pbb_entry = td.get("PBB_P2")
-            if pbb_entry and pbb_entry.get("tarif_persen") is not None:
-                njop_val = float(effective_props["hasNilaiNJOP"])
-                if effective_props.get("hasNJOPTKP_PBB") is not None:
-                    njoptkp_val = float(effective_props["hasNJOPTKP_PBB"])
-                    njoptkp_sumber = "input_pengguna"
-                elif (td.get("NJOPTKP") or {}).get("nominal_idr") is not None:
-                    njoptkp_val = float((td.get("NJOPTKP") or {})["nominal_idr"])
-                    njoptkp_sumber = "perda"
-                else:
-                    njoptkp_val = 10_000_000.0
-                    njoptkp_sumber = "default_10jt"
-                njop_pct = float(effective_props.get("hasPersentaseNJOP_PBB") or 100.0)
-                pbb_rate = float(pbb_entry["tarif_persen"])
-                pbb_amt = max(0.0, njop_val - njoptkp_val) * (njop_pct / 100.0) * (pbb_rate / 100.0)
-                estimasi_pajak["rincian"]["pbb_pemda_tarif_persen"] = pbb_rate
-                estimasi_pajak["rincian"]["pbb_pemda_njoptkp_idr"] = njoptkp_val
-                estimasi_pajak["rincian"]["pbb_njoptkp_sumber"] = njoptkp_sumber
-                estimasi_pajak["rincian"]["pbb_status"] = "INDIKATIF" if njoptkp_sumber == "default_10jt" else "TERVERIFIKASI_PERDA"
-                estimasi_pajak["rincian"]["pbb_terutang_idr"] = round(pbb_amt, 2)
-            elif td.get("PBB_P2_Khusus") and "PBB_P2" not in td:
-                estimasi_pajak["rincian"]["pbb_status"] = "TARIF_UMUM_TIDAK_TEREKSTRAK"
+        if pbb_meta:
+            for mk, mv in pbb_meta.items():
+                estimasi_pajak["rincian"].setdefault(mk, mv)
 
         elapsed_total = round((time.perf_counter() - t_req) * 1000.0, 2)
         self._miss_lat_ms.append(elapsed_total)
+        applied_props = {
+            k: v for k, v in effective_props.items()
+            if v is not None
+        }
         result = {
             "wp_id": wp_id,
             "wp_kind": wp_kind,
             "applied_properties": applied_props,
-            "direct_classes": direct_classes,
+            "direct_classes": core_res["direct_classes"],
             "inferred_classes": inferred_classes,
-            "tarif": _explain(wp.dikenaiTarif),
-            "fasilitas": _explain(wp.memilikiFasilitas),
-            "kewajiban": _explain(wp.memilikiKewajiban),
-            "sanksi": _explain(wp.berisikoSanksi),
+            "tarif": core_res["tarif"],
+            "fasilitas": core_res["fasilitas"],
+            "kewajiban": core_res["kewajiban"],
+            "sanksi": core_res["sanksi"],
+            "indikasi_risiko": core_res["indikasi_risiko"],
+            "computed": core_res["computed"],
+            "entities_computed": core_res["entities_computed"],
+            "modules_loaded": core_res["modules_loaded"],
+            "swrl_stats": core_res["swrl_stats"],
             "kbli_info": kbli_info,
             "perda_info": perda_info,
             "estimasi_pajak": estimasi_pajak,
-            "reasoner": "HermiT (OWL 2 SROIQ(D) + SWRL DL-safe) + SPARQL BIND/SKOS/TER/PERDA",
+            "reasoner": "Hybrid OWL 2 SROIQ(D) (HermiT) + W3C SWRL Built-ins + SPARQL SELECT/SKOS/TER/PERDA",
             "elapsed_ms": elapsed_ms,
             "elapsed_total_ms": elapsed_total,
             "cache_hit": False,
@@ -1025,236 +1041,178 @@ class KBRReasoningEngine:
         self._cache_put(cache_key, result)
         return result
 
-    def _estimate_nominal_sparql(self, world: World, wp_id: str) -> Dict[str, Any]:
-        """Hitung estimasi nominal pajak secara deklaratif via SPARQL BIND di atas graf hasil HermiT."""
-        g = world.as_rdflib_graph()
+    def _estimate_nominal_sparql(
+        self,
+        g: Graph,
+        wp_id: str,
+        *,
+        inferred_classes: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Baca estimasi nominal pajak via SPARQL 1.1 SELECT murni atas triple hasil SWRL (0 SPARQL BIND math)."""
+        inf_set = set(inferred_classes or [])
         wp_ref = f"kbr:{wp_id}"
         out: Dict[str, Any] = {
-            "metode": "SPARQL 1.1 BIND atas graf RDF hasil inferensi HermiT (indikatif)",
+            "metode": "SPARQL 1.1 SELECT atas hasil eksekusi W3C SWRL + HermiT OWL 2 (tanpa kalkulasi BIND/Python)",
             "rincian": {},
         }
 
-        # 1. PPh Badan (Pasal 31E / Tbk 19% / Umum 22% / UMKM Badan 0,5% / BUT Branch Profit 20%)
-        q_badan = f"""
-        PREFIX kbr: <{BASE_IRI}>
-        PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-        SELECT ?pphBadan ?penghematan31E ?pphUmkmBadan ?butBpt
+        q_swrl = f"""
+        PREFIX kbr: <{ONT_BASE_IRI}>
+        SELECT ?pphBadanBruto ?pphBadanNet ?save31e ?butBpt
+               ?pphUmkm ?porsi500 ?pphOp17 ?terBln ?ter11 ?pph21Dtp
+               ?ppnOut ?ppnIn ?ppnNet ?ppnbm
+               ?pbbP2 ?pbbP3L ?pkbTot ?bphtbTot ?daerahTot ?potputTot
+               ?dendaTot ?bungaKup ?normaPem ?koreksiTot ?susutFiskal ?korSusut ?rugiTot ?pph29Badan ?pph28aBadan ?angs25Badan
         WHERE {{
           BIND({wp_ref} AS ?wp)
-          BIND(EXISTS {{ ?wp rdf:type/rdfs:subClassOf* kbr:Badan }} AS ?isBadan)
-          BIND(EXISTS {{ ?wp rdf:type/rdfs:subClassOf* kbr:BadanUMKM }} AS ?isUmkmBadan)
-          OPTIONAL {{ ?wp kbr:hasOmzetTahunan ?omzet . }}
-          OPTIONAL {{ ?wp kbr:hasPenghasilanKenaPajakTahunan ?pkp . }}
-          OPTIONAL {{ ?wp kbr:memilikiFasilitas ?f31e . FILTER(?f31e = kbr:Fasilitas_Pasal31E_Diskon50Pct_11Pct) }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif kbr:Tarif_PPhBadan_Tbk_19Pct . kbr:Tarif_PPhBadan_Tbk_19Pct kbr:hasTarifPersen ?t19 . }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif kbr:Tarif_PPhBadan_22Pct . kbr:Tarif_PPhBadan_22Pct kbr:hasTarifPersen ?t22 . }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif kbr:Tarif_PPh26_4_BUT_BranchProfit_20Pct . kbr:Tarif_PPh26_4_BUT_BranchProfit_20Pct kbr:hasTarifPersen ?tBut . }}
-          BIND(IF(?isUmkmBadan && BOUND(?omzet), xsd:decimal(?omzet) * 0.005, ?unbound) AS ?pphUmkmBadan)
-          BIND(IF(BOUND(?f31e) && BOUND(?pkp) && BOUND(?omzet) && xsd:decimal(?omzet) > 0,
-                  IF(xsd:decimal(?omzet) > 4800000000.0, 4800000000.0 / xsd:decimal(?omzet), 1.0),
-                  0.0) AS ?ratio31E)
-          BIND(IF(?isBadan && BOUND(?pkp),
-                  IF(BOUND(?f31e) && BOUND(?omzet) && xsd:decimal(?omzet) > 0,
-                     (xsd:decimal(?pkp) * ?ratio31E * 0.11) + (xsd:decimal(?pkp) * (1.0 - ?ratio31E) * 0.22),
-                     IF(BOUND(?t19),
-                        xsd:decimal(?pkp) * (xsd:decimal(?t19) / 100.0),
-                        IF(BOUND(?t22), xsd:decimal(?pkp) * (xsd:decimal(?t22) / 100.0), ?unbound))),
-                  ?unbound) AS ?pphBadan)
-          BIND(IF(BOUND(?f31e) && BOUND(?pkp) && BOUND(?omzet) && xsd:decimal(?omzet) > 0,
-                  xsd:decimal(?pkp) * ?ratio31E * 0.11,
-                  ?unbound) AS ?penghematan31E)
-          BIND(IF(BOUND(?tBut) && BOUND(?pphBadan),
-                  (xsd:decimal(?pkp) - ?pphBadan) * (xsd:decimal(?tBut) / 100.0),
-                  ?unbound) AS ?butBpt)
+          OPTIONAL {{ ?wp kbr:hasilPPhBadanBruto ?pphBadanBruto . }}
+          OPTIONAL {{ ?wp kbr:hasilPPhBadanSetelahFasilitas ?pphBadanNet . }}
+          OPTIONAL {{ ?wp kbr:hasilPenghematanPasal31E ?save31e . }}
+          OPTIONAL {{ ?wp kbr:hasilBranchProfitTax ?butBpt . }}
+          OPTIONAL {{ ?wp kbr:hasilPPhFinalUMKM ?pphUmkm . }}
+          OPTIONAL {{ ?wp kbr:hasilPorsiBebas500JtOP ?porsi500 . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh17Terutang ?pphOp17 . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh21TERBulanan ?terBln . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh21TER11Bln ?ter11 . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh21DTPDitanggungPemerintah ?pph21Dtp . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPPNKeluaran ?ppnOut . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPPNMasukanKreditable ?ppnIn . }}
+          OPTIONAL {{ ?wp kbr:hasilPPNKurangBayar ?ppnNet . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPPnBM ?ppnbm . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPBBP2 ?pbbP2 . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPBBP3L ?pbbP3L . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPKBDanOpsen ?pkbTot . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalBPHTB ?bphtbTot . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPajakDaerahLain ?daerahTot . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPPhPotput ?potputTot . }}
+          OPTIONAL {{ ?wp kbr:hasilDendaAdminSPT ?dendaTot . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalSanksiBungaKUP ?bungaKup . }}
+          OPTIONAL {{ ?wp kbr:hasilNetoNormaPemeriksaanIDR ?normaPem . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalKoreksiFiskal ?koreksiTot . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalPenyusutanFiskal ?susutFiskal . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalKoreksiPenyusutan ?korSusut . }}
+          OPTIONAL {{ ?wp kbr:hasilTotalKompensasiKerugian ?rugiTot . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh29KurangBayar ?pph29Badan . }}
+          OPTIONAL {{ ?wp kbr:hasilPPh28ALebihBayar ?pph28aBadan . }}
+          OPTIONAL {{ ?wp kbr:hasilAngsuranPPh25Bulanan ?angs25Badan . }}
         }}
         LIMIT 1
         """
-        for row in g.query(q_badan):
-            if row.pphUmkmBadan is not None:
-                out["rincian"]["pph_final_umkm_badan_idr"] = round(float(row.pphUmkmBadan), 2)
-            if row.pphBadan is not None:
-                out["rincian"]["pph_badan_idr"] = round(float(row.pphBadan), 2)
-            if row.penghematan31E is not None:
-                out["rincian"]["penghematan_pasal_31e_idr"] = round(float(row.penghematan31E), 2)
+        for row in g.query(q_swrl):
+            is_umkm_badan = "BadanUMKM" in inf_set
+            is_umkm_op = "OP_UMKM_Bebas_500Jt" in inf_set or "OP_UMKM_Final_PP55" in inf_set
+            if is_umkm_badan and row.pphUmkm is not None:
+                out["rincian"]["pph_final_umkm_badan_idr"] = round(float(row.pphUmkm), 2)
+            badan_val = row.pphBadanNet if row.pphBadanNet is not None else row.pphBadanBruto
+            if badan_val is not None and not is_umkm_badan:
+                out["rincian"]["pph_badan_idr"] = round(float(badan_val), 2)
+            if row.save31e is not None and "BadanLayakPasal31E" in inf_set:
+                out["rincian"]["penghematan_pasal_31e_idr"] = round(float(row.save31e), 2)
             if row.butBpt is not None:
                 out["rincian"]["branch_profit_tax_but_idr"] = round(float(row.butBpt), 2)
-
-        # 2. PPh Orang Pribadi (UMKM OP bebas 500jt + Pasal 17 5 Lapis Progresif atas PKP)
-        q_op = f"""
-        PREFIX kbr: <{BASE_IRI}>
-        PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-        SELECT ?pphUmkmOp ?porsiBebas500Jt ?pphOp17
-        WHERE {{
-          BIND({wp_ref} AS ?wp)
-          BIND(EXISTS {{ ?wp rdf:type/rdfs:subClassOf* kbr:OrangPribadi }} AS ?isOp)
-          OPTIONAL {{ ?wp kbr:hasOmzetTahunan ?omzet . }}
-          OPTIONAL {{ ?wp kbr:hasPenghasilanKenaPajakTahunan ?pkp . }}
-          OPTIONAL {{ ?wp kbr:memilikiFasilitas ?fBebas . FILTER(?fBebas = kbr:Fasilitas_OP_UMKM_BebasPPh_500Jt) }}
-          OPTIONAL {{ ?wp kbr:memilikiFasilitas ?fPp55 . FILTER(?fPp55 = kbr:Fasilitas_PP55_Final_0_5Pct) }}
-          BIND(IF(?isOp && BOUND(?fBebas) && BOUND(?omzet),
-                  IF(xsd:decimal(?omzet) <= 500000000.0, xsd:decimal(?omzet), 500000000.0),
-                  ?unbound) AS ?porsiBebas500Jt)
-          BIND(IF(?isOp && BOUND(?fBebas) && BOUND(?omzet),
-                  IF(BOUND(?fPp55) && xsd:decimal(?omzet) > 500000000.0,
-                     (xsd:decimal(?omzet) - 500000000.0) * 0.005,
-                     0.0),
-                  ?unbound) AS ?pphUmkmOp)
-          BIND(IF(?isOp && BOUND(?pkp) && xsd:decimal(?pkp) > 0, xsd:decimal(?pkp), 0.0) AS ?p)
-          BIND(IF(?p < 60000000.0, ?p, 60000000.0) * 0.05 AS ?l1)
-          BIND(IF(?p > 60000000.0, (IF(?p < 250000000.0, ?p, 250000000.0) - 60000000.0) * 0.15, 0.0) AS ?l2)
-          BIND(IF(?p > 250000000.0, (IF(?p < 500000000.0, ?p, 500000000.0) - 250000000.0) * 0.25, 0.0) AS ?l3)
-          BIND(IF(?p > 500000000.0, (IF(?p < 5000000000.0, ?p, 5000000000.0) - 500000000.0) * 0.30, 0.0) AS ?l4)
-          BIND(IF(?p > 5000000000.0, (?p - 5000000000.0) * 0.35, 0.0) AS ?l5)
-          BIND(IF(?isOp && BOUND(?pkp), ?l1 + ?l2 + ?l3 + ?l4 + ?l5, ?unbound) AS ?pphOp17)
-        }}
-        LIMIT 1
-        """
-        for row in g.query(q_op):
-            if row.porsiBebas500Jt is not None:
-                out["rincian"]["porsi_omzet_bebas_500jt_idr"] = round(float(row.porsiBebas500Jt), 2)
-            if row.pphUmkmOp is not None:
-                out["rincian"]["pph_final_umkm_op_idr"] = round(float(row.pphUmkmOp), 2)
+            if is_umkm_op and row.porsi500 is not None:
+                out["rincian"]["porsi_omzet_bebas_500jt_idr"] = round(float(row.porsi500), 2)
+            if is_umkm_op and row.pphUmkm is not None:
+                out["rincian"]["pph_final_umkm_op_idr"] = round(float(row.pphUmkm), 2)
             if row.pphOp17 is not None:
                 out["rincian"]["pph_op_pasal17_idr"] = round(float(row.pphOp17), 2)
+            if row.terBln is not None:
+                out["rincian"]["pph21_ter_bulanan_idr"] = round(float(row.terBln), 2)
+            if row.ter11 is not None:
+                out["rincian"]["pph21_ter_11bln_idr"] = round(float(row.ter11), 2)
+            if row.pph21Dtp is not None:
+                out["rincian"]["pph21_dtp_idr"] = round(float(row.pph21Dtp), 2)
+            if row.ppnNet is not None:
+                out["rincian"]["ppn_terutang_idr"] = round(float(row.ppnNet), 2)
+            elif row.ppnOut is not None:
+                out["rincian"]["ppn_terutang_idr"] = round(float(row.ppnOut), 2)
+            if row.ppnOut is not None:
+                out["rincian"]["ppn_keluaran_idr"] = round(float(row.ppnOut), 2)
+            if row.ppnIn is not None and float(row.ppnIn) > 0:
+                out["rincian"]["ppn_masukan_kreditable_idr"] = round(float(row.ppnIn), 2)
+            if row.ppnbm is not None and float(row.ppnbm) > 0:
+                out["rincian"]["ppnbm_terutang_idr"] = round(float(row.ppnbm), 2)
+            if row.pbbP2 is not None:
+                out["rincian"]["pbb_terutang_idr"] = round(float(row.pbbP2), 2)
+            if row.pbbP3L is not None:
+                out["rincian"]["pbb_p3l_terutang_idr"] = round(float(row.pbbP3L), 2)
+            if row.pkbTot is not None and float(row.pkbTot) > 0:
+                out["rincian"]["pkb_dan_opsen_idr"] = round(float(row.pkbTot), 2)
+            if row.bphtbTot is not None and float(row.bphtbTot) > 0:
+                out["rincian"]["bphtb_terutang_idr"] = round(float(row.bphtbTot), 2)
+            if row.daerahTot is not None and float(row.daerahTot) > 0:
+                out["rincian"]["pajak_daerah_lain_idr"] = round(float(row.daerahTot), 2)
+            if row.potputTot is not None and float(row.potputTot) > 0:
+                out["rincian"]["total_pph_potput_idr"] = round(float(row.potputTot), 2)
+            if row.dendaTot is not None and float(row.dendaTot) > 0:
+                out["rincian"]["denda_administratif_tetap_idr"] = round(float(row.dendaTot), 2)
+            if row.bungaKup is not None and float(row.bungaKup) > 0:
+                out["rincian"]["sanksi_bunga_kup_idr"] = round(float(row.bungaKup), 2)
+            if row.normaPem is not None:
+                out["rincian"]["penghasilan_neto_norma_pemeriksaan_idr"] = round(float(row.normaPem), 2)
+            if row.koreksiTot is not None:
+                out["rincian"]["total_koreksi_fiskal_idr"] = round(float(row.koreksiTot), 2)
+            if row.susutFiskal is not None:
+                out["rincian"]["total_penyusutan_fiskal_idr"] = round(float(row.susutFiskal), 2)
+            if row.korSusut is not None:
+                out["rincian"]["total_koreksi_penyusutan_idr"] = round(float(row.korSusut), 2)
+            if row.rugiTot is not None:
+                out["rincian"]["total_kompensasi_kerugian_idr"] = round(float(row.rugiTot), 2)
+            if row.pph29Badan is not None:
+                out["rincian"]["pph29_kurang_bayar_badan_idr"] = round(float(row.pph29Badan), 2)
+            if row.pph28aBadan is not None:
+                out["rincian"]["pph28a_lebih_bayar_badan_idr"] = round(float(row.pph28aBadan), 2)
+            if row.angs25Badan is not None:
+                out["rincian"]["angsuran_pph25_bulanan_idr"] = round(float(row.angs25Badan), 2)
 
-        # 3. PPN (12% BKP Mewah vs 11% Efektif Non-Mewah DPP 11/12) & PBB-P2
-        q_ppn_pbb = f"""
-        PREFIX kbr: <{BASE_IRI}>
-        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-        SELECT ?ppnTerutang ?pbbTerutang
-        WHERE {{
-          BIND({wp_ref} AS ?wp)
-          OPTIONAL {{ ?wp kbr:hasDPP_PPN ?dpp . }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif ?t12 . FILTER(?t12 = kbr:Tarif_PPN_12Pct) }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif ?t11 . FILTER(?t11 = kbr:Tarif_PPN_Efektif_11Pct) }}
-          OPTIONAL {{ ?wp kbr:hasNilaiNJOP ?njop . }}
-          OPTIONAL {{ ?wp kbr:hasNJOPTKP_PBB ?njoptkpIn . }}
-          OPTIONAL {{ ?wp kbr:hasPersentaseNJOP_PBB ?njopPctIn . }}
-          OPTIONAL {{ ?wp kbr:berdomisiliDi ?wil . }}
-          OPTIONAL {{ ?wp kbr:isDomisiliDKI ?isDki . }}
-          OPTIONAL {{
-            ?wp kbr:dikenaiTarif ?tpbb .
-            FILTER(?tpbb IN (
-              kbr:Tarif_PBB_DKI_0_5Pct, kbr:Tarif_PBB_Semarang_0_3Pct,
-              kbr:Tarif_PBB_Surabaya_L1_0_05Pct, kbr:Tarif_PBB_Surabaya_L2_0_10Pct,
-              kbr:Tarif_PBB_Surabaya_L3_0_15Pct, kbr:Tarif_PBB_Surabaya_L4_0_20Pct,
-              kbr:Tarif_PBB_Surabaya_L5_0_25Pct, kbr:Tarif_PBB_Surabaya_L6_0_30Pct
-            ))
-            ?tpbb kbr:hasTarifPersen ?ratePbb .
-          }}
-          BIND(IF(BOUND(?dpp) && BOUND(?t12), xsd:decimal(?dpp) * 0.12,
-                  IF(BOUND(?dpp) && BOUND(?t11), xsd:decimal(?dpp) * (11.0 / 12.0) * 0.12, ?unbound)) AS ?ppnTerutang)
-          BIND(IF(BOUND(?njoptkpIn), xsd:decimal(?njoptkpIn),
-                  IF((BOUND(?wil) && ?wil = kbr:Wilayah_DKI_Jakarta) || (BOUND(?isDki) && ?isDki = true), 60000000.0,
-                     IF(BOUND(?wil) && ?wil = kbr:Wilayah_Kota_Surabaya, 15000000.0, 10000000.0))) AS ?njoptkp)
-          BIND(IF(BOUND(?njopPctIn), xsd:decimal(?njopPctIn) / 100.0, 1.0) AS ?njopRatio)
-          BIND(IF(BOUND(?ratePbb) && BOUND(?njop),
-                  IF(xsd:decimal(?njop) > ?njoptkp, (xsd:decimal(?njop) - ?njoptkp) * ?njopRatio * (xsd:decimal(?ratePbb) / 100.0), 0.0),
-                  ?unbound) AS ?pbbTerutang)
+        # Neto SumberPekerjaanBebas (NPPN) dari SWRL
+        q_nppn = f"""
+        PREFIX kbr: <{ONT_BASE_IRI}>
+        SELECT ?neto WHERE {{
+          {wp_ref} kbr:hasSumberPenghasilan ?s .
+          ?s a kbr:SumberPekerjaanBebas ;
+             kbr:hasilNetoSumber ?neto .
         }}
         LIMIT 1
         """
-        for row in g.query(q_ppn_pbb):
-            if row.ppnTerutang is not None:
-                out["rincian"]["ppn_terutang_idr"] = round(float(row.ppnTerutang), 2)
-            if row.pbbTerutang is not None:
-                out["rincian"]["pbb_terutang_idr"] = round(float(row.pbbTerutang), 2)
+        for row in g.query(q_nppn):
+            out["rincian"]["penghasilan_neto_nppn_idr"] = round(float(row.neto), 2)
 
-        # 4. Sanksi Denda KUP Nominal Tetap (OP 100rb, Badan 1jt, Masa PPN 500rb)
-        q_denda = f"""
-        PREFIX kbr: <{BASE_IRI}>
-        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-        SELECT (SUM(xsd:decimal(?nom)) AS ?totalDenda)
-        WHERE {{
-          {wp_ref} kbr:berisikoSanksi ?s .
-          ?s kbr:hasNominalSanksi ?nom .
+        # Rincian PPh Final Pasal 4(2) dari SWRL per transaksi
+        q_f42 = f"""
+        PREFIX kbr: <{ONT_BASE_IRI}>
+        SELECT ?jenis ?tax WHERE {{
+          {wp_ref} kbr:hasTransaksiPotput ?t .
+          ?t a kbr:TransaksiPPhFinal4_2 ;
+             kbr:hasJenisObjekPotput ?jenis ;
+             kbr:hasilPPhPotput ?tax .
         }}
         """
-        for row in g.query(q_denda):
-            if row.totalDenda is not None and float(row.totalDenda) > 0:
-                out["rincian"]["denda_administratif_tetap_idr"] = round(float(row.totalDenda), 2)
-
-        # 5. PPh Final Pasal 4 ayat (2) (terpisah dari PKP tarif umum Pasal 17 / Badan)
-        q_pph4_2 = f"""
-        PREFIX kbr: <{BASE_IRI}>
-        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-        SELECT ?pphSewa ?pphDep ?pphKonst ?pphAlih
-        WHERE {{
-          BIND({wp_ref} AS ?wp)
-          BIND(EXISTS {{ ?wp kbr:memilikiFasilitas kbr:Fasilitas_Pengecualian_SewaPenginapan_PP34 }} AS ?excSewa)
-          BIND(
-            EXISTS {{ ?wp kbr:memilikiFasilitas kbr:Fasilitas_Pengecualian_Deposito_Dibawah_7_5Jt }}
-            || EXISTS {{ ?wp kbr:memilikiFasilitas kbr:Fasilitas_Restitusi_BungaDeposito_DibawahPTKP }}
-            AS ?excDep
-          )
-          BIND(EXISTS {{ ?wp kbr:memilikiFasilitas kbr:Fasilitas_Pengecualian_Pengalihan_OP_Dibawah60Jt_PTKP }} AS ?excAlih)
-          OPTIONAL {{ ?wp kbr:hasNilaiSewaTanahBangunanTahunan ?brutoSewa . }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif kbr:Tarif_PPhFinal_SewaTanahBangunan_10Pct . kbr:Tarif_PPhFinal_SewaTanahBangunan_10Pct kbr:hasTarifPersen ?pctSewa . }}
-          OPTIONAL {{ ?wp kbr:hasBungaDepositoTabunganTahunan ?brutoDep . }}
-          OPTIONAL {{ ?wp kbr:dikenaiTarif kbr:Tarif_PPhFinal_BungaDepositoTabungan_20Pct . kbr:Tarif_PPhFinal_BungaDepositoTabungan_20Pct kbr:hasTarifPersen ?pctDep . }}
-          OPTIONAL {{ ?wp kbr:hasNilaiBrutoJasaKonstruksi ?brutoKonst . }}
-          OPTIONAL {{
-            ?wp kbr:dikenaiTarif ?tKonst .
-            FILTER(?tKonst IN (
-              kbr:Tarif_PPhFinal_Konstruksi_KecilSBU_1_75Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_NonKecilSBU_2_65Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_TerintegrasiSBU_2_65Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_TanpaSBU_4Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_TerintegrasiTanpaSBU_4Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_KonsultansiSBU_3_5Pct,
-              kbr:Tarif_PPhFinal_Konstruksi_KonsultansiTanpaSBU_6Pct
-            ))
-            ?tKonst kbr:hasTarifPersen ?pctKonst .
-          }}
-          OPTIONAL {{ ?wp kbr:hasNilaiPengalihanTanahBangunan ?brutoAlih . }}
-          OPTIONAL {{
-            ?wp kbr:dikenaiTarif ?tAlih .
-            FILTER(?tAlih IN (
-              kbr:Tarif_PPhFinal_PengalihanTanahBangunan_2_5Pct,
-              kbr:Tarif_PPhFinal_PengalihanRumahSederhana_1Pct,
-              kbr:Tarif_PPhFinal_PengalihanKepadaPemerintah_0Pct
-            ))
-            ?tAlih kbr:hasTarifPersen ?pctAlih .
-          }}
-          BIND(IF(BOUND(?brutoSewa) && BOUND(?pctSewa),
-                  IF(?excSewa, 0.0, xsd:decimal(?brutoSewa) * (xsd:decimal(?pctSewa) / 100.0)),
-                  ?unbound) AS ?pphSewa)
-          BIND(IF(BOUND(?brutoDep) && BOUND(?pctDep),
-                  IF(?excDep, 0.0, xsd:decimal(?brutoDep) * (xsd:decimal(?pctDep) / 100.0)),
-                  ?unbound) AS ?pphDep)
-          BIND(IF(BOUND(?brutoKonst) && BOUND(?pctKonst),
-                  xsd:decimal(?brutoKonst) * (xsd:decimal(?pctKonst) / 100.0),
-                  ?unbound) AS ?pphKonst)
-          BIND(IF(BOUND(?brutoAlih) && BOUND(?pctAlih),
-                  IF(?excAlih, 0.0, xsd:decimal(?brutoAlih) * (xsd:decimal(?pctAlih) / 100.0)),
-                  ?unbound) AS ?pphAlih)
-        }}
-        LIMIT 1
-        """
-        for row in g.query(q_pph4_2):
-            final_parts = []
-            if row.pphSewa is not None:
-                v = round(float(row.pphSewa), 2)
+        final_parts: List[float] = []
+        for row in g.query(q_f42):
+            j = str(row.jenis)
+            v = round(float(row.tax), 2)
+            if j.startswith("SEWA_"):
                 out["rincian"]["pph_final_sewa_tanah_bangunan_idr"] = v
-                final_parts.append(v)
-            if row.pphDep is not None:
-                v = round(float(row.pphDep), 2)
+            elif j.startswith("DEPOSITO_") or j.startswith("DHE_"):
                 out["rincian"]["pph_final_bunga_deposito_idr"] = v
-                final_parts.append(v)
-            if row.pphKonst is not None:
-                v = round(float(row.pphKonst), 2)
+            elif j.startswith("KONSTRUKSI_"):
                 out["rincian"]["pph_final_jasa_konstruksi_idr"] = v
-                final_parts.append(v)
-            if row.pphAlih is not None:
-                v = round(float(row.pphAlih), 2)
+            elif j.startswith("PENGALIHAN_"):
                 out["rincian"]["pph_final_pengalihan_tanah_bangunan_idr"] = v
-                final_parts.append(v)
-            if final_parts:
-                out["rincian"]["total_pph_final_pasal4_2_idr"] = round(sum(final_parts), 2)
+            final_parts.append(v)
+        if final_parts:
+            q_f42_tot = f"""
+            PREFIX kbr: <{ONT_BASE_IRI}>
+            SELECT (SUM(?tax) AS ?tot) WHERE {{
+              {wp_ref} kbr:hasTransaksiPotput ?t .
+              ?t a kbr:TransaksiPPhFinal4_2 ;
+                 kbr:hasilPPhPotput ?tax .
+            }}
+            """
+            for trow in g.query(q_f42_tot):
+                if trow.tot is not None:
+                    out["rincian"]["total_pph_final_pasal4_2_idr"] = round(float(trow.tot), 2)
 
         return out
 

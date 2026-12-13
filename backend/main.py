@@ -147,7 +147,7 @@ def post_reason(req: ReasonRequest) -> dict:
     try:
         _validate_lookups(req)
         wp_kind, props, ctx = to_internal(engine, req)
-        v1 = engine.reason(req.wp_id, wp_kind, props)
+        v1 = engine.reason(req.wp_id, wp_kind, props, entities=ctx.get("entities"))
         return build_response(engine, req, v1, ctx)
     except HTTPException:
         raise
