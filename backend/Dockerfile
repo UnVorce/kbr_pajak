@@ -15,7 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Java JRE wajib: owlready2 menjalankan reasoner HermiT lewat JVM.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openjdk-17-jre-headless curl \
+    && apt-get install -y --no-install-recommends default-jre-headless curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
