@@ -34,7 +34,7 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /kbr_pajak/
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://kbrpajak-production.up.railway.app/api' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
