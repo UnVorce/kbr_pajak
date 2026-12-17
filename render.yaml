@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: kbr-pajak-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: KBR_CORS_ORIGINS
+        value: "*"
+      - key: KBR_WORKERS
+        value: "1"
+      - key: KBR_WARMUP
+        value: "0"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx160m"

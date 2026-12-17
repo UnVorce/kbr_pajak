@@ -9,7 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     KBR_PROJECT_ROOT=/app \
-    KBR_WORKERS=2
+    KBR_WORKERS=1 \
+    KBR_WARMUP=0 \
+    JAVA_TOOL_OPTIONS="-Xmx160m"
 
 # Java JRE wajib: owlready2 menjalankan reasoner HermiT lewat JVM.
 RUN apt-get update \
@@ -33,4 +35,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/api/health || exit 1
 
-CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers ${KBR_WORKERS} --timeout-keep-alive 75"]
+CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${KBR_WORKERS} --timeout-keep-alive 75"]

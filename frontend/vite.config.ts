@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   const target = env.VITE_PROXY_TARGET || 'http://127.0.0.1:8000'
   return {
+    base: env.VITE_BASE || '/',
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
