@@ -2,198 +2,185 @@ import { useState, type ReactNode } from 'react'
 import { useApp } from '../state'
 import { Btn, Modal, Pill, cn } from './ui'
 
-const STEPS = [
-  { n: 1, short: 'Asesmen & Risiko', title: 'Tahap 1: Profil & Deteksi Risiko', desc: 'Klasifikasi profesi, tarif daerah (Perda), TER PPh 21, & risiko audit.' },
-  { n: 2, short: 'Strategi Skema', title: 'Tahap 2: Komparasi Skema Pajak', desc: 'Memilih skema terhemat secara legal (Final vs Norma vs Umum).' },
-  { n: 3, short: 'Kewajiban & Kalender', title: 'Tahap 3: Kewajiban & Kalender', desc: 'Status SPT 1770/1771, pembukuan, & tanggal jatuh tempo.' },
-  { n: 4, short: 'Yurisprudensi CBR', title: 'Tahap 4: CBR Yurisprudensi', desc: 'Pencocokan putusan Pengadilan Pajak & bukti menang.' },
-  { n: 5, short: 'Playbook Coretax', title: 'Tahap 5: Playbook Coretax', desc: 'Panduan modul bayar, Kode Billing KAP & KJS.' },
-  { n: 6, short: 'Dasar Hukum', title: 'Tahap 6: Rantai Dasar Hukum', desc: 'Validasi teks naskah pasal konsolidasi resmi.' },
+export const STEPS = [
+  { n: 1, short: 'Profil & Risiko', title: 'Profil & Deteksi Risiko', desc: 'Isi profil singkat, lihat estimasi pajak dan risiko sanksi.' },
+  { n: 2, short: 'Skema Hemat', title: 'Pilih Skema Pajak Terhemat', desc: 'Bandingkan PPh Final, Normal, dan Norma (NPPN).' },
+  { n: 3, short: 'Kewajiban & Jadwal', title: 'Kewajiban & Jadwal Lapor', desc: 'Apa saja yang wajib dilakukan dan kapan tenggatnya.' },
+  { n: 4, short: 'Contoh Putusan', title: 'Contoh Putusan Sengketa', desc: 'Pelajari kasus serupa di Pengadilan Pajak.' },
+  { n: 5, short: 'Cara Bayar & Lapor', title: 'Panduan Bayar & Lapor (Coretax)', desc: 'Langkah membuat kode billing dan melapor SPT.' },
 ]
 
+function Logo() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="10" fill="#7d0a4b" />
+      <path d="M20 8l10 4v8c0 6-4.2 10.4-10 12-5.8-1.6-10-6-10-12v-8z" fill="none" stroke="#fff" strokeWidth="2" />
+      <path d="M15 19h10M15 23h10M17 15v12" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
+function Stepper() {
+  const { step, setStep } = useApp()
+  const current = STEPS[step - 1]
+  return (
+    <nav aria-label="Langkah penggunaan" className="no-print border-b border-line bg-white shadow-sm">
+      <div className="mx-auto max-w-[1180px] px-4 py-2.5 sm:px-6">
+        {/* Teks langkah aktif (layar kecil) */}
+        <p className="mb-2 text-[13px] font-semibold text-muted lg:hidden">
+          Langkah {step} dari {STEPS.length} · <span className="text-wine">{current.short}</span>
+        </p>
+        <ol className="m-0 flex list-none items-center gap-1 p-0">
+          {STEPS.map((s, idx) => {
+            const done = s.n < step
+            const active = s.n === step
+            return (
+              <li key={s.n} className={cn('flex items-center', idx < STEPS.length - 1 && 'flex-1 min-w-0')}>
+                <button
+                  type="button"
+                  onClick={() => setStep(s.n)}
+                  aria-current={active ? 'step' : undefined}
+                  title={`${s.n}. ${s.title}`}
+                  className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-0 bg-transparent px-1.5 py-1 text-left transition hover:bg-soft"
+                >
+                  <span
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-extrabold transition',
+                      active && 'border-wine bg-wine text-white',
+                      done && 'border-ok-text bg-ok-text text-white',
+                      !active && !done && 'border-line bg-white text-muted group-hover:border-wine/50',
+                    )}
+                  >
+                    {done ? '✓' : s.n}
+                  </span>
+                  <span className={cn('hidden whitespace-nowrap text-[13px] font-semibold lg:block', active ? 'text-wine' : done ? 'text-ink' : 'text-muted')}>
+                    {s.short}
+                  </span>
+                </button>
+                {idx < STEPS.length - 1 && (
+                  <span aria-hidden="true" className={cn('mx-1 h-0.5 min-w-3 flex-1 rounded', done ? 'bg-ok-text' : 'bg-line')} />
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </nav>
+  )
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { profile, step, setStep, citeData, closeCite, backendOnline, reasoning } = useApp()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const { profile, showLanding, goHome, setStep, citeData, closeCite, backendOnline, reasoning, resetProfile } = useApp()
+  const [confirmReset, setConfirmReset] = useState(false)
 
   return (
     <div className="min-h-screen">
-      {/* TOP BAR */}
-      <header className="sticky top-0 z-50 border-b border-wine bg-ink text-mist">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-6 py-3">
-          <a href="#top" onClick={(e) => { e.preventDefault(); setStep(1) }} className="flex items-center gap-2.5 text-mist no-underline">
-            <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
-              <rect width="40" height="40" rx="10" fill="#5A0334" />
-              <path d="M20 8l10 4v8c0 6-4.2 10.4-10 12-5.8-1.6-10-6-10-12v-8z" fill="none" stroke="#DBDBDB" strokeWidth="2" />
-              <path d="M15 19h10M15 23h10M17 15v12" stroke="#DBDBDB" strokeWidth="2" strokeLinecap="round" fill="none" />
-            </svg>
-            <span className="leading-tight">
-              <b className="block text-[17px]">PajakKu</b>
-              <span className="block text-[11px] text-lt">Mitigasi Risiko &amp; Yurisprudensi</span>
-            </span>
-          </a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[1000] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-wine">
+        Lewati ke konten utama
+      </a>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
-            {STEPS.map((s) => (
-              <button
-                key={s.n}
-                type="button"
-                onClick={() => setStep(s.n)}
-                className={cn(
-                  'cursor-pointer rounded-lg border-0 px-3 py-1.5 text-[13px] font-semibold transition',
-                  step === s.n ? 'bg-wine text-white' : 'bg-transparent text-mist hover:bg-white/10',
-                )}
-              >{s.short}</button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <span
-              title={backendOnline ? 'Terhubung ke API Reasoning HermiT (v2.0.0)' : 'Mode offline / fallback lokal'}
-              className={cn(
-                'hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold',
-                backendOnline
-                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                  : 'border-amber-400/40 bg-amber-500/15 text-amber-200',
-              )}
+      {/* HEADER + STEPPER (menempel di atas) */}
+      <div className="sticky top-0 z-50">
+        <header className="bg-ink text-mist">
+          <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+            <a
+              href="#/"
+              onClick={(e) => { e.preventDefault(); goHome() }}
+              className="flex shrink-0 items-center gap-2.5 text-mist no-underline"
+              aria-label="PajakKu — kembali ke Beranda"
             >
-              <span className={cn('h-1.5 w-1.5 rounded-full', backendOnline ? 'bg-emerald-400' : 'bg-amber-400')} />
-              {backendOnline ? (reasoning.isFetching ? 'HermiT…' : 'BE Online') : 'Offline'}
-            </span>
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-mist">
-              {profile.tipe === 'OP' ? 'Subjek: Orang Pribadi' : `Subjek: Badan (${profile.bentuk})`}
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Buka menu"
-              aria-expanded={mobileOpen}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-transparent text-lg text-mist lg:hidden"
-            >☰</button>
-          </div>
-        </div>
+              <Logo />
+              <span className="whitespace-nowrap leading-tight">
+                <b className="block text-base text-white">PajakKu</b>
+                <span className="hidden text-xs text-lt sm:block">Asisten Pajak &amp; Risiko</span>
+              </span>
+            </a>
 
-        {mobileOpen && (
-          <div className="flex flex-col gap-1 border-t border-wine bg-bur px-6 py-3 lg:hidden">
-            {STEPS.map((s) => (
-              <button
-                key={s.n}
-                type="button"
-                onClick={() => { setStep(s.n); setMobileOpen(false) }}
-                className="cursor-pointer border-0 bg-transparent py-2 text-left text-sm font-semibold text-mist"
-              >Tahap {s.n}: {s.short}</button>
-            ))}
+            <div className="flex items-center gap-2">
+              {!showLanding && (
+                <span className="hidden rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-mist md:inline-block">
+                  {profile.tipe === 'OP' ? 'Orang Pribadi' : `Badan (${profile.bentuk})`}
+                </span>
+              )}
+              <span
+                title={backendOnline ? 'Terhubung ke mesin aturan pajak (hitungan penuh).' : 'Tidak terhubung ke server. Hitungan memakai data lokal yang lebih sederhana.'}
+                className={cn(
+                  'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold',
+                  backendOnline
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                    : 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+                )}
+              >
+                <span className={cn('h-2 w-2 shrink-0 rounded-full', backendOnline ? 'bg-emerald-400' : 'bg-amber-400')} />
+                {backendOnline ? (reasoning.isFetching ? 'Menghitung…' : 'Terhubung') : 'Mode Sederhana'}
+              </span>
+              {showLanding ? (
+                <Btn variant="light" size="sm" onClick={() => setStep(1)}>Mulai</Btn>
+              ) : (
+                <button
+                  type="button"
+                  onClick={goHome}
+                  className="hidden min-h-9 cursor-pointer rounded-lg border border-white/25 bg-transparent px-3 text-[13px] font-semibold text-mist hover:bg-white/10 sm:block"
+                >Beranda</button>
+              )}
+            </div>
+          </div>
+        </header>
+        {!showLanding && <Stepper />}
+      </div>
+
+      <main id="main">
+        {showLanding ? <Landing /> : (
+          <div className="mx-auto min-h-[calc(100vh-260px)] max-w-[1180px] px-4 pb-8 pt-6 sm:px-6">
+            {children}
+            <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-[13px] text-muted">
+              <span>
+                Hasil di halaman ini berupa <b>estimasi</b> untuk edukasi, bukan ketetapan resmi DJP atau pemerintah daerah.
+              </span>
+              {confirmReset ? (
+                <span className="flex items-center gap-2">
+                  <span className="font-semibold text-ink">Hapus semua isian?</span>
+                  <Btn size="sm" variant="wine" onClick={() => { resetProfile(); setConfirmReset(false); setStep(1) }}>Ya, hapus</Btn>
+                  <Btn size="sm" variant="outline" onClick={() => setConfirmReset(false)}>Batal</Btn>
+                </span>
+              ) : (
+                <button type="button" onClick={() => setConfirmReset(true)} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-wine underline">
+                  Atur ulang semua isian
+                </button>
+              )}
+            </div>
           </div>
         )}
-      </header>
-
-      <main id="top">
-        {/* HERO */}
-        <section className="border-b-2 border-wine bg-gradient-to-br from-ink via-bur to-wine px-6 py-11 text-mist">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-8">
-            <div className="min-w-0 flex-1 basis-[540px]">
-              <p className="mb-2.5 font-mono text-xs uppercase tracking-[.08em] text-lt">
-                Sistem Pakar Perpajakan Terpadu · {profile.tipe === 'OP' ? 'Wajib Pajak Orang Pribadi' : 'Wajib Pajak Badan Usaha'}
-              </p>
-              <h1 className="mb-3 text-[clamp(26px,3.4vw,40px)] font-extrabold leading-[1.15] tracking-tight">
-                Mitigasi Risiko Pajak, Tarif Daerah, &amp; Yurisprudensi Hukum
-              </h1>
-              <p className="mb-5 max-w-[660px] text-[15px] text-lt">
-                Platform pendampingan kepatuhan perpajakan cerdas untuk Wajib Pajak Orang Pribadi dan Badan Usaha. Memandu Anda dari identifikasi risiko fiskal, kalkulasi TER PPh 21, penetapan Perda lokal, hingga preseden putusan Pengadilan Pajak:
-              </p>
-
-              <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  ['01', 'DIAGNOSTIK & PROFESI', 'Profil & Risiko Fiskal', 'Mendiagnosis pekerjaan utama & sampingan, PPh 21 TER, tarif Perda daerah, dan 10 pola risiko audit.'],
-                  ['02', 'STRATEGI HEMAT', 'Optimasi Skema Pajak', 'Komparasi matematis PPh Final 0,5% PP 55/2022 vs Norma NPPN PER-17/2015 vs Skema Pembukuan.'],
-                  ['03', 'KEPATUHAN & KASUS', 'Kalender & Preseden CBR', 'Jadwal tenggat resmi & pembelajaran ratio decidendi 284 putusan riil Pengadilan Pajak.'],
-                  ['04', 'EKSEKUSI PEMBAYARAN', 'Playbook Coretax DJP', 'Panduan langkah pembayaran KAP/KJS akurat & rujukan pasal hukum kanonik.'],
-                ].map(([num, tag, b, p]) => (
-                  <div key={num} className="rounded-xl border border-white/18 bg-white/8 p-3.5">
-                    <div className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-lt">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-wine-light text-[11px] text-white">{num}</span> {tag}
-                    </div>
-                    <b className="mb-1 block text-[13.5px] text-white">{b}</b>
-                    <p className="m-0 text-xs leading-snug text-lt">{p}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Btn variant="light" onClick={() => setStep(1)}>Mulai Asesmen Bertahap</Btn>
-                <Btn variant="line" onClick={() => setStep(5)}>Buka Playbook Coretax</Btn>
-              </div>
-            </div>
-
-            <div className="min-w-[260px] flex-1 basis-[320px] rounded-2xl border border-wine-light bg-black/25 p-5">
-              <div className="font-mono text-xs uppercase tracking-[.08em] text-lt">Alur Tahapan Kepatuhan Terpadu</div>
-              <ol className="mt-3.5 list-none space-y-2.5 p-0">
-                {STEPS.map((s) => (
-                  <li key={s.n} onClick={() => setStep(s.n)} className="flex cursor-pointer items-start gap-2.5 text-[13px] hover:opacity-90">
-                    <i className={cn('inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold not-italic', step === s.n ? 'bg-white text-wine' : 'bg-wine text-mist')}>{s.n}</i>
-                    <div><b className="block">{s.title}</b><span className="text-xs text-lt">{s.desc}</span></div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        <div className="mx-auto max-w-[1240px] px-6">
-          {/* STEPPER BAR */}
-          <nav id="stepper" aria-label="Tahapan Navigasi Task" className="my-6 flex gap-2 overflow-x-auto rounded-[14px] border border-line bg-card p-2.5">
-            {STEPS.map((s) => {
-              const active = step === s.n
-              return (
-                <button
-                  key={s.n}
-                  type="button"
-                  onClick={() => setStep(s.n)}
-                  className={cn(
-                    'flex min-w-[155px] flex-1 cursor-pointer items-center gap-2.5 rounded-[10px] border-[1.5px] px-3.5 py-2.5 text-left text-[13px] font-bold transition',
-                    active ? 'border-wine bg-wine text-mist shadow-md' : 'border-transparent bg-soft text-ink hover:border-line',
-                  )}
-                >
-                  <span className={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-extrabold', active ? 'bg-mist text-wine' : 'bg-wine text-mist')}>
-                    {s.n}
-                  </span>
-                  <span>{s.short}</span>
-                </button>
-              )
-            })}
-          </nav>
-
-          {children}
-        </div>
       </main>
 
       {/* FOOTER */}
-      <footer className="mt-16 bg-ink px-6 pb-8 pt-12 text-mist">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-8 border-b border-[#3a3236] pb-8">
-          <div>
-            <b className="text-xl tracking-tight text-white">PajakKu · Knowledge-Based System</b>
-            <p className="my-2 max-w-[520px] text-[13px] leading-relaxed text-lt">
-              Sistem Informasi Prosedur dan Mitigasi Risiko Perpajakan Indonesia Menggunakan Reasoning Berbasis Ontologi dan Case-Based Reasoning Yurisprudensi.
+      <footer className="no-print bg-ink px-4 pb-8 pt-10 text-mist sm:px-6">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-8 border-b border-white/15 pb-8">
+          <div className="max-w-[560px]">
+            <b className="text-base tracking-tight text-white">PajakKu · Sistem Berbasis Pengetahuan</b>
+            <p className="my-2 text-sm leading-relaxed text-lt">
+              Sistem informasi prosedur dan mitigasi risiko perpajakan Indonesia yang memakai penalaran berbasis ontologi dan <i>case-based reasoning</i> dari putusan Pengadilan Pajak.
             </p>
             <p className="mt-1.5 text-[13px] font-semibold text-mist">
-              Program Studi Sains Data · Fakultas Teknologi Informasi dan Sains Data (FATISDA) · Universitas Sebelas Maret (UNS)
+              Program Studi Sains Data · FATISDA · Universitas Sebelas Maret (UNS)
             </p>
           </div>
           <div>
-            <b className="text-white">Tujuan Pembangunan Berkelanjutan (SDGs)</b>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {['SDG 16: Keadilan & Kelembagaan Tangguh', 'SDG 8: Pekerjaan Layak & Pertumbuhan Ekonomi', 'SDG 17: Kemitraan untuk Mencapai Tujuan', 'SDG 9: Industri, Inovasi, & Infrastruktur'].map((x) => (
-                <span key={x} className="rounded-md border border-white/12 bg-white/8 px-2.5 py-1 text-[11px] text-mist">{x}</span>
+            <b className="text-white">Selaras dengan SDGs</b>
+            <div className="mt-2.5 flex max-w-[460px] flex-wrap gap-2">
+              {['SDG 16: Keadilan & Kelembagaan Tangguh', 'SDG 8: Pertumbuhan Ekonomi', 'SDG 17: Kemitraan', 'SDG 9: Inovasi & Infrastruktur'].map((x) => (
+                <span key={x} className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-mist">{x}</span>
               ))}
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-6 max-w-[1240px] text-xs leading-relaxed text-[#8e888b]">
-          Dikembangkan untuk mata kuliah Knowledge-Based Reasoning (KBR), Program Studi Sains Data, Fakultas Teknologi Informasi dan Sains Data (FATISDA), Universitas Sebelas Maret (UNS). Seluruh formula matematis, batasan ambang omzet, tabel TER PP 58/2023, tarif Perda daerah, dan preseden yurisprudensi bersumber dari basis data hukum perpajakan nasional.
-        </div>
+        <p className="mx-auto mt-6 max-w-[1180px] text-xs leading-relaxed text-[#a39da0]">
+          Dikembangkan untuk mata kuliah Knowledge-Based Reasoning (KBR). Aplikasi ini bukan nasihat pajak resmi. Untuk keputusan penting, konfirmasikan ke KPP, Bapenda, atau konsultan pajak berizin.
+        </p>
       </footer>
 
       {citeData && (
-        <Modal title={citeData.title} meta={`Locator Resmi: ${citeData.loc}`} onClose={closeCite}>
+        <Modal title={citeData.title} meta={`Rujukan: ${citeData.loc}`} onClose={closeCite}>
           {citeData.text}
         </Modal>
       )}
@@ -201,12 +188,197 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
+const Icon = ({ d, className }: { d: string; className?: string }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <path d={d} />
+  </svg>
+)
+
+const FEATURES = [
+  { icon: 'M4 19V5M4 19h16M8 15l3-4 3 2 4-6', t: 'Estimasi pajak pusat & daerah', d: 'PPh, PPN, dan pajak daerah seperti PBB-P2 dihitung terpisah sesuai domisili dan profil Anda.' },
+  { icon: 'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3zM12 8v5M12 16h.01', t: 'Deteksi risiko sanksi', d: 'Jawab beberapa pertanyaan kepatuhan, lalu lihat tingkat risiko, perkiraan denda, dan langkah perbaikannya.' },
+  { icon: 'M6 3h12v18l-6-3-6 3V3zM9 8h6M9 12h6', t: 'Skema pajak paling hemat', d: 'PPh Final 0,5%, pembukuan, dan norma (NPPN) dibandingkan sekaligus, lengkap dengan alasannya.' },
+  { icon: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z', t: 'Kewajiban & jadwal lapor', d: 'Daftar kewajiban, formulir SPT, dan tenggat resmi supaya tidak terkena denda keterlambatan.' },
+  { icon: 'M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0L7 7zM17 7l-3 7a3 3 0 006 0l-3-7z', t: 'Contoh putusan sengketa', d: 'Cari kasus serupa di Pengadilan Pajak: apa alasan hakim dan bukti apa yang menentukan.' },
+  { icon: 'M5 12h14M13 6l6 6-6 6', t: 'Panduan bayar & lapor Coretax', d: 'Kode billing (KAP-KJS) yang tepat dan langkah membayar, diringkas dari buku manual DJP.' },
+]
+
+const FAQ = [
+  ['Apakah hasilnya resmi?', 'Tidak. PajakKu memberi estimasi untuk edukasi dan persiapan. Ketetapan resmi tetap dari DJP atau pemerintah daerah. Untuk keputusan besar, konfirmasikan ke KPP atau konsultan pajak berizin.'],
+  ['Bagaimana data saya diperlakukan?', 'Tidak perlu membuat akun. Isian Anda disimpan di browser perangkat ini. Saat terhubung ke server, isian profil dikirim untuk dihitung oleh mesin aturan pajak, lalu tidak dipakai untuk keperluan lain di aplikasi ini.'],
+  ['Dari mana aturan dan angkanya?', 'Dari undang-undang, peraturan pemerintah, PMK, peraturan DJP, dan Perda pajak daerah yang tersimpan di basis pengetahuan. Hasil di tiap langkah menyertakan pasal rujukannya.'],
+  ['Siapa yang membuat?', 'Proyek mata kuliah Knowledge-Based Reasoning, Program Studi Sains Data, FATISDA, Universitas Sebelas Maret.'],
+]
+
+function Landing() {
+  const { setStep } = useApp()
+  const go = () => setStep(1)
+  return (
+    <>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-ink via-bur to-wine text-mist">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.07]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '44px 44px' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-wine-light/40 blur-3xl" />
+        <div className="relative mx-auto grid max-w-[1180px] items-center gap-10 px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.1fr_.9fr] lg:pb-28">
+          <div>
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-mist">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Untuk Orang Pribadi &amp; UMKM di Indonesia
+            </span>
+            <h1 className="mb-4 text-[clamp(28px,4vw,46px)] font-extrabold leading-[1.12] tracking-tight text-white">
+              Pahami pajak Anda <span className="text-[#ffb8d6]">sebelum</span> jadi masalah.
+            </h1>
+            <p className="mb-7 max-w-[540px] text-[15px] leading-relaxed text-lt">
+              Hitung estimasi pajak pusat dan daerah, bandingkan skema yang paling hemat secara legal, dan cek risiko sanksi, semuanya dengan rujukan pasal. Cocok untuk Anda yang belum punya konsultan pajak.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Btn variant="light" onClick={go} className="px-7 py-3 text-sm shadow-lg">Mulai Cek Pajak Saya &rarr;</Btn>
+              <a href="#fitur" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-mist underline decoration-white/40 underline-offset-4 hover:text-white">Lihat apa saja yang bisa dilakukan</a>
+            </div>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1.5 p-0 text-[13px] text-lt">
+              {['Tanpa akun atau login', 'Sekitar 3 menit', 'Hasil langsung terlihat'].map((x) => (
+                <li key={x} className="flex list-none items-center gap-1.5"><span className="text-emerald-400">✓</span>{x}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contoh tampilan hasil */}
+          <div className="relative mx-auto w-full max-w-[440px]" aria-hidden="true">
+            <div className="absolute -inset-3 rounded-3xl bg-white/5 blur-md" />
+            <div className="relative rotate-1 rounded-2xl border border-white/15 bg-white p-4 text-ink shadow-2xl">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted">Contoh tampilan hasil</span>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Risiko Sedang</span>
+              </div>
+              <div className="rounded-xl bg-gradient-to-br from-ink to-bur p-3.5 text-mist">
+                <div className="text-xs text-lt">Pajak penghasilan setahun (estimasi)</div>
+                <div className="text-2xl font-extrabold text-white">Rp 12.555.000</div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded bg-white/15"><div className="h-full w-2/3 bg-[#ffb8d6]" /></div>
+              </div>
+              <div className="mt-3 space-y-2 text-[13px]">
+                {[['PPh 21 dipotong kantor', 'Rp 960.000'], ['PBB-P2 daerah', 'Rp 3.450.000'], ['Skema terhemat', 'Norma (NPPN)']].map(([k, v]) => (
+                  <div key={k} className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
+                    <span className="text-muted">{k}</span><b>{v}</b>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 rounded-lg border border-gold-border bg-gold-bg px-3 py-2 text-xs">
+                <b>Saran:</b> setor kekurangan sebelum 31 Maret agar terhindar dari denda.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ANGKA */}
+      <section className="relative z-10 mx-auto -mt-12 max-w-[1000px] px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-lg md:grid-cols-4">
+          {[['12.921', 'aturan pajak tercatat'], ['390', 'pemerintah daerah'], ['1.453', 'bidang usaha (KBLI)'], ['284', 'putusan Pengadilan Pajak']].map(([n, l]) => (
+            <div key={l} className="bg-white px-4 py-5 text-center">
+              <div className="text-2xl font-extrabold tracking-tight text-wine">{n}</div>
+              <div className="text-[13px] text-muted">{l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FITUR */}
+      <section id="fitur" className="mx-auto max-w-[1180px] px-4 pb-6 pt-16 sm:px-6">
+        <div className="mx-auto mb-9 max-w-[620px] text-center">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.12em] text-wine">Yang bisa Anda lakukan</p>
+          <h2 className="mb-2 text-[clamp(22px,2.6vw,30px)] font-extrabold tracking-tight">Dari isi data sampai tahu langkah selanjutnya</h2>
+          <p className="text-sm leading-relaxed text-muted">Enam hal yang biasanya membingungkan, dikumpulkan di satu tempat.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.t} className="group rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-wine/40 hover:shadow-md">
+              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#f6e9ef] text-wine"><Icon d={f.icon} /></span>
+              <b className="mb-1 block text-[15px]">{f.t}</b>
+              <p className="m-0 text-[13px] leading-relaxed text-muted">{f.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ALUR 5 LANGKAH */}
+      <section className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6">
+        <div className="rounded-3xl bg-gradient-to-br from-ink to-bur px-5 py-10 text-mist sm:px-10">
+          <div className="mb-8 max-w-[560px]">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[.12em] text-[#ffb8d6]">Alur penggunaan</p>
+            <h2 className="mb-2 text-[clamp(22px,2.6vw,30px)] font-extrabold tracking-tight text-white">Lima langkah, satu per satu</h2>
+            <p className="m-0 text-sm leading-relaxed text-lt">Mulai dari Langkah 1. Setelah itu Anda bebas melompat ke langkah mana pun lewat penanda di bagian atas halaman.</p>
+          </div>
+          <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
+            {STEPS.map((st) => (
+              <li key={st.n}>
+                <button type="button" onClick={() => setStep(st.n)} className="h-full w-full cursor-pointer rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-mist transition hover:border-white/40 hover:bg-white/10">
+                  <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#ffb8d6] text-sm font-extrabold text-bur">{st.n}</span>
+                  <b className="mb-1 block text-sm text-white">{st.short}</b>
+                  <span className="block text-[13px] leading-snug text-lt">{st.desc}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* UNTUK SIAPA */}
+      <section className="mx-auto max-w-[1180px] px-4 pb-14 sm:px-6">
+        <div className="grid items-start gap-8 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[.12em] text-wine">Untuk siapa</p>
+            <h2 className="mb-2 text-[clamp(22px,2.6vw,30px)] font-extrabold tracking-tight">Wajib pajak yang belum punya konsultan</h2>
+            <p className="m-0 text-sm leading-relaxed text-muted">Tanpa pendampingan ahli, risiko sering baru terlihat saat ada pemeriksaan. PajakKu membantu Anda melihatnya lebih awal.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              ['Karyawan & freelancer', 'Cek potongan PPh 21, penghasilan tambahan, dan kewajiban lapor SPT Tahunan.'],
+              ['Profesional mandiri', 'Dokter, konsultan, pengacara, dan lainnya: hitung dengan norma atau pembukuan.'],
+              ['Pemilik usaha kecil', 'Pastikan syarat PPh Final 0,5% dan batas omzet Rp4,8 miliar terpenuhi.'],
+              ['CV, Firma, Koperasi, PT', 'Bandingkan PPh Final dan tarif umum, termasuk fasilitas Pasal 31E.'],
+            ].map(([t, d]) => (
+              <div key={t} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+                <b className="mb-1 block text-sm text-wine">{t}</b>
+                <p className="m-0 text-[13px] leading-relaxed text-muted">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-[820px] px-4 pb-14 sm:px-6">
+        <h2 className="mb-5 text-center text-[clamp(22px,2.6vw,28px)] font-extrabold tracking-tight">Pertanyaan yang sering muncul</h2>
+        <div className="space-y-2.5">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group rounded-xl border border-line bg-white px-4 py-3 shadow-sm open:border-wine/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">
+                {q}<span className="text-wine transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-[1180px] px-4 pb-14 sm:px-6">
+        <div className="rounded-3xl bg-gradient-to-r from-wine to-bur px-6 py-10 text-center text-mist">
+          <h2 className="mb-2 text-[clamp(22px,2.6vw,30px)] font-extrabold tracking-tight text-white">Siap melihat posisi pajak Anda?</h2>
+          <p className="mx-auto mb-5 max-w-[480px] text-sm text-lt">Isi profil singkat dan lihat hasilnya langsung. Tidak perlu daftar.</p>
+          <Btn variant="light" onClick={go} className="px-7 py-3 text-sm shadow-lg">Mulai Cek Pajak Saya &rarr;</Btn>
+          <p className="mx-auto mt-5 max-w-[620px] text-xs leading-relaxed text-lt">Hasil berupa estimasi untuk edukasi, bukan ketetapan resmi DJP/Pemda dan bukan nasihat pajak.</p>
+        </div>
+      </section>
+    </>
+  )
+}
+
 export function StepFooter({ prev, next, label }: { prev?: { step: number; text: string }; next: { step: number; text: string }; label: string }) {
   const { setStep } = useApp()
   return (
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-card px-5 py-4">
-      {prev ? <Btn variant="light" onClick={() => setStep(prev.step)}>&larr; {prev.text}</Btn> : <span />}
-      <span className="font-mono text-xs font-semibold text-muted">{label}</span>
+    <div className="no-print mt-8 flex flex-col-reverse items-stretch gap-3 rounded-2xl border border-line bg-card px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      {prev ? <Btn variant="outline" onClick={() => setStep(prev.step)}>&larr; {prev.text}</Btn> : <span className="hidden sm:block sm:min-w-[1px]" />}
+      <span className="text-center text-[13px] font-semibold text-muted">{label}</span>
       <Btn variant="wine" onClick={() => setStep(next.step)}>{next.text} &rarr;</Btn>
     </div>
   )

@@ -127,6 +127,54 @@ export interface InferredConceptItem {
   label: string
   tarif_persen?: number | null
   justifikasi: JustificationItem[]
+  /** Khusus kewajiban (dari ontologi): */
+  tenggat_waktu?: string | null
+  dasar_tenggat?: string | null
+  formulir_spt?: string | null
+  status_formulir?: string | null
+  catatan_formulir?: string | null
+  /** Khusus sanksi: */
+  tingkat_risiko?: string | null
+  nominal_estimasi_idr?: number | null
+  langkah_mitigasi?: string | null
+}
+
+export interface PlaybookLangkah { halaman: number; teks: string; kutipan?: string }
+export interface PlaybookItem {
+  kode: string
+  kewajiban_id?: string | null
+  judul: string
+  kap_kjs: string | null
+  keterangan_kap_kjs: string | null
+  halaman_kap_kjs: number | null
+  langkah: PlaybookLangkah[]
+  dokumen?: string[]
+  catatan?: string | null
+  sumber?: { document_id: string; nama: string; jenis_sumber: string; catatan?: string }
+}
+
+export interface CoretaxKode { kap_kjs: string; kap: string; kjs: string; keterangan: string; halaman: number }
+
+export interface RisikoFiskalItem {
+  pola_id: string
+  nama: string
+  status: string
+  tingkat_risiko: string
+  indikator_terdeteksi?: string
+  estimasi_dampak_idr?: number | null
+  rekomendasi?: string
+  grounding_status?: string
+  dasar_hukum?: { rule_id?: string; document_id?: string; source_locator?: string; source_quote?: string; validation_status?: string }[]
+}
+
+export interface ProvenanceTrace {
+  kategori: string
+  katalog_id: string
+  rule_id?: string
+  source_locator?: string
+  source_quote?: string
+  validation_status?: string
+  regulasi?: string[]
 }
 
 export interface PemdaTarifEntry {
@@ -212,6 +260,27 @@ export interface EstimasiRincian {
   [k: string]: number | string | undefined
 }
 
+export interface KomparasiOpsi {
+  status: string
+  alasan?: string | null
+  omzet?: number
+  persentase_norma?: number | null
+  sumber_norma?: string | null
+  penghasilan_neto?: number | null
+  estimasi_pph_idr?: number | null
+  pph_idr?: number | null
+  catatan?: string | null
+}
+export interface KomparasiSkema {
+  objek_komparasi?: string
+  status?: string
+  omzet_sekunder?: number
+  skema_pp55_final?: KomparasiOpsi
+  skema_pembukuan?: KomparasiOpsi
+  skema_norma_nppn?: KomparasiOpsi
+  rekomendasi_skema?: { skema_terpilih: string; label: string; estimasi_pph_idr?: number; penghematan_pph_idr?: number; alasan?: string }
+}
+
 export interface ReasonResponse {
   wp_id: string
   wp_kind: string
@@ -224,7 +293,11 @@ export interface ReasonResponse {
   sanksi: InferredConceptItem[]
   kbli_info?: KbliDetail | null
   perda_info?: PemdaDetail | null
-  estimasi_pajak: { metode?: string; rincian: EstimasiRincian }
+  estimasi_pajak: { metode?: string; rincian: EstimasiRincian; komparasi_skema?: KomparasiSkema | null }
+  klaster_subjek?: { kode: string; label: string } | null
+  playbook_coretax?: PlaybookItem[]
+  risiko_fiskal?: RisikoFiskalItem[]
+  provenance?: ProvenanceTrace[]
   reasoner: string
   elapsed_ms: number
 }

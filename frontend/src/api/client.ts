@@ -1,6 +1,6 @@
 import type {
   CbrKlaster, CbrMatch, HealthResponse, KbliDetail, KbliSummary, PemdaDetail, PemdaSummary,
-  ProvenanceRow, ReasonRequest, ReasonResponse,
+  CoretaxKode, ProvenanceRow, ReasonRequest, ReasonResponse,
 } from './types'
 
 const BASE = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '')
@@ -59,6 +59,14 @@ function normalizeConceptItems(items: Record<string, unknown>[] = []): ReasonRes
     label: String(it.label ?? it.label_resmi ?? it.nama_kewajiban ?? it.nama_sanksi ?? it.id ?? ''),
     tarif_persen: typeof it.tarif_persen === 'number' ? it.tarif_persen : null,
     justifikasi: Array.isArray(it.justifikasi) ? (it.justifikasi as ReasonResponse['tarif'][number]['justifikasi']) : [],
+    tenggat_waktu: (it.tenggat_waktu as string | null | undefined) ?? null,
+    dasar_tenggat: (it.dasar_tenggat as string | null | undefined) ?? null,
+    formulir_spt: (it.formulir_spt as string | null | undefined) ?? null,
+    status_formulir: (it.status_formulir as string | null | undefined) ?? null,
+    catatan_formulir: (it.catatan_formulir as string | null | undefined) ?? null,
+    tingkat_risiko: (it.tingkat_risiko as string | null | undefined) ?? null,
+    nominal_estimasi_idr: typeof it.nominal_estimasi_idr === 'number' ? it.nominal_estimasi_idr : null,
+    langkah_mitigasi: (it.langkah_mitigasi as string | null | undefined) ?? null,
   }))
 }
 
@@ -83,6 +91,8 @@ export const api = {
   },
   provenance: (p: { q?: string; document_id?: string; rule_type?: string; limit?: number }) =>
     request<{ count: number; results: ProvenanceRow[] }>(`/sparql/provenance${qs({ ...p, limit: p.limit ?? 20 })}`),
+  coretaxKode: (q: string, limit = 12) =>
+    request<{ count: number; results: CoretaxKode[] }>(`/coretax/kode${qs({ q, limit })}`),
   cbrSearch: (p: { q: string; klaster?: CbrKlaster | ''; limit?: number }) =>
     request<{ count: number; metode?: string; results: CbrMatch[] }>(
       `/cbr/search${qs({ q: p.q, klaster: p.klaster || undefined, limit: p.limit ?? 6 })}`,

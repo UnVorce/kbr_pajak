@@ -19,7 +19,7 @@ uvicorn backend.main:app --reload --port 8000
 
 ### Terminal 2 — Frontend (React + Vite)
 ```bash
-cd "kbr_pajak/frontend"
+
 npm run dev
 ```
 Buka alamat yang muncul di terminal (biasanya **`http://localhost:5173`**) di browser.  
