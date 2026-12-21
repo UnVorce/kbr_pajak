@@ -5,10 +5,11 @@ import { ALL_KBLI } from '../lib/kbliData'
 import { ALL_PEMDA } from '../lib/pemdaData'
 import { getActiveExtraJobs, isRiskApplicable, normalizeJobId, ptkpNominal, rp, type Bentuk, type ExtraJobItem, type Profile, type SkemaPilihan } from '../lib/tax'
 import { useApp } from '../state'
+import { tingkatLabel, tingkatTone } from '../lib/format'
 import { StepFooter } from './Layout'
 import {
-  Card, Check, Code, Field, MoneyField, PercentField, Pill,
-  SearchSelect, Seg, Select, StepTitle, cn, type SearchOption,
+  Btn, Callout, Card, Check, Code, Field, MoneyField, PercentField, Pill,
+  SearchSelect, Seg, SectionHeading, Select, StepTitle, cn, type SearchOption,
 } from './ui'
 
 const PTKP_CODES = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3', 'K/I/0', 'K/I/1', 'K/I/2', 'K/I/3']
@@ -194,18 +195,18 @@ export function Step1Assessment() {
     : `Badan Usaha (${S.bentuk})`
 
   return (
-    <section className="pt-2">
+    <section className="pb-16 pt-2 xl:pb-0">
       <StepTitle
-        eyebrow="Tahap 1 dari 6 · Profil Wajib Pajak, Peraturan Daerah, & Deteksi Risiko"
-        title="Asesmen Profil, Peraturan Daerah, & Risiko Pemeriksaan"
-        lead="Lengkapi profil di bawah ini. Sistem secara otomatis menghitung pemotongan PPh 21 TER, tarif pajak daerah setempat, skor risiko pemeriksaan (0–100), dan mengestimasi potensi sanksi administrasi."
+        eyebrow="Langkah 1 dari 5 · Profil & Risiko"
+        title="Kenali pajak dan risiko Anda"
+        lead="Isi data di sebelah kiri. Hasilnya (estimasi pajak, tingkat risiko, dan tindakan yang disarankan) langsung diperbarui di sebelah kanan. Isian bertanda opsional boleh dilewati."
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* KOLOM KIRI: FORM */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-5">
           <Card>
-            <h3 className="mb-3.5 text-lg font-bold">Profil Subjek Pajak &amp; Wilayah</h3>
+            <SectionHeading n={1} title="Profil Anda" desc="Siapa yang membayar pajak, dan di daerah mana." />
 
             <Field label="Bentuk Subjek Pajak">
               <Seg
@@ -222,7 +223,7 @@ export function Step1Assessment() {
             <Field
               label="Wilayah Domisili / Tempat Tinggal Wajib Pajak"
               hint="Digunakan untuk menentukan Zona NPPN dan aturan pajak daerah domisili. Jika lokasi properti berbeda, Anda dapat memilihnya terpisah di bagian Properti (PBB-P2)."
-              right={<span className="font-mono text-[11px] text-wine">390 Pemda · 524 Perda</span>}
+              right={<span className="font-mono text-xs text-wine">390 Pemda · 524 Perda</span>}
             >
               <SearchSelect
                 value={S.pemdaId}
@@ -239,6 +240,14 @@ export function Step1Assessment() {
               </div>
             </Field>
 
+          </Card>
+
+          <Card>
+            <SectionHeading
+              n={2}
+              title={S.tipe === 'OP' ? 'Pekerjaan & Penghasilan' : 'Usaha & Omzet'}
+              desc={S.tipe === 'OP' ? 'Sumber penghasilan Anda dalam setahun.' : 'Data usaha untuk menghitung pajak badan.'}
+            />
             {/* KHUSUS ORANG PRIBADI */}
             {S.tipe === 'OP' ? (() => {
               const j1 = JOB_BY_ID[normalizeJobId(S.pekUtama)]
@@ -412,7 +421,7 @@ export function Step1Assessment() {
                                 <button
                                   type="button"
                                   onClick={() => updateExtras(extras.filter((x) => x.id !== item.id))}
-                                  className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                                  className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 hover:bg-red-100"
                                 >
                                   Hapus
                                 </button>
@@ -550,8 +559,38 @@ export function Step1Assessment() {
               </div>
             )}
 
+            {/* SKEMA SAAT INI (HANYA JIKA BADAN ATAU OP MEMILIKI USAHA / PEKERJAAN BEBAS) */}
+            {(S.tipe === 'BADAN' || s.hasBusinessOrFreelance) && (
+              <div className="mt-2">
+                <Field
+                  label="Skema yang Sedang Diterapkan Saat Ini"
+                  hint={
+                    S.tipe === 'BADAN'
+                      ? (S.skema === 'final' && !s.finalEligible
+                        ? '⚠️ Fasilitas PPh Final 0,5% tidak lagi berlaku (kedaluwarsa / omzet > Rp4,8 M). Wajib beralih ke Skema Normal.'
+                        : 'Untuk Badan Usaha, perbandingan hanya antara PPh Final 0,5% (PP 55/2022) dan Skema Normal (NPPN khusus Orang Pribadi).')
+                      : 'Berlaku untuk penghasilan dari kegiatan usaha / pekerjaan bebas (jika ada).'
+                  }
+                >
+                  <Seg
+                    value={S.tipe === 'BADAN' && S.skema === 'nppn' ? 'normal' : S.skema}
+                    onChange={(skema: SkemaPilihan) => patch({ skema })}
+                    options={[
+                      { value: 'final', label: S.tipe === 'BADAN' && !s.finalEligible ? 'PPh Final 0,5% (Kedaluwarsa)' : 'PPh Final 0,5%' },
+                      { value: 'normal', label: 'Skema Normal' },
+                      ...(S.tipe === 'OP' ? [{ value: 'nppn' as SkemaPilihan, label: 'NPPN (Norma)' }] : []),
+                      { value: 'tidak', label: 'Belum Tahu' },
+                    ]}
+                  />
+                </Field>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <SectionHeading n={3} title="Properti & Kondisi Lain" desc="Opsional. Isi hanya jika berlaku untuk Anda." />
             {/* SIMULASI OBJEK PBB-P2 */}
-            <div className="mt-4 border-t border-dashed border-line pt-3.5">
+            <div>
               <Check
                 checked={S.hasPBB}
                 onChange={(hasPBB) => patch({ hasPBB })}
@@ -609,7 +648,7 @@ export function Step1Assessment() {
               <summary className="cursor-pointer text-xs font-bold text-wine select-none">
                 Kondisi Perpajakan Tambahan (Opsional — Tidak Wajib Diisi Semua Pengguna)
               </summary>
-              <p className="mt-1.5 text-[11.5px] text-muted">
+              <p className="mt-1.5 text-xs text-muted">
                 Isi bagian ini hanya apabila Anda memiliki kondisi perpajakan tambahan yang sesuai (fasilitas investasi, PPh 23, PPh Final 4(2), PPN, kendaraan, atau usaha spa).
               </p>
               <div className="mt-3 space-y-4 border-t border-line pt-3 text-xs">
@@ -787,45 +826,22 @@ export function Step1Assessment() {
               </div>
             </details>
 
-            {/* SKEMA SAAT INI (HANYA JIKA BADAN ATAU OP MEMILIKI USAHA / PEKERJAAN BEBAS) */}
-            {(S.tipe === 'BADAN' || s.hasBusinessOrFreelance) && (
-              <div className="mt-4">
-                <Field
-                  label="Skema yang Sedang Diterapkan Saat Ini"
-                  hint={
-                    S.tipe === 'BADAN'
-                      ? (S.skema === 'final' && !s.finalEligible
-                        ? '⚠️ Fasilitas PPh Final 0,5% tidak lagi berlaku (kedaluwarsa / omzet > Rp4,8 M). Wajib beralih ke Skema Normal.'
-                        : 'Untuk Badan Usaha, perbandingan hanya antara PPh Final 0,5% (PP 55/2022) dan Skema Normal (NPPN khusus Orang Pribadi).')
-                      : 'Berlaku untuk penghasilan dari kegiatan usaha / pekerjaan bebas (jika ada).'
-                  }
-                >
-                  <Seg
-                    value={S.tipe === 'BADAN' && S.skema === 'nppn' ? 'normal' : S.skema}
-                    onChange={(skema: SkemaPilihan) => patch({ skema })}
-                    options={[
-                      { value: 'final', label: S.tipe === 'BADAN' && !s.finalEligible ? 'PPh Final 0,5% (Kedaluwarsa)' : 'PPh Final 0,5%' },
-                      { value: 'normal', label: 'Skema Normal' },
-                      ...(S.tipe === 'OP' ? [{ value: 'nppn' as SkemaPilihan, label: 'NPPN (Norma)' }] : []),
-                      { value: 'tidak', label: 'Belum Tahu' },
-                    ]}
-                  />
-                </Field>
-              </div>
-            )}
           </Card>
 
           {/* CHECKLIST INDIKATOR KEPATUHAN & RISIKO FISKAL */}
           <Card>
             <div className="mb-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-bold">Indikator Kepatuhan &amp; Risiko Fiskal</h3>
+                <h3 className="flex items-center gap-3 text-base font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-wine text-sm font-extrabold text-white">4</span>
+                  Cek Kepatuhan Anda
+                </h3>
                 <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold text-wine">
-                  {visibleRisks.length} dari {RISKS.length} Indikator Relevan
+                  {visibleRisks.length} pertanyaan relevan
                 </span>
               </div>
               <p className="mt-1 text-[13px] text-muted">
-                Daftar indikator disaring secara adaptif sesuai status yuridis Anda (<b>{entitasLabel}</b>). Centang kondisi yang dialami untuk dianalisis:
+                Pertanyaan sudah disesuaikan untuk <b>{entitasLabel}</b>. Centang hanya jika kondisi berikut <b>sedang terjadi</b> pada Anda. Kalau tidak ada, biarkan kosong.
               </p>
             </div>
             <div className="space-y-1">
@@ -838,7 +854,7 @@ export function Step1Assessment() {
                   sub={(
                     <>
                       <Code>{rItem.code}</Code> · Rujukan: {rItem.ref} · Sanksi: {rItem.sanksiRingkas}
-                      <span className="ml-1.5 inline-block rounded bg-[#faf0f4] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-wine">
+                      <span className="ml-1.5 inline-block rounded bg-[#faf0f4] px-1.5 py-0.5 font-mono text-xs font-medium text-wine">
                         {rItem.targetLabel}
                       </span>
                     </>
@@ -849,57 +865,14 @@ export function Step1Assessment() {
           </Card>
         </div>
 
-        {/* KOLOM KANAN: OUTPUT PENALARAN */}
-        <div className="space-y-5 lg:col-span-7">
-          {/* MULTI-STREAM CARD */}
-          {S.tipe === 'OP' && s.isMultiStream && (
-            <div className="rounded-2xl border-2 border-wine bg-[#faf4f7] p-5">
-              <div className="mb-2 flex flex-wrap items-center gap-2.5">
-                <Pill tone="ok">TERDETEKSI PENGHASILAN GANDA</Pill>
-                <b className="text-[15px] text-wine">
-                  {s.utamaLabel}{s.sekunderLabel ? ` + ${s.sekunderLabel}` : ''}
-                </b>
-              </div>
-              <p className="mb-3 text-[13px] leading-relaxed">
-                Sebagai Wajib Pajak Orang Pribadi dengan <b>dua sumber penghasilan</b>, perlakuan perpajakan Anda adalah sebagai berikut:
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 text-[12.5px] sm:grid-cols-3">
-                <div className="rounded-[10px] border border-[#d9a9af] bg-white p-3">
-                  <b>1. Penghasilan Utama:</b>
-                  <div className="font-bold text-wine">
-                    {s.isPegawai ? `${rp(terMonthlyDisplay)} / bln (TER ${terRateDisplay}%)` : s.utamaLabel}
-                  </div>
-                  <small className="text-muted">
-                    {s.isPegawai
-                      ? 'Dipotong otomatis oleh pemberi kerja. Di akhir tahun menerima Bukti Potong 1721-A1.'
-                      : 'Diperhitungkan dalam penggabungan penghasilan neto tahunan.'}
-                  </small>
-                </div>
-                <div className="rounded-[10px] border border-ok-border bg-white p-3">
-                  <b>2. Penghasilan Sekunder:</b>
-                  <div className="font-bold text-ok-text">
-                    {s.isFreelance ? `Norma ${s.normaPct}% (PER-17/PJ/2015)` : 'PPh Final 0,5% / Norma NPPN'}
-                  </div>
-                  <small className="text-muted">
-                    {s.isFreelance
-                      ? 'Pekerjaan bebas tidak menggunakan PPh Final 0,5% (PP 55 Ps. 56(4)). Menggunakan pencatatan NPPN.'
-                      : 'Usaha dagang/jasa dapat menggunakan PPh Final UMKM 0,5% (bebas s.d. Rp500 Juta).'}
-                  </small>
-                </div>
-                <div className="rounded-[10px] border border-blue-border bg-white p-3">
-                  <b>3. SPT Tahunan 1770:</b>
-                  <div className="font-bold text-blue-text">Kurang Bayar Ps. 29: {rp(s.kurangBayarNppn)}</div>
-                  <small className="text-muted">Total pajak terutang tahunan dikurangi kredit pajak bukti potong 1721-A1.</small>
-                </div>
-              </div>
-            </div>
-          )}
-
+        {/* KOLOM KANAN: HASIL LANGSUNG */}
+        <div id="hasil" className="results-scroll space-y-5 xl:sticky xl:top-[132px] xl:max-h-[calc(100vh-150px)] xl:overflow-y-auto xl:pr-1">
+          <h3 className="text-xs font-bold uppercase tracking-[.1em] text-wine xl:hidden">Hasil Anda</h3>
           {/* STATUS RISIKO FISKAL */}
           <div className="rounded-2xl bg-gradient-to-br from-ink to-bur p-6 text-mist shadow-md">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <small className="text-xs font-semibold tracking-wider text-lt uppercase">Status Kepatuhan &amp; Risiko Fiskal</small>
+                <small className="text-xs font-semibold tracking-wider text-lt uppercase">Tingkat Risiko Anda</small>
                 <div className="mt-2 flex items-center gap-3">
                   <span className={cn(
                     'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-extrabold tracking-wide shadow-sm',
@@ -921,8 +894,8 @@ export function Step1Assessment() {
                 </div>
                 <p className="mt-2 text-xs text-lt">
                   {a.fired.length === 0
-                    ? 'Tidak ada anomali atau indikator sanksi hukum perpajakan yang terdeteksi.'
-                    : `${a.fired.length} indikator hukum terpicu (${a.criticalCount} Berat, ${a.moderateCount} Sedang, ${a.minorCount} Ringan).`}
+                    ? 'Tidak ada indikator sanksi yang terdeteksi dari jawaban Anda.'
+                    : `${a.fired.length} risiko terdeteksi (${a.criticalCount} berat, ${a.moderateCount} sedang, ${a.minorCount} ringan).`}
                 </p>
               </div>
             </div>
@@ -956,10 +929,10 @@ export function Step1Assessment() {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-black/25 px-4 py-3">
               <div>
-                <b className="block text-sm">Denda Administratif Tetap KUP</b>
-                <small className="block text-xs text-lt">Denda keterlambatan SPT (Ps. 7 UU KUP)</small>
+                <b className="block text-sm">Perkiraan Denda Administratif</b>
+                <small className="block text-xs text-lt">Denda tetap keterlambatan lapor SPT (Pasal 7 UU KUP)</small>
                 {a.fired.some((f) => f.id !== 'isTerlambatLaporSPT' && f.id !== 'isTerlambatLaporSPTMasaPPN') && (
-                  <small className="mt-0.5 block text-[11px] text-amber-200/90">
+                  <small className="mt-0.5 block text-xs text-amber-200/90">
                     + potensi sanksi persentase / jabatan ({a.fired.filter((f) => f.id !== 'isTerlambatLaporSPT' && f.id !== 'isTerlambatLaporSPTMasaPPN').map((f) => f.sanksiRingkas).join(', ')}) bergantung pada pokok pajak terutang.
                   </small>
                 )}
@@ -971,40 +944,37 @@ export function Step1Assessment() {
           </div>
 
           {/* STATUS ERROR DARI BACKEND */}
-          {reasoning.isError && (
-            <Card className="border-err bg-red-50 text-xs text-err">
-              <b>Gagal mengambil hasil reasoning dari backend:</b> {(reasoning.error as Error)?.message || 'Periksa terminal backend.'}
-            </Card>
-          )}
-
           {/* HASIL KLASIFIKASI HUKUM PAJAK (OTOMATIS DARI BACKEND BILA TERHUBUNG) */}
           {reasoning.isFetching && !reasoning.data && (
             <Card className="border-wine/40 bg-[#faf8f9]">
-              <p className="text-xs font-semibold text-wine">
-                Menganalisis kewajiban dan estimasi pajak Anda&hellip;
+              <p className="text-sm font-semibold text-wine">
+                Menghitung kewajiban dan estimasi pajak Anda&hellip;
               </p>
             </Card>
           )}
           {reasoning.isError && (
-            <Card className="border-bad-border bg-bad-bg">
-              <p className="text-xs font-semibold text-bad-text">
-                Gagal memuat hasil reasoning backend: {reasoning.error instanceof Error ? reasoning.error.message : 'Timeout / error server'}
-              </p>
-            </Card>
+            <Callout tone="bad" title="Rincian pajak lengkap belum bisa dimuat">
+              Hitungan ringkas di atas tetap berjalan. Server aturan pajak tidak merespons
+              ({reasoning.error instanceof Error ? reasoning.error.message : 'timeout'}). Coba ubah isian atau muat ulang halaman.
+            </Callout>
           )}
           {reasoning.data && (
-            <Card className="border-wine bg-[#faf8f9]">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <b className="text-sm text-wine">Ringkasan Penetapan Tarif, Fasilitas, &amp; Kewajiban Pajak</b>
-                {reasoning.isFetching && <span className="text-[11px] font-semibold text-muted">Memperbarui analisis&hellip;</span>}
+            <Card className="bg-white">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                <div>
+                  <h3 className="text-base font-bold text-ink">Ringkasan Pajak &amp; Kewajiban Anda</h3>
+                  <p className="text-[13px] text-muted">Tarif, fasilitas, dan estimasi nominal berdasarkan profil Anda.</p>
+                </div>
+                {reasoning.isFetching && <span className="text-xs font-medium text-muted">Memperbarui&hellip;</span>}
               </div>
               {reasoning.data.kbli_info && (
-                <div className="mb-2.5 rounded-lg border border-line bg-white px-3 py-2 text-xs">
-                  <b>KBLI Tervalidasi:</b> <Code>{String((reasoning.data.kbli_info as any).kode ?? (reasoning.data.kbli_info as any).kbli_code ?? S.kodeKBLI)}</Code>{' '}
-                  {String((reasoning.data.kbli_info as any).uraian ?? '')}
+                <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <span className="font-semibold text-ink">Bidang Usaha (KBLI):</span>
+                  <Code>{String((reasoning.data.kbli_info as any).kode ?? (reasoning.data.kbli_info as any).kbli_code ?? S.kodeKBLI)}</Code>
+                  <span>{String((reasoning.data.kbli_info as any).uraian ?? '')}</span>
                 </div>
               )}
-              <div className="space-y-2.5 text-xs">
+              <div className="mb-5 grid grid-cols-1 gap-5 text-[13px]">
                 <ConceptGroup title="Ketentuan Tarif Pajak" tone="neutral" items={reasoning.data.tarif} onCite={cite} />
                 <ConceptGroup title="Fasilitas Perpajakan" tone="ok" items={reasoning.data.fasilitas} onCite={cite} />
                 <ConceptGroup title="Kewajiban Kepatuhan" tone="info" items={reasoning.data.kewajiban} onCite={cite} />
@@ -1012,9 +982,9 @@ export function Step1Assessment() {
               </div>
 
               {r && (
-                <div className="mt-3 rounded-lg border border-line bg-white p-3 text-xs">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <b className="text-wine">Estimasi Hitungan Pajak &amp; SPT Anda</b>
+                <div className="border-t border-line pt-4 text-xs">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <b className="text-sm text-ink">Estimasi Hitungan Pajak &amp; SPT Anda</b>
                     <Pill tone="info">
                       {S.tipe === 'BADAN'
                         ? 'Formulir SPT 1771'
@@ -1023,156 +993,240 @@ export function Step1Assessment() {
                           : 'Formulir SPT 1770 S'}
                     </Pill>
                   </div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    {typeof r.pph_badan_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPh Badan Tahunan</span>
-                          <small className="text-[11px] text-muted">Tahunan · Lapor SPT paling lambat 30 April</small>
+                  <div className="space-y-3">
+                    {/* A. PAJAK PUSAT — PPh UTAMA & SPT TAHUNAN */}
+                    {(typeof r.pph_badan_idr === 'number' ||
+                      typeof r.pph_final_umkm_badan_idr === 'number' ||
+                      typeof r.penghematan_pasal_31e_idr === 'number' ||
+                      typeof r.branch_profit_tax_but_idr === 'number' ||
+                      typeof r.pph_op_pasal17_idr === 'number' ||
+                      typeof r.pph_final_umkm_op_idr === 'number' ||
+                      typeof r.pph21_ter_bulanan_idr === 'number') && (
+                      <div>
+                        <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-wine">
+                          A. Pajak Pusat &mdash; PPh Utama &amp; SPT Tahunan
                         </div>
-                        <b>{rp(r.pph_badan_idr)}</b>
+                        <div className="grid grid-cols-1 gap-1.5">
+                          {typeof r.pph_badan_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Badan Tahunan</span>
+                                <small className="text-xs text-muted">Tahunan · Batas SPT 30 Apr · UU PPh Ps. 17(1)b</small>
+                              </div>
+                              <b>{rp(r.pph_badan_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_final_umkm_badan_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final UMKM Badan (0,5%)</span>
+                                <small className="text-xs text-muted">Bulanan · Tgl 15 bln berikut · PP 55/2022</small>
+                              </div>
+                              <b>{rp(r.pph_final_umkm_badan_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.penghematan_pasal_31e_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-ok-bg px-2.5 py-1.5 text-ok-text">
+                              <div>
+                                <span className="block font-medium">Hemat Pasal 31E</span>
+                                <small className="text-xs opacity-80">Pengurang PPh Badan · UU PPh Ps. 31E</small>
+                              </div>
+                              <b>{rp(r.penghematan_pasal_31e_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.branch_profit_tax_but_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">Branch Profit Tax BUT (20%)</span>
+                                <small className="text-xs text-muted">Tahunan · Laba setelah pajak · UU PPh Ps. 26(4)</small>
+                              </div>
+                              <b>{rp(r.branch_profit_tax_but_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_op_pasal17_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh OP Pasal 17 (Tahunan)</span>
+                                <small className="text-xs text-muted">Tahunan · Batas SPT 31 Mar · UU HPP Ps. 17(1)a</small>
+                              </div>
+                              <b>{rp(r.pph_op_pasal17_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_final_umkm_op_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final UMKM OP (0,5%)</span>
+                                <small className="text-xs text-muted">Bulanan · Bebas Rp500 jt pertama · PP 55/2022</small>
+                              </div>
+                              <b>{rp(r.pph_final_umkm_op_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph21_ter_bulanan_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh 21 TER / bulan</span>
+                                <small className="text-xs text-muted">Bulanan · Dipotong kantor · PP 58/2023</small>
+                              </div>
+                              <b>{rp(r.pph21_ter_bulanan_idr)}</b>
+                            </div>
+                          )}
+                          {typeof (S.kreditPajak1721A1 ?? 0) === 'number' && (S.kreditPajak1721A1 ?? 0) > 0 && typeof r.pph_op_pasal17_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded border border-wine/20 bg-wine/5 px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-semibold text-wine">
+                                  {r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0) >= 0
+                                    ? 'Estimasi Kurang Bayar SPT Tahunan (PPh 29)'
+                                    : 'Estimasi Lebih Bayar SPT Tahunan'}
+                                </span>
+                                <small className="text-xs text-muted">
+                                  PPh Ps. 17 ({rp(r.pph_op_pasal17_idr)}) &minus; Kredit 1721-A1 ({rp(S.kreditPajak1721A1 ?? 0)}) · Lunasi sblm 31 Mar · UU PPh Ps. 29
+                                </small>
+                              </div>
+                              <b className="text-wine">
+                                {rp(Math.abs(r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0)))}
+                              </b>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
-                    {typeof r.pph_final_umkm_badan_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPh Final UMKM Badan (0,5%)</span>
-                          <small className="text-[11px] text-muted">Bulanan · Bayar maks tgl 15 bulan berikutnya</small>
+
+                    {/* B. PAJAK PUSAT — PPh FINAL PASAL 4(2) & PPN */}
+                    {(typeof r.ppn_terutang_idr === 'number' ||
+                      typeof r.pph_final_sewa_tanah_bangunan_idr === 'number' ||
+                      typeof r.pph_final_bunga_deposito_idr === 'number' ||
+                      typeof r.pph_final_jasa_konstruksi_idr === 'number' ||
+                      typeof r.pph_final_pengalihan_tanah_bangunan_idr === 'number') && (
+                      <div>
+                        <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-wine">
+                          B. Pajak Pusat &mdash; PPh Final Pasal 4(2) &amp; PPN
                         </div>
-                        <b>{rp(r.pph_final_umkm_badan_idr)}</b>
+                        <div className="grid grid-cols-1 gap-1.5">
+                          {typeof r.pph_final_sewa_tanah_bangunan_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final Sewa (10%)</span>
+                                <small className="text-xs text-muted">Per transaksi · Tgl 10/15 bln berikut · PP 34/2017</small>
+                              </div>
+                              <b>{rp(r.pph_final_sewa_tanah_bangunan_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_final_bunga_deposito_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final Deposito (20%)</span>
+                                <small className="text-xs text-muted">Otomatis · Dipotong bank · PP 131/2000</small>
+                              </div>
+                              <b>{rp(r.pph_final_bunga_deposito_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_final_jasa_konstruksi_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final Jasa Konstruksi</span>
+                                <small className="text-xs text-muted">Per transaksi · PP 51/2008 jo. PP 9/2022</small>
+                              </div>
+                              <b>{rp(r.pph_final_jasa_konstruksi_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.pph_final_pengalihan_tanah_bangunan_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPh Final Pengalihan Tanah/Bangunan</span>
+                                <small className="text-xs text-muted">Sebelum akta ditandatangani · PP 34/2016</small>
+                              </div>
+                              <b>{rp(r.pph_final_pengalihan_tanah_bangunan_idr)}</b>
+                            </div>
+                          )}
+                          {typeof r.ppn_terutang_idr === 'number' && (
+                            <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                              <div>
+                                <span className="block font-medium text-ink">PPN Terutang</span>
+                                <small className="text-xs text-muted">Masa · Akhir bln berikut · PMK 131/2024</small>
+                              </div>
+                              <b>{rp(r.ppn_terutang_idr)}</b>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
-                    {typeof r.penghematan_pasal_31e_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-ok-bg px-2.5 py-1.5 text-ok-text">
-                        <div>
-                          <span className="block">Hemat Pasal 31E</span>
-                          <small className="text-[10px] opacity-80">Pengurang PPh Badan tahunan</small>
-                        </div>
-                        <b>{rp(r.penghematan_pasal_31e_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.branch_profit_tax_but_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">Branch Profit Tax BUT (20%)</span>
-                          <small className="text-[11px] text-muted">Tahunan · Atas laba setelah pajak BUT</small>
-                        </div>
-                        <b>{rp(r.branch_profit_tax_but_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_op_pasal17_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPh OP Pasal 17 (Tahunan)</span>
-                          <small className="text-[11px] text-muted">Tahunan · Lapor SPT paling lambat 31 Maret</small>
-                        </div>
-                        <b>{rp(r.pph_op_pasal17_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_final_umkm_op_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPh Final UMKM OP (0,5%)</span>
-                          <small className="text-[11px] text-muted">Bulanan · Bayar tgl 15 (Rp500 jt pertama 0%)</small>
-                        </div>
-                        <b>{rp(r.pph_final_umkm_op_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph21_ter_bulanan_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPh 21 TER / bulan</span>
-                          <small className="text-[11px] text-muted">Bulanan · Dipotong langsung oleh kantor</small>
-                        </div>
-                        <b>{rp(r.pph21_ter_bulanan_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.ppn_terutang_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block text-muted">PPN Terutang</span>
-                          <small className="text-[11px] text-muted">Masa · Lapor SPT Masa akhir bulan berikutnya</small>
-                        </div>
-                        <b>{rp(r.ppn_terutang_idr)}</b>
-                      </div>
-                    )}
-                    {typeof (S.kreditPajak1721A1 ?? 0) === 'number' && (S.kreditPajak1721A1 ?? 0) > 0 && typeof r.pph_op_pasal17_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded border border-wine/20 bg-wine/5 px-2.5 py-1.5 sm:col-span-2">
-                        <div>
-                          <span className="block font-semibold text-wine">
-                            {r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0) >= 0
-                              ? 'Estimasi Kurang Bayar SPT Tahunan (PPh 29)'
-                              : 'Estimasi Lebih Bayar SPT Tahunan'}
-                          </span>
-                          <small className="text-[10px] text-muted">
-                            PPh Pasal 17 ({rp(r.pph_op_pasal17_idr)}) &minus; Kredit Pajak 1721-A1 ({rp(S.kreditPajak1721A1 ?? 0)}) · Lunasi sebelum lapor SPT 31 Maret
-                          </small>
-                        </div>
-                        <b className="text-wine">
-                          {rp(Math.abs(r.pph_op_pasal17_idr - (S.kreditPajak1721A1 ?? 0)))}
-                        </b>
-                      </div>
-                    )}
+
+                    {/* C. PAJAK DAERAH (PEMDA) */}
                     {typeof r.pbb_terutang_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block font-medium text-ink">PBB-P2 Daerah</span>
-                          <small className="text-[11px] text-muted">Tahunan · Bayar sesuai SPPT Pemda</small>
+                      <div>
+                        <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-wine">
+                          C. Pajak Daerah (Pemda)
                         </div>
-                        <b>{rp(r.pbb_terutang_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_final_sewa_tanah_bangunan_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block font-medium text-ink">PPh Final Sewa (10%)</span>
-                          <small className="text-[11px] text-muted">Per transaksi / Masa · Bayar tgl 10/15 bln berikut</small>
+                        <div className="grid grid-cols-1 gap-1.5">
+                          <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
+                            <div>
+                              <span className="block font-medium text-ink">PBB-P2 Daerah</span>
+                              <small className="text-xs text-muted">Tahunan · SPPT Pemda · UU 1/2022 HKPD &amp; {objekPemda.perda}</small>
+                            </div>
+                            <b>{rp(r.pbb_terutang_idr)}</b>
+                          </div>
                         </div>
-                        <b>{rp(r.pph_final_sewa_tanah_bangunan_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_final_bunga_deposito_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block font-medium text-ink">PPh Final Deposito (20%)</span>
-                          <small className="text-[11px] text-muted">Otomatis · Dipotong langsung oleh bank</small>
-                        </div>
-                        <b>{rp(r.pph_final_bunga_deposito_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_final_jasa_konstruksi_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block font-medium text-ink">PPh Final Jasa Konstruksi</span>
-                          <small className="text-[11px] text-muted">Per transaksi · Dipotong pengguna jasa / setor sendiri</small>
-                        </div>
-                        <b>{rp(r.pph_final_jasa_konstruksi_idr)}</b>
-                      </div>
-                    )}
-                    {typeof r.pph_final_pengalihan_tanah_bangunan_idr === 'number' && (
-                      <div className="flex items-center justify-between rounded bg-[#faf8f9] px-2.5 py-1.5">
-                        <div>
-                          <span className="block font-medium text-ink">PPh Final Pengalihan Tanah/Bangunan</span>
-                          <small className="text-[11px] text-muted">Per transaksi · Bayar sebelum akta ditandatangani</small>
-                        </div>
-                        <b>{rp(r.pph_final_pengalihan_tanah_bangunan_idr)}</b>
                       </div>
                     )}
                   </div>
-                  <p className="mt-2 text-[11px] text-muted">
-                    *Estimasi indikatif dihitung otomatis oleh mesin aturan perpajakan (bukan ketetapan resmi DJP).
+                  <p className="mt-2 text-xs text-muted">
+                    *Estimasi untuk edukasi, dihitung otomatis dari aturan perpajakan. Bukan ketetapan resmi DJP.
                   </p>
                 </div>
               )}
             </Card>
           )}
 
+          {/* MULTI-STREAM CARD */}
+          {S.tipe === 'OP' && s.isMultiStream && (
+            <div className="rounded-2xl border-2 border-wine bg-[#faf4f7] p-5">
+              <div className="mb-2 flex flex-wrap items-center gap-2.5">
+                <Pill tone="ok">TERDETEKSI PENGHASILAN GANDA</Pill>
+                <b className="text-[15px] text-wine">
+                  {s.utamaLabel}{s.sekunderLabel ? ` + ${s.sekunderLabel}` : ''}
+                </b>
+              </div>
+              <p className="mb-3 text-[13px] leading-relaxed">
+                Sebagai Wajib Pajak Orang Pribadi dengan <b>dua sumber penghasilan</b>, perlakuan perpajakan Anda adalah sebagai berikut:
+              </p>
+              <div className="grid grid-cols-1 gap-2.5 text-[13px]">
+                <div className="rounded-[10px] border border-[#d9a9af] bg-white p-3">
+                  <b>1. Penghasilan Utama:</b>
+                  <div className="font-bold text-wine">
+                    {s.isPegawai ? `${rp(terMonthlyDisplay)} / bln (TER ${terRateDisplay}%)` : s.utamaLabel}
+                  </div>
+                  <small className="text-muted">
+                    {s.isPegawai
+                      ? 'Dipotong otomatis oleh pemberi kerja. Di akhir tahun menerima Bukti Potong 1721-A1.'
+                      : 'Diperhitungkan dalam penggabungan penghasilan neto tahunan.'}
+                  </small>
+                </div>
+                <div className="rounded-[10px] border border-ok-border bg-white p-3">
+                  <b>2. Penghasilan Sekunder:</b>
+                  <div className="font-bold text-ok-text">
+                    {s.isFreelance ? `Norma ${s.normaPct}% (PER-17/PJ/2015)` : 'PPh Final 0,5% / Norma NPPN'}
+                  </div>
+                  <small className="text-muted">
+                    {s.isFreelance
+                      ? 'Pekerjaan bebas tidak menggunakan PPh Final 0,5% (PP 55 Ps. 56(4)). Menggunakan pencatatan NPPN.'
+                      : 'Usaha dagang/jasa dapat menggunakan PPh Final UMKM 0,5% (bebas s.d. Rp500 Juta).'}
+                  </small>
+                </div>
+                <div className="rounded-[10px] border border-blue-border bg-white p-3">
+                  <b>3. SPT Tahunan 1770:</b>
+                  <div className="font-bold text-blue-text">Kurang Bayar Ps. 29: {rp(s.kurangBayarNppn)}</div>
+                  <small className="text-muted">Total pajak terutang tahunan dikurangi kredit pajak bukti potong 1721-A1.</small>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* RISIKO TERDETEKSI & TRACE */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="space-y-5">
             <Card>
-              <h3 className="mb-3 text-lg font-bold">Pola Risiko &amp; Pelanggaran Terdeteksi ({a.fired.length})</h3>
+              <h3 className="mb-3 text-base font-bold">Risiko yang Terdeteksi ({a.fired.length})</h3>
               {a.fired.length === 0 ? (
-                <p className="text-[13.5px] text-muted">Tidak ada anomali atau pola risiko terdeteksi. Usahamu berada dalam koridor risiko rendah / patuh.</p>
+                <p className="text-sm text-muted">Tidak ada risiko yang terdeteksi dari jawaban Anda. Tetap jaga kepatuhan lapor dan bayar tepat waktu.</p>
               ) : (
                 <div className="space-y-3">
                   {a.fired.map((rItem) => {
@@ -1190,10 +1244,10 @@ export function Step1Assessment() {
                         <p className="my-1.5 text-muted"><b>Konsekuensi Hukum:</b> {rItem.aud}</p>
                         <button
                           type="button"
-                          onClick={() => { setStep(6); cite(rItem.loc) }}
+                          onClick={() => { cite(rItem.loc) }}
                           className="cursor-pointer border-0 bg-transparent p-0 text-left font-semibold text-wine underline"
                         >
-                          Dasar Hukum: {rItem.ref}
+                          Lihat dasar hukum: {rItem.ref}
                         </button>
                       </div>
                     )
@@ -1203,23 +1257,24 @@ export function Step1Assessment() {
             </Card>
 
             <Card>
-              <h3 className="mb-3 text-lg font-bold">Rincian Analisis Kepatuhan</h3>
-              <ol className="list-none space-y-2.5 p-0 text-xs">
-                <li className="flex gap-2">
-                  <Code>01</Code>
+              <details>
+              <summary className="cursor-pointer text-base font-bold select-none">Lihat rincian cara sistem menghitung</summary>
+              <ol className="mt-3 list-none space-y-2.5 p-0 text-[13px]">
+                <li className="flex items-start gap-2.5">
+                  <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">01</Code>
                   <span><b>Profil &amp; Wilayah:</b> Subjek = {entitasLabel}, Domisili = {pemda.nama} ({ZONE_LABEL[pemda.zona] ?? pemda.zona}).</span>
                 </li>
                 {S.tipe === 'OP' && s.isPegawai && (
-                  <li className="flex gap-2">
-                    <Code>02</Code>
+                  <li className="flex items-start gap-2.5">
+                    <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">02</Code>
                     <span>
                       <b>PPh Pasal 21 &amp; Bukti Potong:</b> Gaji {rp(S.gajiBln)}/bln &rarr; Kategori {s.terCat.replace('_', ' ')} ({terRateDisplay}%), Neto Setahun {rp(s.gajiNetoSetahun)} (bruto setahun &minus; biaya jabatan maks Rp6 jt) digabung dari Bukti Potong {S.pekUtama === 'PNS_TNI_Polri_Pejabat' ? '1721-A2' : '1721-A1'}.
                     </span>
                   </li>
                 )}
                 {S.tipe === 'OP' && s.nppnItems.length > 0 && (
-                  <li className="flex gap-2">
-                    <Code>03</Code>
+                  <li className="flex items-start gap-2.5">
+                    <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">03</Code>
                     <span>
                       <b>NPPN Pekerjaan Bebas ({ZONE_LABEL[pemda.zona] ?? pemda.zona}):</b>{' '}
                       {s.nppnItems.map((it) => `${it.label} [KLU ${it.kbliKode}: ${it.normaPct}% = ${rp(it.neto)}]`).join(' + ')}
@@ -1228,8 +1283,8 @@ export function Step1Assessment() {
                   </li>
                 )}
                 {S.tipe === 'OP' && s.umkmSummary && (
-                  <li className="flex gap-2">
-                    <Code>04</Code>
+                  <li className="flex items-start gap-2.5">
+                    <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">04</Code>
                     <span>
                       <b>Usaha Dagang/Jasa (PP 55/2022):</b> Akumulasi Omzet {rp(s.umkmSummary.totalOmzet)} (Bebas s.d. Rp500 jt: {rp(s.umkmSummary.bebas500Jt)}, Kena 0,5%: {rp(s.umkmSummary.kenaPajak)}).{' '}
                       <b>{s.umkmSummary.eligiblePP55 ? 'Memenuhi syarat' : 'Tidak memenuhi syarat'}:</b> {s.umkmSummary.alasan}
@@ -1237,23 +1292,73 @@ export function Step1Assessment() {
                   </li>
                 )}
                 {a.fired.map((rItem) => (
-                  <li key={rItem.code} className="flex gap-2">
-                    <Code>{rItem.code}</Code>
+                  <li key={rItem.code} className="flex items-start gap-2.5">
+                    <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">{rItem.code}</Code>
                     <span>{rItem.t} &rarr; <b>{rItem.sanksiRingkas}</b> ({rItem.severity === 'Tinggi' ? 'Berat' : rItem.severity === 'Rendah' ? 'Ringan' : 'Sedang'}).</span>
                   </li>
                 ))}
-                <li className="flex gap-2">
-                  <Code>&Sigma;</Code>
+                <li className="flex items-start gap-2.5">
+                  <Code className="w-[132px] shrink-0 whitespace-nowrap text-center">&Sigma;</Code>
                   <span>Kesimpulan Kepatuhan &rarr; Kategori Paparan: <b>{a.level === 'Patuh' ? 'Tertib / Patuh' : `Risiko ${a.level}`}</b> ({a.fired.length} temuan).</span>
                 </li>
               </ol>
+              </details>
             </Card>
           </div>
 
+          {/* REKOMENDASI DARI MESIN ATURAN (ONTOLOGI) */}
+          {(() => {
+            const pola = reasoning.data?.risiko_fiskal ?? []
+            const sanksi = (reasoning.data?.sanksi ?? []).filter((x) => x.langkah_mitigasi)
+            if (pola.length === 0 && sanksi.length === 0) return null
+            return (
+              <Card>
+                <h3 className="mb-1 text-base font-bold">Peringatan &amp; Saran dari Mesin Aturan</h3>
+                <p className="mb-3 text-[13px] text-muted">Dihasilkan dari aturan pajak yang tersimpan di ontologi, lengkap dengan pasal rujukannya.</p>
+                <div className="space-y-2.5">
+                  {pola.map((p) => (
+                    <div key={p.pola_id} className="rounded-xl border border-line bg-white p-3 text-[13px]">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <b>{p.nama}</b>
+                        <Pill tone={tingkatTone(p.tingkat_risiko)}>Risiko {tingkatLabel(p.tingkat_risiko)}</Pill>
+                      </div>
+                      {p.indikator_terdeteksi && <p className="m-0 text-muted">{p.indikator_terdeteksi}</p>}
+                      {typeof p.estimasi_dampak_idr === 'number' && p.estimasi_dampak_idr > 0 && (
+                        <p className="m-0 mt-1">Perkiraan dampak: <b>{rp(p.estimasi_dampak_idr)}</b></p>
+                      )}
+                      {p.rekomendasi && <p className="m-0 mt-1.5"><b>Yang disarankan:</b> {p.rekomendasi}</p>}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <Code>{p.pola_id}</Code>
+                        {(p.dasar_hukum ?? []).filter((d) => d.source_locator).slice(0, 2).map((d) => (
+                          <button
+                            key={d.rule_id ?? d.source_locator}
+                            type="button"
+                            onClick={() => cite({ title: d.document_id ?? 'Dasar hukum', loc: d.source_locator ?? '', text: d.source_quote ?? 'Kutipan pasal resmi.' })}
+                            className="cursor-pointer rounded border border-line bg-[#faf8f9] px-2 py-0.5 font-mono text-xs font-medium text-wine hover:bg-soft"
+                          >{d.source_locator}</button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  {sanksi.map((x) => (
+                    <div key={x.id} className="rounded-xl border border-line bg-white p-3 text-[13px]">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <b className="min-w-0 flex-1">{x.label}</b>
+                        {x.tingkat_risiko && <Pill tone={tingkatTone(x.tingkat_risiko)}>Risiko {tingkatLabel(x.tingkat_risiko)}</Pill>}
+                      </div>
+                      <p className="m-0"><b>Yang disarankan:</b> {x.langkah_mitigasi}</p>
+                      <div className="mt-1.5"><Code>{x.id}</Code></div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )
+          })()}
+
           {/* RENCANA MITIGASI */}
           <Card>
-            <h3 className="mb-1 text-lg font-bold">Rencana Mitigasi Risiko Terpandu</h3>
-            <p className="text-[13.5px] text-muted">{completedPlan} dari {planItems.length} tindakan mitigasi selesai</p>
+            <h3 className="mb-1 text-base font-bold">Daftar Tindakan yang Disarankan</h3>
+            <p className="text-sm text-muted">{completedPlan} dari {planItems.length} tindakan selesai. Centang jika sudah Anda lakukan.</p>
             <div className="my-3 h-2 overflow-hidden rounded-full bg-soft">
               <i className="block h-full bg-wine transition-all" style={{ width: `${Math.round((completedPlan / planItems.length) * 100)}%` }} />
             </div>
@@ -1274,7 +1379,7 @@ export function Step1Assessment() {
                   />
                   <span className="flex-1">
                     {item.urgent && (
-                      <span className="mr-1.5 inline-block rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-700">
+                      <span className="mr-1.5 inline-block rounded bg-red-100 px-1.5 py-0.5 text-xs font-bold uppercase text-red-700">
                         Prioritas
                       </span>
                     )}
@@ -1287,9 +1392,22 @@ export function Step1Assessment() {
         </div>
       </div>
 
+      {/* BAR HASIL RINGKAS (HP / TABLET) */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,.08)] backdrop-blur xl:hidden">
+        <div className="min-w-0 text-[13px] leading-tight">
+          <span className="block text-muted">Tingkat risiko</span>
+          <b className={cn(a.level === 'Tinggi' ? 'text-err' : a.level === 'Sedang' ? 'text-gold' : 'text-ok-text')}>
+            {a.level === 'Patuh' ? 'Tertib / Patuh' : `Risiko ${a.level}`}
+          </b>
+        </div>
+        <Btn size="sm" variant="wine" onClick={() => document.getElementById('hasil')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          Lihat Hasil &darr;
+        </Btn>
+      </div>
+
       <StepFooter
-        label="Langkah 1 dari 6 · Asesmen Profil Selesai"
-        next={{ step: 2, text: 'Lanjut ke Tahap 2: Strategi Skema Pajak' }}
+        label="Langkah 1 dari 5 · Profil & Risiko"
+        next={{ step: 2, text: 'Lanjut ke Langkah 2: Skema Hemat' }}
       />
     </section>
   )
@@ -1306,15 +1424,18 @@ function ConceptGroup({
   if (!items || items.length === 0) return null
   return (
     <div>
-      <b className="mb-1 block text-muted">{title} ({items.length}):</b>
-      <div className="space-y-1.5">
+      <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+        {title} ({items.length})
+      </div>
+      <div className="divide-y divide-line border-t border-line">
         {items.map((it) => {
           const j = it.justifikasi?.[0]
           return (
-            <div key={it.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
-              <div>
-                <span className="font-semibold text-ink">{it.label}</span>
+            <div key={it.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <div className="min-w-0">
+                <span className="font-medium text-ink">{it.label}</span>
                 {typeof it.tarif_persen === 'number' && <Pill tone={tone} className="ml-2">{it.tarif_persen}%</Pill>}
+                <div className="mt-0.5"><Code>{it.id}</Code></div>
               </div>
               {j?.source_locator && (
                 <button
@@ -1324,7 +1445,7 @@ function ConceptGroup({
                     loc: j.source_locator || '',
                     text: j.source_quote || 'Kutipan pasal resmi.',
                   })}
-                  className="cursor-pointer rounded bg-wine px-2 py-0.5 font-mono text-[11px] font-semibold text-mist"
+                  className="cursor-pointer rounded border border-line bg-[#faf8f9] px-2 py-0.5 font-mono text-xs font-medium text-wine hover:bg-soft"
                 >
                   {j.source_locator}
                 </button>

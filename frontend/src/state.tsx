@@ -48,6 +48,8 @@ interface Ctx {
   resetProfile: () => void
   step: number
   setStep: (n: number) => void
+  showLanding: boolean
+  goHome: () => void
   cite: (arg: string | CiteData) => void
   citeData: CiteData | null
   closeCite: () => void
@@ -71,6 +73,12 @@ export const useApp = () => {
 
 const STATE_KEY = 'pajakku_profile_v2'
 
+interface Route { home: boolean; step: number }
+function parseHash(): Route {
+  const m = /^#\/?tahap-([1-5])$/.exec(window.location.hash)
+  return m ? { home: false, step: Number(m[1]) } : { home: true, step: 1 }
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>(() => {
     const base = defaultProfile('OP')
@@ -85,17 +93,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
       facts: { ...base.facts, ...(saved.facts ?? {}) },
     }
   })
-  const [step, setStepRaw] = useState(1)
+  const [route, setRoute] = useState<Route>(() => parseHash())
   const [citeData, setCiteData] = useState<CiteData | null>(null)
 
   useEffect(() => { LS.set(STATE_KEY, profile) }, [profile])
 
   const patch = useCallback((p: Partial<Profile>) => setProfile((prev) => ({ ...prev, ...p })), [])
   const resetProfile = useCallback(() => setProfile(defaultProfile(profile.tipe)), [profile.tipe])
-  const setStep = useCallback((n: number) => {
-    setStepRaw(Math.min(6, Math.max(1, n)))
-    requestAnimationFrame(() => document.getElementById('stepper')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  // Navigasi berbasis hash (#/tahap-2) agar tombol Kembali & refresh browser berfungsi.
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(parseHash())
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
   }, [])
+  const setStep = useCallback((n: number) => {
+    const next = Math.min(5, Math.max(1, n))
+    const hash = `#/tahap-${next}`
+    if (window.location.hash === hash) window.scrollTo({ top: 0 })
+    else window.location.hash = hash
+  }, [])
+  const goHome = useCallback(() => {
+    if (window.location.hash === '' || window.location.hash === '#/') window.scrollTo({ top: 0 })
+    else window.location.hash = '#/'
+  }, [])
+  const step = route.step
+  const showLanding = route.home
 
   // ---- Perda: 390 Pemda lokal (dari kbr-perda-rates.ttl) + detail API bila ID cocok ----
   const health = useHealth()
@@ -140,7 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value: Ctx = {
-    profile, patch, resetProfile, step, setStep,
+    profile, patch, resetProfile, step, setStep, showLanding, goHome,
     cite, citeData, closeCite: () => setCiteData(null),
     pemda, activeKbli, normaFromKbli, schemes, assessment,
     backendOnline, reasoning,

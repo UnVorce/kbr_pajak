@@ -12,7 +12,7 @@ export function useDebounced<T>(value: T, ms = 350) {
 }
 
 export const Card = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('rounded-2xl border border-line bg-card p-6', className)}>{children}</div>
+  <div className={cn('rounded-2xl border border-line bg-card p-5 shadow-sm', className)}>{children}</div>
 )
 
 type Tone = 'neutral' | 'ok' | 'bad' | 'warn' | 'info'
@@ -27,11 +27,11 @@ export const Pill = ({ tone = 'neutral', children, className }: { tone?: Tone; c
   <span className={cn('inline-block whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold', TONE[tone], className)}>{children}</span>
 )
 
-export const Code = ({ children }: { children: ReactNode }) => (
-  <code className="rounded bg-soft px-1.5 py-0.5 font-mono text-[11px] text-wine">{children}</code>
+export const Code = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <code className={cn('rounded bg-soft px-1.5 py-0.5 font-mono text-xs text-wine', className)}>{children}</code>
 )
 
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'wine' | 'light' | 'line'; size?: 'md' | 'sm' }
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'wine' | 'light' | 'line' | 'outline'; size?: 'md' | 'sm' }
 export function Btn({ variant = 'wine', size = 'md', className, ...p }: BtnProps) {
   return (
     <button
@@ -40,8 +40,9 @@ export function Btn({ variant = 'wine', size = 'md', className, ...p }: BtnProps
       className={cn(
         'inline-flex cursor-pointer items-center justify-center rounded-[10px] font-bold transition disabled:cursor-not-allowed disabled:opacity-50',
         size === 'md' ? 'min-h-11 px-5 py-3 text-sm' : 'min-h-9 rounded-lg px-3.5 py-1.5 text-[13px]',
-        variant === 'wine' && 'bg-wine text-mist hover:bg-bur hover:text-white',
+        variant === 'wine' && 'bg-wine text-white shadow-sm hover:bg-bur',
         variant === 'light' && 'bg-mist text-ink hover:bg-white',
+        variant === 'outline' && 'border-[1.5px] border-wine bg-white text-wine hover:bg-[#faf4f7]',
         variant === 'line' && 'border-[1.5px] border-mist bg-transparent text-mist hover:bg-white/10',
         className,
       )}
@@ -53,11 +54,11 @@ export function Field({ label, hint, htmlFor, right, children }: { label: string
   return (
     <div className="mb-4">
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-[13px] font-semibold">{label}</label>
+        <label htmlFor={htmlFor} className="text-sm font-semibold text-ink">{label}</label>
         {right}
       </div>
       {children}
-      {hint && <small className="mt-1 block text-xs text-muted">{hint}</small>}
+      {hint && <small className="mt-1.5 block text-[13px] leading-snug text-muted">{hint}</small>}
     </div>
   )
 }
@@ -183,7 +184,7 @@ export function SearchSelect({
           )}
         </span>
         {selected?.badge && (
-          <span className="shrink-0 rounded bg-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-wine">
+          <span className="shrink-0 rounded bg-soft px-2 py-0.5 font-mono text-xs font-semibold text-wine">
             {selected.badge}
           </span>
         )}
@@ -201,7 +202,7 @@ export function SearchSelect({
               placeholder={searchPlaceholder}
               className="w-full rounded-lg border border-line bg-white px-3 py-2 text-xs focus:border-wine focus:outline-none"
             />
-            <div className="mt-1 flex items-center justify-between px-1 text-[11px] text-muted">
+            <div className="mt-1 flex items-center justify-between px-1 text-xs text-muted">
               <span>Menampilkan {filtered.length} dari {options.length} pilihan</span>
               {q && (
                 <button type="button" onClick={() => setQ('')} className="cursor-pointer border-0 bg-transparent font-semibold text-wine">
@@ -220,7 +221,7 @@ export function SearchSelect({
               grouped.map(([groupName, items]) => (
                 <div key={groupName || '_default'} className="mb-1 last:mb-0">
                   {groupName && (
-                    <div className="sticky top-0 bg-soft/95 px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-wine">
+                    <div className="sticky top-0 bg-soft/95 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-wine">
                       {groupName}
                     </div>
                   )}
@@ -241,14 +242,14 @@ export function SearchSelect({
                         <div className="min-w-0 flex-1">
                           <div className="whitespace-normal break-words leading-snug">{o.label}</div>
                           {o.sub && (
-                            <div className={cn('whitespace-normal break-words leading-snug text-[11px]', active ? 'text-mist/80' : 'text-muted')}>
+                            <div className={cn('whitespace-normal break-words leading-snug text-xs', active ? 'text-mist/80' : 'text-muted')}>
                               {o.sub}
                             </div>
                           )}
                         </div>
                         {o.badge && (
                           <span className={cn(
-                            'shrink-0 rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold',
+                            'shrink-0 rounded px-1.5 py-0.5 font-mono text-xs font-semibold',
                             active ? 'bg-white/20 text-white' : 'bg-soft text-wine',
                           )}>
                             {o.badge}
@@ -314,7 +315,7 @@ export function MoneyField({
           className="min-h-11 w-full border-0 bg-transparent text-lg font-extrabold tracking-tight text-wine focus:outline-none"
           aria-label={label}
         />
-        <span className="ml-2 shrink-0 font-mono text-[11px] text-muted">ketik bebas</span>
+        <span className="ml-2 shrink-0 font-mono text-xs text-muted">ketik bebas</span>
       </div>
       <input
         type="range"
@@ -326,7 +327,7 @@ export function MoneyField({
         aria-label={`${label} (slider)`}
       />
       {hints && (
-        <div className="mt-1 flex justify-between text-[11px] text-muted">
+        <div className="mt-1 flex justify-between text-xs text-muted">
           {hints.map((h) => <span key={h}>{h}</span>)}
         </div>
       )}
@@ -386,9 +387,9 @@ export function PercentField({
 
 export function Check({ checked, onChange, title, sub }: { checked: boolean; onChange: (v: boolean) => void; title: ReactNode; sub?: ReactNode }) {
   return (
-    <label className={cn('mb-2 flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 transition', checked ? 'border-wine bg-white' : 'border-line hover:bg-soft')}>
-      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-wine" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="text-[13px]"><b className="block font-semibold">{title}</b>{sub && <small className="mt-0.5 block text-[11.5px] text-muted">{sub}</small>}</span>
+    <label className={cn('mb-2 flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 transition', checked ? 'border-wine bg-[#faf4f7]' : 'border-line bg-white hover:bg-soft')}>
+      <input type="checkbox" className="mt-1 h-[18px] w-[18px] shrink-0 accent-wine" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="text-sm"><b className="block font-semibold">{title}</b>{sub && <small className="mt-0.5 block text-xs leading-snug text-muted">{sub}</small>}</span>
     </label>
   )
 }
@@ -401,11 +402,11 @@ export function Modal({ title, meta, onClose, children }: { title: string; meta?
   }, [onClose])
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-ink/75 p-5 backdrop-blur-[3px]" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="relative w-full max-w-[680px] rounded-[18px] border-2 border-wine bg-card p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-[680px] rounded-2xl border border-line bg-card p-6 shadow-2xl sm:p-7" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} aria-label="Tutup" className="absolute right-[18px] top-4 cursor-pointer border-0 bg-transparent text-2xl font-bold text-muted hover:text-wine">×</button>
         <h3 className="m-0 pr-8 text-lg font-bold">{title}</h3>
-        {meta && <div className="my-3 inline-block rounded-md bg-soft px-2.5 py-1 font-mono text-[11px] text-wine">{meta}</div>}
-        <div className="max-h-[360px] overflow-y-auto rounded-[10px] border border-line bg-[#faf8f8] p-4 text-sm leading-relaxed">{children}</div>
+        {meta && <div className="my-3 inline-block rounded-md bg-soft px-2.5 py-1 font-mono text-xs text-wine">{meta}</div>}
+        <div className="max-h-[60vh] overflow-y-auto rounded-[10px] border border-line bg-[#faf8f8] p-4 text-sm leading-relaxed">{children}</div>
       </div>
     </div>
   )
@@ -415,9 +416,39 @@ export const Eyebrow = ({ children }: { children: ReactNode }) => (
   <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[.08em] text-wine">{children}</p>
 )
 export const StepTitle = ({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) => (
-  <>
+  <header className="mb-6">
     <Eyebrow>{eyebrow}</Eyebrow>
-    <h2 className="mb-3 text-[clamp(24px,2.8vw,34px)] font-bold leading-tight tracking-tight">{title}</h2>
-    <p className="mb-7 max-w-[780px] text-[15px] text-muted">{lead}</p>
-  </>
+    <h2 className="mb-2 text-[clamp(20px,2vw,26px)] font-extrabold leading-tight tracking-tight">{title}</h2>
+    <p className="max-w-[760px] text-sm leading-relaxed text-muted">{lead}</p>
+  </header>
 )
+
+/** Judul bagian bernomor di dalam kartu form. */
+export const SectionHeading = ({ n, title, desc, right }: { n: number | string; title: string; desc?: ReactNode; right?: ReactNode }) => (
+  <div className="mb-5 flex items-start justify-between gap-3 border-b border-line pb-4">
+    <div className="flex items-start gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-wine text-sm font-extrabold text-white">{n}</span>
+      <div>
+        <h3 className="text-base font-bold leading-snug">{title}</h3>
+        {desc && <p className="mt-0.5 text-[13px] leading-snug text-muted">{desc}</p>}
+      </div>
+    </div>
+    {right}
+  </div>
+)
+
+/** Kotak informasi singkat (petunjuk / peringatan / catatan). */
+export function Callout({ tone = 'info', title, children, className }: { tone?: 'info' | 'warn' | 'ok' | 'bad'; title?: ReactNode; children: ReactNode; className?: string }) {
+  const cls = {
+    info: 'border-blue-border bg-blue-bg text-blue-text',
+    warn: 'border-gold-border bg-gold-bg text-ink',
+    ok: 'border-ok-border bg-ok-bg text-ok-text',
+    bad: 'border-bad-border bg-bad-bg text-bad-text',
+  }[tone]
+  return (
+    <div className={cn('rounded-xl border p-3.5 text-[13px] leading-relaxed', cls, className)} role={tone === 'bad' ? 'alert' : undefined}>
+      {title && <b className="mb-0.5 block">{title}</b>}
+      {children}
+    </div>
+  )
+}

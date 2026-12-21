@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useCbrSearch, useProvenance } from '../api/hooks'
+import { useCbrSearch, useCoretaxKode } from '../api/hooks'
 import type { CbrKlaster } from '../api/types'
 import { CASES, ISU_OPTIONS, PROVENANCE_DOCS, ZONE_LABEL, type Isu } from '../lib/data'
+import { amarLabel, cleanPanduan } from '../lib/format'
 import { LIMIT_PKP, coretaxCodes, rp } from '../lib/tax'
 import { useApp } from '../state'
 import { StepFooter } from './Layout'
-import { Card, Code, Field, Input, Pill, Select, StepTitle, cn, useDebounced } from './ui'
+import { Callout, Card, Code, Field, Input, Pill, Select, StepTitle, cn, useDebounced } from './ui'
 
 /* ================= STEP 2: STRATEGI SKEMA ================= */
 export function Step2Schemes() {
@@ -16,34 +17,52 @@ export function Step2Schemes() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Tahap 2 dari 6 · Optimasi Fasilitas & Skema Hemat Legal"
-        title="Komparasi Skema Pajak Paling Menguntungkan"
-        lead="Berdasarkan profil penghasilan, zona Perda daerah, dan bentuk subjek pajak, sistem menghitung kewajiban pajak terutang per tahun secara komparatif untuk menemukan efisiensi pajak legal."
+        eyebrow="Langkah 2 dari 5 · Skema Hemat"
+        title="Skema pajak mana yang paling hemat?"
+        lead="Ada tiga cara menghitung pajak penghasilan usaha. Sistem menghitung ketiganya dengan data Anda dan menandai yang paling ringan. Angka di bawah adalah perkiraan pajak per tahun."
       />
 
+      {/* RECO BANNER */}
+      <div className="mb-5 rounded-2xl bg-gradient-to-br from-ink to-bur p-6 text-mist shadow-md">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-lt">Rekomendasi untuk Anda</p>
+        <h3 className="mb-2 text-xl font-bold">Skema terhemat: {bestName}</h3>
+        <p className="mb-2.5 text-sm">
+          Berdasarkan profil Anda dan aturan di <b>{pemda.nama}</b>, skema <b>{bestName}</b> menghasilkan beban pajak paling ringan secara legal.
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-[13px] text-lt">
+          <li>Perkiraan hemat: <b className="text-white">{rp(s.diff)}</b> per tahun dibanding skema lain.</li>
+          {S.tipe === 'OP' && s.isPegawai && (
+            <li>Gaji pegawai telah dipotong PPh 21 oleh kantor sebesar <b className="text-white">{rp(s.terTahunan)}/tahun</b> (Bukti Potong 1721-A1) yang otomatis menjadi pengurang pajak terutang tahunan.</li>
+          )}
+          <li>Pastikan kepatuhan administrasi pendukung (pembukuan/pencatatan) sesuai dengan skema yang dipilih agar terhindar dari sanksi penetapan jabatan di kemudian hari.</li>
+        </ul>
+      </div>
+
       {/* CONTEXT BAR */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-[#faf8f8] px-4 py-3 text-[13px]">
-        <div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Profil Dianalisis:</span>
-          <b className="ml-1.5">
-            {S.tipe === 'OP'
-              ? `WPOP (${s.utamaLabel}${s.sekunderLabel ? ' + ' + s.sekunderLabel : ''}, ${S.ptkp})`
-              : `Badan Usaha (${S.bentuk}, Tahun ke-${S.masaTahun})`}
-          </b>
-        </div>
-        <div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Zona Perda NPPN:</span>
-          <b className="ml-1.5 text-wine">{pemda.nama} ({ZONE_LABEL[pemda.zona] ?? pemda.zona})</b>
-        </div>
-        <div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Total Omzet / Neto:</span>
-          <b className="ml-1.5">{rp(S.tipe === 'OP' ? S.omzetOP : S.omzetBadan)}</b>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>
+            <span className="text-muted">Profil:</span>{' '}
+            <b className="text-ink">
+              {S.tipe === 'OP'
+                ? `WPOP (${s.utamaLabel}${s.sekunderLabel ? ' + ' + s.sekunderLabel : ''}, ${S.ptkp})`
+                : `Badan Usaha (${S.bentuk}, Tahun ke-${S.masaTahun})`}
+            </b>
+          </span>
+          <span>
+            <span className="text-muted">Wilayah:</span>{' '}
+            <b className="text-wine">{pemda.nama}</b>
+          </span>
+          <span>
+            <span className="text-muted">Omzet:</span>{' '}
+            <b className="text-ink">{rp(S.tipe === 'OP' ? S.omzetOP : S.omzetBadan)}</b>
+          </span>
         </div>
         <Pill tone="ok">Terhemat: {s.best === 'final' ? 'PPh Final 0,5%' : s.best === 'normal' ? 'Skema Normal' : 'Norma NPPN'}</Pill>
       </div>
 
       {/* 3 SCHEME CARDS */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <SchemeCard
           recommended={s.best === 'final'}
           title="PPh Final 0,5% (PP 55/2022 jo. PP 20/2026)"
@@ -92,28 +111,54 @@ export function Step2Schemes() {
         />
       </div>
 
-      {/* RECO BANNER */}
-      <div className="mt-6 rounded-2xl bg-bur p-6 text-mist">
-        <h3 className="mb-2 text-lg font-bold">Keputusan Optimal: Memilih {bestName}</h3>
-        <p className="mb-2.5 text-sm">
-          Secara kalkulasi yuridis, zona wilayah <b>{pemda.nama}</b>, dan efisiensi arus kas, skema <b>{bestName}</b> menghasilkan beban pajak paling menguntungkan secara legal.
-        </p>
-        <ul className="list-disc space-y-1 pl-5 text-[13px] text-lt">
-          <li>Estimasi selisih efisiensi penghematan pajak: <b className="text-white">{rp(s.diff)}</b> per tahun dibandingkan skema alternatif.</li>
-          {S.tipe === 'OP' && s.isPegawai && (
-            <li>Gaji pegawai telah dipotong PPh 21 oleh kantor sebesar <b className="text-white">{rp(s.terTahunan)}/tahun</b> (Bukti Potong 1721-A1) yang otomatis menjadi pengurang pajak terutang tahunan.</li>
-          )}
-          <li>Pastikan kepatuhan administrasi pendukung (pembukuan/pencatatan) sesuai dengan skema yang dipilih agar terhindar dari sanksi penetapan jabatan di kemudian hari.</li>
-        </ul>
-      </div>
+      {/* HASIL MESIN ATURAN UNTUK PENGHASILAN SEKUNDER (ONTOLOGI) */}
+      {(() => {
+        const k = reasoning.data?.estimasi_pajak?.komparasi_skema
+        if (!k || k.status === 'TIDAK_RELEVAN' || !k.rekomendasi_skema) return null
+        const rows: { nama: string; o?: typeof k.skema_pp55_final }[] = [
+          { nama: 'PPh Final 0,5%', o: k.skema_pp55_final },
+          { nama: 'Pembukuan', o: k.skema_pembukuan },
+          { nama: 'Norma (NPPN)', o: k.skema_norma_nppn },
+        ]
+        return (
+          <Card className="mt-6">
+            <h3 className="mb-1 text-base font-bold">Perbandingan untuk Penghasilan Tambahan Anda</h3>
+            <p className="mb-3 text-[13px] text-muted">
+              Dihitung mesin aturan khusus untuk usaha/pekerjaan bebas sebesar {rp(k.omzet_sekunder ?? 0)} per tahun (belum dikurangi PTKP).
+            </p>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {rows.map(({ nama, o }) => {
+                const ok = o?.status === 'TERSEDIA'
+                const val = o?.estimasi_pph_idr ?? o?.pph_idr
+                return (
+                  <div key={nama} className="rounded-xl border border-line bg-white p-3.5 text-[13px]">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <b>{nama}</b>
+                      <Pill tone={ok ? 'ok' : 'bad'}>{ok ? 'Bisa dipakai' : 'Tidak bisa'}</Pill>
+                    </div>
+                    {ok && typeof val === 'number' && <div className="text-lg font-extrabold text-wine">{rp(val)}<span className="text-xs font-normal text-muted"> / tahun</span></div>}
+                    {o?.sumber_norma && <p className="m-0 text-xs text-muted">Norma {o.persentase_norma}% · {o.sumber_norma}</p>}
+                    {o?.alasan && <p className="m-0 mt-1 text-xs text-muted">{o.alasan}</p>}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="mt-3 rounded-xl border border-ok-border bg-ok-bg p-3 text-[13px] text-ok-text">
+              <b>Pilihan mesin aturan: {k.rekomendasi_skema.label}.</b>{' '}
+              {typeof k.rekomendasi_skema.penghematan_pph_idr === 'number' && <>Hemat sekitar <b>{rp(k.rekomendasi_skema.penghematan_pph_idr)}</b>. </>}
+              {k.rekomendasi_skema.alasan}
+            </div>
+          </Card>
+        )
+      })()}
 
       {/* COMPARISON MATRIX */}
       <Card className="mt-6 overflow-x-auto">
-        <h3 className="mb-2 text-base font-bold">Matriks Perbandingan Skema Komprehensif</h3>
+        <h3 className="mb-2 text-base font-bold">Perbandingan Lengkap Ketiga Skema</h3>
         <p className="mb-4 text-[13px] text-muted">
           Evaluasi silang karakteristik yuridis, kepatuhan administrasi, dan konsekuensi arus kas antara ketiga skema perpajakan:
         </p>
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full min-w-[720px] border-collapse text-[13px]">
           <thead>
             <tr className="bg-bur text-left text-mist">
               <th className="p-3">Dimensi Evaluasi</th>
@@ -158,9 +203,9 @@ export function Step2Schemes() {
       </Card>
 
       <StepFooter
-        prev={{ step: 1, text: 'Kembali ke Tahap 1: Asesmen Profil' }}
-        label="Langkah 2 dari 6 · Optimasi Skema"
-        next={{ step: 3, text: 'Lanjut ke Tahap 3: Kewajiban & Kalender' }}
+        prev={{ step: 1, text: 'Kembali ke Langkah 1' }}
+        label="Langkah 2 dari 5 · Skema Hemat"
+        next={{ step: 3, text: 'Lanjut ke Langkah 3: Kewajiban & Jadwal' }}
       />
     </section>
   )
@@ -188,27 +233,27 @@ function SchemeCard({
 }) {
   return (
     <div className={cn(
-      'relative flex flex-col rounded-2xl border p-6',
-      recommended ? 'border-2 border-wine bg-[#faf5f8] shadow-md' : 'border-line bg-card',
+      'relative flex flex-col rounded-xl border p-4',
+      recommended ? 'border-2 border-wine bg-[#faf5f8] shadow-sm' : 'border-line bg-white',
     )}>
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+      <div className="mb-2 flex min-h-[24px] flex-wrap items-center gap-1.5">
         {recommended && (
-          <span className="inline-block rounded-full bg-wine px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-mist">
-            REKOMENDASI PALING HEMAT
+          <span className="inline-block rounded-full bg-wine px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-mist">
+            Rekomendasi Paling Hemat
           </span>
         )}
         {statusLabel && <Pill tone={statusTone}>{statusLabel}</Pill>}
       </div>
-      <h3 className="mb-2 text-lg font-bold">{title}</h3>
-      <p className="mb-2 text-[13px] text-muted">{desc}</p>
-      <div className="my-2.5 text-[28px] font-extrabold tracking-tight text-wine">
+      <h3 className="mb-1.5 min-h-[40px] text-[15px] font-bold leading-snug text-ink">{title}</h3>
+      <p className="mb-2 min-h-[34px] text-[13px] leading-snug text-muted">{desc}</p>
+      <div className="my-2 text-xl font-extrabold tracking-tight text-wine">
         {amount} <span className="text-[13px] font-normal text-muted">/ tahun</span>
       </div>
-      {extra}
+      <div className="mb-2 text-[13px] leading-snug">{extra}</div>
       {analysis && (
-        <details className="my-2 rounded-lg border border-line bg-white p-2.5 text-xs">
+        <details className="my-2 rounded-lg border border-line bg-white p-2 text-xs">
           <summary className="cursor-pointer font-bold text-wine select-none">Lihat Hasil Analisis</summary>
-          <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-[11.5px] leading-snug text-muted">
+          <div className="mt-2 space-y-1 border-t border-line pt-2 text-xs leading-snug text-muted">
             <div><b className="text-ink">Persyaratan:</b> {analysis.syarat}</div>
             <div><b className="text-ink">Fakta Pengguna:</b> {analysis.fakta}</div>
             <div><b className="text-ink">Hasil Evaluasi:</b> {analysis.hasil}</div>
@@ -217,9 +262,9 @@ function SchemeCard({
           </div>
         </details>
       )}
-      <div className="mt-auto border-t border-[#e0dbde] pt-3 text-xs">
+      <div className="mt-auto border-t border-line pt-2.5 text-xs leading-snug">
         {pill}
-        <p className="mt-1.5 text-[11px] text-muted">{foot}</p>
+        <p className="mt-1.5 text-xs text-muted">{foot}</p>
       </div>
     </div>
   )
@@ -227,7 +272,8 @@ function SchemeCard({
 
 /* ================= STEP 3: KEWAJIBAN & KALENDER ================= */
 export function Step3Compliance() {
-  const { profile: S, schemes: s } = useApp()
+  const { profile: S, schemes: s, reasoning, cite } = useApp()
+  const kewajiban = reasoning.data?.kewajiban ?? []
   const omzet = S.tipe === 'OP' ? S.omzetOP : S.omzetBadan
   const isOver = omzet > LIMIT_PKP
   const needBook = S.tipe === 'BADAN' || isOver || s.best === 'normal'
@@ -238,14 +284,47 @@ export function Step3Compliance() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Tahap 3 dari 6 · Inferensi Kewajiban Hukum & Kalender Tenggat"
-        title="Kewajiban Pokok & Kalender Kepatuhan Pajak"
-        lead="Sistem menurunkan secara otomatis kewajiban hukum yang mengikat Wajib Pajak sesuai omzet, status multi-pekerjaan, dan bentuk badan, lengkap dengan tenggat waktu resmi untuk mencegah sanksi keterlambatan."
+        eyebrow="Langkah 3 dari 5 · Kewajiban & Jadwal"
+        title="Apa yang wajib Anda lakukan, dan kapan?"
+        lead="Daftar kewajiban pajak sesuai omzet dan bentuk usaha Anda, lengkap dengan tenggat resmi agar terhindar dari denda keterlambatan."
       />
+
+      {kewajiban.length > 0 && (
+        <Card className="mb-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold">Kewajiban Pajak untuk Profil Anda ({kewajiban.length})</h3>
+            <Pill tone="info">Berdasarkan aturan di sistem</Pill>
+          </div>
+          <div className="divide-y divide-line">
+            {kewajiban.map((k) => {
+              const j = k.justifikasi?.[0]
+              return (
+                <div key={k.id} className="py-3 first:pt-0 last:pb-0">
+                  <p className="m-0 text-sm font-semibold leading-snug">{k.label}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {k.tenggat_waktu && <Pill tone="warn">Tenggat: {k.tenggat_waktu}</Pill>}
+                    {k.formulir_spt && <Pill tone="ok">SPT {k.formulir_spt}</Pill>}
+                    <Code>{k.id}</Code>
+                    {j?.source_locator && (
+                      <button
+                        type="button"
+                        onClick={() => cite({ title: k.label, loc: j.source_locator ?? '', text: j.source_quote || 'Kutipan pasal resmi.' })}
+                        className="cursor-pointer rounded border border-line bg-[#faf8f9] px-2 py-0.5 font-mono text-xs font-medium text-wine hover:bg-soft"
+                      >{j.source_locator}</button>
+                    )}
+                  </div>
+                  {k.dasar_tenggat && <p className="m-0 mt-1 text-xs text-muted">Dasar tenggat: {k.dasar_tenggat}.</p>}
+                  {k.catatan_formulir && <p className="m-0 mt-1 text-xs text-muted">{k.catatan_formulir}</p>}
+                </div>
+              )
+            })}
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <h3 className="mb-3.5 text-lg font-bold">Status Kewajiban Yuridis</h3>
+          <h3 className="mb-3.5 text-base font-bold">Kewajiban Anda</h3>
           <StatRow
             title="Kewajiban Pengukuhan PKP"
             sub={
@@ -269,7 +348,7 @@ export function Step3Compliance() {
           <StatRow
             title="Kewajiban Pemotong / Pemungut Pajak"
             sub="Apabila membayarkan objek yang dipotong/dipungut (PPh 21, PPh 23, PPh 4(2))"
-            pill={<Pill>Wajib Potput</Pill>}
+            pill={<Pill>Wajib Potong/Pungut</Pill>}
           />
           <StatRow
             title="Formulir SPT Tahunan"
@@ -285,7 +364,7 @@ export function Step3Compliance() {
         </Card>
 
         <Card className="lg:col-span-7">
-          <h3 className="mb-3.5 text-lg font-bold">Kalender Kepatuhan &amp; Tenggat Waktu Resmi</h3>
+          <h3 className="mb-3.5 text-base font-bold">Jadwal Rutin Umum</h3>
           <div className="space-y-3">
             <DeadlineCard
               day="15"
@@ -319,17 +398,17 @@ export function Step3Compliance() {
       </div>
 
       <StepFooter
-        prev={{ step: 2, text: 'Kembali ke Tahap 2: Skema Pajak' }}
-        label="Langkah 3 dari 6 · Kewajiban & Kalender"
-        next={{ step: 4, text: 'Lanjut ke Tahap 4: Yurisprudensi CBR' }}
+        prev={{ step: 2, text: 'Kembali ke Langkah 2' }}
+        label="Langkah 3 dari 5 · Kewajiban & Kalender"
+        next={{ step: 4, text: 'Lanjut ke Langkah 4: Contoh Putusan' }}
       />
     </section>
   )
 }
 
 const StatRow = ({ title, sub, pill }: { title: string; sub: string; pill: React.ReactNode }) => (
-  <div className="mb-2.5 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-4 py-3">
-    <div><b className="text-sm">{title}</b><p className="m-0 text-xs text-muted">{sub}</p></div>
+  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-line bg-white px-4 py-3">
+    <div className="min-w-0 flex-1 basis-60"><b className="text-sm">{title}</b><p className="m-0 mt-0.5 text-[13px] leading-snug text-muted">{sub}</p></div>
     {pill}
   </div>
 )
@@ -338,7 +417,7 @@ const DeadlineCard = ({ day, mo, title, desc, dark }: { day: string; mo: string;
   <div className="flex items-center gap-4 rounded-xl border border-line bg-white px-4 py-3.5">
     <div className={cn('flex h-[60px] w-[60px] shrink-0 flex-col items-center justify-center rounded-[10px] font-extrabold text-mist', dark ? 'bg-bur' : 'bg-wine')}>
       <span className="text-xl leading-none">{day}</span>
-      <span className="text-[10px] uppercase tracking-wider">{mo}</span>
+      <span className="text-xs uppercase tracking-wider">{mo}</span>
     </div>
     <div>
       <b className="mb-0.5 block text-sm">{title}</b>
@@ -388,20 +467,20 @@ export function Step4CBR() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Tahap 4 dari 6 · Case-Based Reasoning Yurisprudensi"
-        title="Belajar dari Putusan Riil Pengadilan Pajak & SEMA"
-        lead="Untuk situasi sengketa yang ambigu, mesin CBR mencocokkan profil entitasmu terhadap 284 putusan riil Pengadilan Pajak dan SEMA Mahkamah Agung, menampilkan ratio decidendi dan bukti kunci penentu kemenangan."
+        eyebrow="Langkah 4 dari 5 · Contoh Putusan"
+        title="Belajar dari sengketa pajak yang sudah diputus"
+        lead="Kalau situasi Anda tidak jelas aturannya, lihat bagaimana Pengadilan Pajak memutus kasus serupa: alasan hakim dan bukti yang menentukan. Putusan lama adalah bahan belajar, bukan jaminan hasil."
       />
 
       {backendOnline && (
         <Card className="mb-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-wine">
-                Pencarian 284 Putusan Pengadilan Pajak (Live Backend CBR)
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-wine">
+                Cari di 284 Putusan Pengadilan Pajak
               </p>
-              <p className="text-[12px] text-muted">
-                Cari langsung dari korpus lengkap 284 putusan di backend menggunakan gabungan BM25, klaster, dan kemiripan regulasi.
+              <p className="text-[13px] text-muted">
+                Ketik masalah pajak yang Anda hadapi, lalu pilih topik bila perlu. Hasil diurutkan dari yang paling mirip.
               </p>
             </div>
             <Pill tone="info">
@@ -436,14 +515,14 @@ export function Step4CBR() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-muted">Contoh kueri cepat:</span>
+            <span className="text-xs font-semibold text-muted">Contoh kueri cepat:</span>
             {CBR_QUICK_QUERIES.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => setCbrQ(q)}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+                  'rounded-full border px-2.5 py-1 text-xs font-semibold transition',
                   cbrQ === q
                     ? 'border-wine bg-wine text-white'
                     : 'border-line bg-soft text-ink hover:border-wine/40',
@@ -455,13 +534,13 @@ export function Step4CBR() {
           </div>
 
           {cbrSearch.isError && (
-            <p className="mt-3 rounded-lg border border-gold-border bg-gold-bg px-3 py-2 text-[12px] text-gold">
-              Gagal mengambil hasil pencarian dari backend CBR. Anda tetap dapat melihat 6 putusan perwakilan di bawah.
+            <p className="mt-3 rounded-lg border border-gold-border bg-gold-bg px-3 py-2 text-[13px] text-gold">
+              Pencarian putusan sedang tidak bisa dimuat. Coba lagi beberapa saat lagi.
             </p>
           )}
 
           {queryReady && !cbrSearch.isFetching && !cbrSearch.isError && cbrResults.length === 0 && (
-            <p className="mt-3 rounded-lg border border-line bg-soft px-3 py-2 text-[12px] text-muted">
+            <p className="mt-3 rounded-lg border border-line bg-soft px-3 py-2 text-[13px] text-muted">
               Tidak ada putusan yang cocok untuk kueri "{debCbrQ}". Coba kata kunci lain atau ubah filter klaster.
             </p>
           )}
@@ -472,7 +551,7 @@ export function Step4CBR() {
                 <div key={m.case_id} className="rounded-xl border border-line bg-soft p-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-wine">
+                      <p className="text-xs font-bold uppercase tracking-[0.05em] text-wine">
                         {m.case_id} · {m.putusan_nomor}
                       </p>
                       <p className="mt-0.5 text-[14px] font-bold text-ink">
@@ -480,22 +559,22 @@ export function Step4CBR() {
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <Pill tone={m.amar_kategori?.toLowerCase().includes('tolak') ? 'bad' : 'ok'}>{m.amar_kategori}</Pill>
+                      <Pill tone={/tolak|gugur|tidak/i.test(m.amar_kategori ?? '') ? 'bad' : /sebagian/i.test(m.amar_kategori ?? '') ? 'warn' : 'ok'}>{amarLabel(m.amar_kategori)}</Pill>
                       <Pill tone="info">Skor {(m.similarity_score * 100).toFixed(0)}%</Pill>
                     </div>
                   </div>
-                  <div className="mt-1.5 text-[11.5px] text-muted">
+                  <div className="mt-1.5 text-xs text-muted">
                     Subjek Evaluasi: <b>{S.tipe}</b> · Sumber: <span className="font-mono text-ink">{m.putusan_nomor}</span>
                   </div>
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink">
+                  <p className="mt-2 text-[13px] leading-relaxed text-ink">
                     <strong className="font-semibold">Pokok Sengketa:</strong> {m.pokok_sengketa}
                   </p>
-                  <div className="mt-2 rounded-lg bg-white p-2.5 text-[12px] leading-relaxed text-muted">
-                    <b className="mb-0.5 block text-bur">Ratio Decidendi / Pertimbangan Majelis Hakim:</b>
+                  <div className="mt-2 rounded-lg bg-white p-2.5 text-[13px] leading-relaxed text-muted">
+                    <b className="mb-0.5 block text-bur">Alasan / pertimbangan majelis hakim:</b>
                     {(() => {
                       const raw = (m.pertimbangan_majelis || '').trim().replace(/^[:;\-–—.\s]+/, '')
                       if (raw.length < 25) {
-                        return `Majelis Hakim memutus ${m.amar_kategori || 'putusan'} atas sengketa ${m.jenis_pajak} (${m.putusan_nomor}). Ringkasan pertimbangan lengkap tersedia pada dokumen putusan resmi di bawah.`
+                        return `Majelis Hakim memutus ${amarLabel(m.amar_kategori).toLowerCase()} atas sengketa ${m.jenis_pajak} (${m.putusan_nomor}). Ringkasan pertimbangan lengkap tersedia pada dokumen putusan resmi di bawah.`
                       }
                       const txt = raw.charAt(0).toUpperCase() + raw.slice(1)
                       if (/[.;]$/.test(txt) && !/\d\.$/.test(txt)) return txt
@@ -506,15 +585,21 @@ export function Step4CBR() {
                       return lastBreak > 80 ? txt.slice(0, lastBreak + 1) : `${txt}...`
                     })()}
                   </div>
-                  <details className="mt-2 rounded-lg border border-line bg-white p-2 text-[11.5px]">
+                  <details className="mt-2 rounded-lg border border-line bg-white p-2 text-xs">
                     <summary className="cursor-pointer font-bold text-wine select-none">Mengapa Kasus Ini Relevan?</summary>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
                       <li><b>Kecocokan Klaster &amp; Isu:</b> Cocok dengan kueri dan klaster <Code>{m.klaster}</Code> (Skor {(m.similarity_score * 100).toFixed(0)}%).</li>
                       <li><b>Catatan:</b> Putusan terdahulu merupakan bahan pembanding dan pembelajaran, bukan jaminan hasil perkara yang sama.</li>
                     </ul>
                   </details>
+                  {m.cited_regulations?.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-muted">Aturan yang dirujuk:</span>
+                      {m.cited_regulations.slice(0, 8).map((c) => <Code key={c}>{c}</Code>)}
+                    </div>
+                  )}
                   {m.source_url && (
-                    <p className="mt-2 text-[11px]">
+                    <p className="mt-2 text-xs">
                       <a
                         href={m.source_url}
                         target="_blank"
@@ -534,15 +619,18 @@ export function Step4CBR() {
 
       {!backendOnline && (
         <>
+          <Callout tone="warn" className="mb-4">
+            Server pencarian putusan sedang tidak terhubung, jadi yang tampil hanya contoh putusan perwakilan.
+          </Callout>
           <Card className="mb-5 max-w-[640px]">
-            <Field label="Fokus Isu Sengketa Pajak (Mode Offline — 6 Putusan Perwakilan)" htmlFor="isu">
-          <Select id="isu" value={S.isu} onChange={(e) => patch({ isu: e.target.value as Isu })}>
-            {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </Select>
-        </Field>
-      </Card>
+            <Field label="Topik sengketa yang ingin dipelajari" htmlFor="isu">
+              <Select id="isu" value={S.isu} onChange={(e) => patch({ isu: e.target.value as Isu })}>
+                {ISU_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+            </Field>
+          </Card>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {scored.slice(0, 3).map(({ c, totalSim }, idx) => {
           const pct = Math.round(totalSim * 100)
           const tone = c.hasil === 'Dikabulkan Seluruhnya' ? 'ok' : c.hasil === 'Ditolak' ? 'bad' : 'warn'
@@ -561,17 +649,17 @@ export function Step4CBR() {
                   <Pill tone={tone}>{c.hasil}</Pill>
                   <span>· Subjek: <b>{c.tipe}</b></span>
                 </div>
-                <div className="text-[11px] leading-snug text-muted">
+                <div className="text-xs leading-snug text-muted">
                   Sumber: <span className="font-mono font-medium text-ink break-words">{c.ref}</span>
                 </div>
               </div>
               <div className="my-2 rounded-lg bg-soft p-3 text-xs leading-relaxed">
-                <b className="mb-0.5 block text-bur">Ratio Decidendi Majelis Hakim:</b>
+                <b className="mb-0.5 block text-bur">Alasan / pertimbangan majelis hakim:</b>
                 {c.rasio}
               </div>
               <p className="my-1.5 text-xs"><b>Pola Argumen Kunci:</b> {c.arg}</p>
               <p className="mt-auto pt-1 text-xs font-medium text-wine"><b>Alat Bukti Penentu:</b> {c.bukti}</p>
-              <details className="mt-2 rounded-lg border border-line bg-[#faf8f9] p-2 text-[11.5px]">
+              <details className="mt-2 rounded-lg border border-line bg-[#faf8f9] p-2 text-xs">
                 <summary className="cursor-pointer font-bold text-wine select-none">Mengapa Kasus Ini Relevan?</summary>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
                   <li><b>Kesamaan Subjek:</b> {c.tipe === S.tipe ? `Sama-sama berstatus ${S.tipe}` : `Pembanding lintas subjek (${c.tipe} vs ${S.tipe})`}.</li>
@@ -587,9 +675,9 @@ export function Step4CBR() {
       )}
 
       <StepFooter
-        prev={{ step: 3, text: 'Kembali ke Tahap 3: Kewajiban & Kalender' }}
-        label="Langkah 4 dari 6 · Yurisprudensi CBR"
-        next={{ step: 5, text: 'Lanjut ke Tahap 5: Playbook Coretax' }}
+        prev={{ step: 3, text: 'Kembali ke Langkah 3' }}
+        label="Langkah 4 dari 5 · Contoh Putusan"
+        next={{ step: 5, text: 'Lanjut ke Langkah 5: Cara Bayar & Lapor' }}
       />
     </section>
   )
@@ -597,23 +685,191 @@ export function Step4CBR() {
 
 /* ================= STEP 5: PLAYBOOK CORETAX ================= */
 export function Step5Coretax() {
+  const { backendOnline } = useApp()
+  if (!backendOnline) return <Step5Offline />
+  return <Step5Online />
+}
+
+function Step5Online() {
+  const { reasoning } = useApp()
+  const [kq, setKq] = useState('')
+  const debKq = useDebounced(kq, 350)
+  const kodeQ = useCoretaxKode(debKq, true)
+
+  const items = reasoning.data?.playbook_coretax ?? []
+  const kewajiban = reasoning.data?.kewajiban ?? []
+  const labelOf = (id?: string | null) => kewajiban.find((k) => k.id === id)?.label
+  const lapor = kewajiban.filter((k) => k.tenggat_waktu || k.formulir_spt)
+
+  // Langkah membuat kode billing identik untuk hampir semua kewajiban: tampilkan sekali.
+  const sig = (it: (typeof items)[number]) => it.langkah.map((l) => l.halaman + l.teks.slice(0, 20)).join('|')
+  const common = items.find((it) => it.kode !== 'PLAYBOOK_TAGIHAN') ?? items[0]
+  const commonSig = common ? sig(common) : ''
+  const different = items.filter((it) => sig(it) !== commonSig)
+  const sumber = items[0]?.sumber
+
+  return (
+    <section className="pt-2">
+      <StepTitle
+        eyebrow="Langkah 5 dari 5 · Cara Bayar & Lapor"
+        title="Cara membayar dan melapor lewat Coretax"
+        lead="Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) di bawah dicocokkan dengan kewajiban Anda berdasarkan aturan pajak di sistem, lalu langkah-langkahnya diringkas dari buku manual resmi Coretax DJP."
+      />
+
+      {reasoning.isFetching && !reasoning.data && (
+        <Callout tone="info" className="mb-5">Menyiapkan panduan sesuai profil Anda&hellip;</Callout>
+      )}
+
+      {reasoning.data && items.length === 0 && (
+        <Callout tone="warn" className="mb-5">
+          Untuk profil ini belum ada kewajiban setor yang dipetakan ke panduan Coretax. Ubah isian di Langkah 1, atau cari kode secara manual di bagian bawah halaman ini.
+        </Callout>
+      )}
+
+      {items.length > 0 && (
+        <>
+          <Card className="mb-5">
+            <h3 className="mb-1 text-base font-bold">1. Kode yang perlu Anda isi saat membuat kode billing</h3>
+            <p className="mb-3 text-[13px] text-muted">Satu baris per pembayaran. Pilih KAP-KJS yang sama di menu Pembayaran Coretax.</p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-[13px]">
+                <thead>
+                  <tr className="bg-bur text-left text-mist">
+                    <th className="p-2.5">Pembayaran</th>
+                    <th className="p-2.5">KAP-KJS</th>
+                    <th className="p-2.5">Nama kode di Coretax</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {items.map((it) => (
+                    <tr key={it.kode}>
+                      <td className="p-2.5 align-top">
+                        <b>{it.judul}</b>
+                        <div className="mt-0.5 text-xs text-muted">{labelOf(it.kewajiban_id ?? it.kode) ?? ''}</div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        {it.kap_kjs
+                          ? <span className="rounded bg-ink px-2 py-1 font-mono text-[13px] font-bold text-[#ffe0ed]">{it.kap_kjs}</span>
+                          : <span className="text-xs text-muted">Tidak tercantum di buku manual</span>}
+                      </td>
+                      <td className="p-2.5 align-top text-xs">
+                        {it.keterangan_kap_kjs ?? 'Tanyakan ke KPP / instansi terkait untuk kode yang tepat.'}
+                        {it.halaman_kap_kjs && <span className="text-muted"> (hal. {it.halaman_kap_kjs})</span>}
+                        {it.catatan && <div className="mt-1 text-muted">{it.catatan}</div>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {common && (
+            <Card className="mb-5">
+              <h3 className="mb-3 text-base font-bold">2. Langkah membuat kode billing &amp; membayar</h3>
+              <ol className="m-0 list-none space-y-3 p-0">
+                {common.langkah.map((l, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wine text-[13px] font-extrabold text-white">{i + 1}</span>
+                    <div className="min-w-0 flex-1 text-sm leading-snug">
+                      {cleanPanduan(l.teks)}
+                      <span className="ml-1.5 text-xs text-muted">(hal. {l.halaman})</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {common.dokumen && common.dokumen.length > 0 && (
+                <div className="mt-4 rounded-xl border border-blue-border bg-blue-bg p-3 text-[13px] text-blue-text">
+                  <b>Simpan setelah membayar:</b> {common.dokumen.join(' dan ')}.
+                </div>
+              )}
+              {different.map((it) => (
+                <details key={it.kode} className="mt-3 rounded-xl border border-line bg-[#faf8f9] p-3 text-[13px]">
+                  <summary className="cursor-pointer font-bold text-wine select-none">Langkah khusus: {it.judul}</summary>
+                  <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                    {it.langkah.map((l, i) => <li key={i}>{cleanPanduan(l.teks)} <span className="text-xs text-muted">(hal. {l.halaman})</span></li>)}
+                  </ol>
+                </details>
+              ))}
+            </Card>
+          )}
+        </>
+      )}
+
+      {lapor.length > 0 && (
+        <Card className="mb-5">
+          <h3 className="mb-1 text-base font-bold">3. Pelaporan SPT</h3>
+          <p className="mb-3 text-[13px] text-muted">Tenggat dan formulir berikut berasal dari aturan yang berlaku untuk profil Anda. Lapor lewat menu Pelaporan (Filing) di Coretax.</p>
+          <div className="space-y-2">
+            {lapor.map((k) => (
+              <div key={k.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3 text-[13px]">
+                <span className="min-w-0 flex-1 basis-64">{k.label}</span>
+                <span className="flex flex-wrap gap-1.5">
+                  {k.formulir_spt && <Pill tone="ok">SPT {k.formulir_spt}</Pill>}
+                  {k.tenggat_waktu && <Pill tone="warn">{k.tenggat_waktu}</Pill>}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Card className="mb-5">
+        <h3 className="mb-1 text-base font-bold">Cari kode KAP-KJS sendiri</h3>
+        <p className="mb-3 text-[13px] text-muted">Ketik jenis pajaknya (mis. sewa, PPN, 411128, Pasal 25). Data dari Buku Manual Coretax 2024.</p>
+        <Input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="Contoh: sewa, PPN, 411126, final UMKM…" aria-label="Cari kode KAP-KJS" />
+        {kodeQ.isFetching && <p className="mt-2 text-xs text-muted">Mencari&hellip;</p>}
+        {kodeQ.isError && <p className="mt-2 text-xs text-err">Pencarian kode sedang tidak bisa dimuat.</p>}
+        {debKq.trim().length >= 2 && kodeQ.data && kodeQ.data.results.length === 0 && <p className="mt-2 text-xs text-muted">Tidak ada kode yang cocok.</p>}
+        {(kodeQ.data?.results.length ?? 0) > 0 && (
+          <div className="mt-3 max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-white">
+            {kodeQ.data!.results.map((c) => (
+              <div key={c.kap_kjs} className="flex items-center gap-3 px-3 py-2 text-[13px]">
+                <span className="shrink-0 rounded bg-ink px-2 py-1 font-mono text-xs font-bold text-[#ffe0ed]">{c.kap_kjs}</span>
+                <span className="min-w-0 flex-1">{c.keterangan}</span>
+                <span className="shrink-0 text-xs text-muted">hal. {c.halaman}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Callout tone="warn" className="mb-2">
+        <b>Perlu diingat:</b> panduan ini {sumber ? <>diringkas dari <i>{sumber.nama}</i>, yaitu </> : 'berasal dari '}
+        buku panduan DJP, <b>bukan peraturan</b>. Tampilan Coretax bisa berubah. Jika berbeda, ikuti petunjuk di layar atau tanyakan ke KPP.
+              </Callout>
+
+      <StepFooter
+        prev={{ step: 4, text: 'Kembali ke Langkah 4' }}
+        label="Langkah 5 dari 5 · Cara Bayar & Lapor"
+        next={{ step: 1, text: 'Selesai, mulai lagi dari Langkah 1 ↻' }}
+      />
+    </section>
+  )
+}
+
+/* ================= STEP 5: PLAYBOOK CORETAX ================= */
+function Step5Offline() {
   const { profile: S, schemes: s } = useApp()
   const { kap, kjs, label } = coretaxCodes(S, s.best)
   const bayar = s.best === 'final' ? s.finalTax : s.best === 'normal' ? (s.kurangBayarNormal || s.normalTax) : (s.kurangBayarNppn || s.nppnTax)
 
   return (
     <section className="pt-2">
+      <Callout tone="warn" className="mb-5">
+        Server aturan pajak tidak terhubung, jadi panduan di bawah berupa ringkasan umum. Sambungkan server untuk melihat kode dan langkah yang dicocokkan dengan kewajiban Anda.
+      </Callout>
       <StepTitle
-        eyebrow="Tahap 5 dari 6 · Preskripsi Operasional Coretax"
-        title="Playbook Prosedur Pembayaran & Pelaporan Coretax"
-        lead="Panduan langkah demi langkah penggunaan sistem Coretax DJP. Modul ini menyajikan Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) yang tepat secara otomatis sesuai skema pilihanmu."
+        eyebrow="Langkah 5 dari 5 · Cara Bayar & Lapor"
+        title="Cara membayar dan melapor lewat Coretax"
+        lead="Panduan langkah demi langkah memakai Coretax DJP. Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) yang Anda butuhkan sudah diisikan sesuai skema pilihan."
       />
 
       <Card className="mb-5 border-wine bg-[#faf8f8]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <b className="text-base text-wine">Konfigurasi Pembayaran Coretax Aktif</b>
-            <p className="m-0 text-[13px] text-muted">Berdasarkan rekomendasi sistem ({label}), parameter pembayaran billing Coretax Anda adalah:</p>
+            <b className="text-base text-wine">Kode yang Perlu Anda Isi di Kode Billing</b>
+            <p className="m-0 text-[13px] text-muted">Untuk {label}, gunakan kode berikut saat membuat kode billing:</p>
           </div>
           <div className="inline-flex items-center gap-3 rounded-lg bg-ink px-3.5 py-1.5 font-mono text-xs text-mist">
             <span className="text-lt">KAP:</span><b className="text-[#ffe0ed]">{kap}</b>
@@ -659,9 +915,9 @@ export function Step5Coretax() {
       </div>
 
       <StepFooter
-        prev={{ step: 4, text: 'Kembali ke Tahap 4: Yurisprudensi CBR' }}
-        label="Langkah 5 dari 6 · Playbook Coretax"
-        next={{ step: 6, text: 'Lanjut ke Tahap 6: Rantai Dasar Hukum' }}
+        prev={{ step: 4, text: 'Kembali ke Langkah 4' }}
+        label="Langkah 5 dari 5 · Cara Bayar & Lapor"
+        next={{ step: 1, text: 'Selesai, mulai lagi dari Langkah 1 ↻' }}
       />
     </section>
   )
@@ -677,214 +933,5 @@ function CoretaxStep({ n, active, title, desc, children }: { n: number; active?:
         {children}
       </div>
     </div>
-  )
-}
-
-/* ================= STEP 6: DASAR HUKUM & SPARQL PROVENANCE ================= */
-export function Step6Provenance() {
-  const { cite, backendOnline, pemda, profile: S, reasoning } = useApp()
-  const [q, setQ] = useState('')
-  const debQ = useDebounced(q, 350)
-  const provQ = useProvenance(debQ, backendOnline)
-
-  return (
-    <section className="pt-2">
-      <StepTitle
-        eyebrow="Tahap 6 dari 6 · Transparansi Hukum & Explainable Provenance"
-        title="Rantai Dasar Hukum & Locator Regulasi Resmi"
-        lead="Setiap formula, batas angka, dan aturan inferensi dalam sistem ini tertaut langsung ke naskah regulasi konsolidasi resmi perpajakan nasional dan Perda setempat. Klik tombol pasal untuk membaca teks aslinya."
-      />
-
-      {/* BANNER */}
-      <div className="mb-5 rounded-[14px] border-[1.5px] border-line bg-[#faf8f8] p-5">
-        <div className="mb-2.5 flex items-center gap-3">
-          <span className="rounded-md bg-wine px-2.5 py-1 text-xs font-bold text-white">BEBAS HALUSINASI</span>
-          <b className="text-[15px]">Arsitektur Provenance Hukum Kanonik</b>
-        </div>
-        <p className="mb-3 text-[13px] leading-relaxed text-muted">
-          Sistem reasoning tidak menggunakan model probabilitas generatif bebas tanpa rujukan, melainkan mengikat setiap aturan penentuan pajak pada klausul pasal, ayat, dan lampiran regulasi perpajakan yang diverifikasi validitas yuridisnya.
-        </p>
-        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
-            <span className="block text-muted">Hierarki Regulasi</span>
-            <b>UU &gt; PP &gt; PMK &gt; PER DJP &gt; PERDA</b>
-          </div>
-          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
-            <span className="block text-muted">Status Judicial Review</span>
-            <b className="text-ok-text">100% Inkracht / Berlaku Aktif</b>
-          </div>
-          <div className="rounded-lg border border-[#e0dbde] bg-white px-3.5 py-2.5">
-            <span className="block text-muted">Preseden Peradilan</span>
-            <b className="text-wine">284 Putusan Pengadilan Pajak</b>
-          </div>
-        </div>
-      </div>
-
-      {/* JEJAK KEPUTUSAN SISTEM (REASONING TRACE) */}
-      <Card className="mb-5 border-wine bg-[#faf8f9]">
-        <h3 className="mb-2 text-base font-bold text-wine">Jejak Keputusan Sistem (Reasoning Trace)</h3>
-        <ol className="list-decimal space-y-1.5 pl-5 text-xs text-ink">
-          <li>
-            <b>Fakta Pengguna:</b> Subjek <Code>{S.tipe}</Code> · Domisili <b>{pemda.nama}</b> · Omzet/Bruto aktif yang dievaluasi.
-          </li>
-          <li>
-            <b>Konsep Ontologi Terklasifikasi:</b>{' '}
-            {reasoning.data?.inferred_classes?.length
-              ? reasoning.data.inferred_classes.map((c) => <span key={c} className="mr-1 inline-block"><Code>{c}</Code></span>)
-              : <span className="text-muted">(Hubungkan backend HermiT untuk melihat daftar kelas ontologi hasil inferensi)</span>}
-          </li>
-          <li>
-            <b>Aturan &amp; Kewajiban yang Diperiksa:</b>{' '}
-            {reasoning.data
-              ? `${reasoning.data.tarif.length} Tarif, ${reasoning.data.fasilitas.length} Fasilitas, ${reasoning.data.kewajiban.length} Kewajiban, ${reasoning.data.sanksi.length} Risiko Sanksi.`
-              : 'Evaluasi lokal aktif.'}
-          </li>
-          <li>
-            <b>Dasar Hukum:</b> Klik tombol <b>&ldquo;Lihat Pasal&rdquo;</b> pada tabel di bawah atau gunakan pencarian SPARQL untuk membuka kutipan verbatim resmi.
-          </li>
-        </ol>
-      </Card>
-
-      {backendOnline && (
-        <Card className="mb-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-wine">
-                Pencarian Provenance Aturan (SPARQL Live · 12.921 Aturan)
-              </p>
-              <p className="text-[12px] text-muted">
-                Telusuri kutipan naskah pasal resmi di graf RDF ontologi berdasarkan kata kunci (mis. Pasal 31E, PP 55, PMK 131, PBB-P2, sanksi).
-              </p>
-            </div>
-            <Pill tone="info">
-              {provQ.isFetching
-                ? 'Menjalankan SPARQL...'
-                : debQ.trim().length >= 2 && provQ.data
-                  ? `${provQ.data.count} aturan cocok`
-                  : 'Ketik min. 2 karakter'}
-            </Pill>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <div className="min-w-[240px] flex-1">
-              <Input
-                id="sparql-q"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Cari teks aturan/pasal di SPARQL (mis. 31E, UMKM, PKP, PBB)..."
-              />
-            </div>
-            {['31E', 'UMKM', 'PMK 131', 'PBB'].map((kw) => (
-              <button
-                key={kw}
-                type="button"
-                onClick={() => setQ(kw)}
-                className={cn(
-                  'rounded-full border px-3 py-1 text-[11px] font-semibold transition',
-                  q === kw ? 'border-wine bg-wine text-white' : 'border-line bg-soft text-ink hover:border-wine/40',
-                )}
-              >
-                {kw}
-              </button>
-            ))}
-          </div>
-          {provQ.isError && (
-            <p className="mt-2.5 text-xs text-err">Gagal menjalankan kueri SPARQL ke backend.</p>
-          )}
-          {debQ.trim().length >= 2 && !provQ.isFetching && !provQ.isError && (provQ.data?.results.length ?? 0) === 0 && (
-            <p className="mt-2.5 text-xs text-muted">Tidak ditemukan aturan yang memuat &ldquo;{debQ}&rdquo;.</p>
-          )}
-          {(provQ.data?.results.length ?? 0) > 0 && (
-            <div className="mt-3 max-h-[320px] space-y-2 overflow-y-auto pr-1">
-              {provQ.data!.results.map((row, idx) => (
-                <div key={`${row.rule_id ?? row.aturan ?? idx}-${idx}`} className="rounded-lg border border-line bg-soft p-3 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Code>{row.rule_id ?? row.aturan ?? 'RULE'}</Code>
-                      {row.document_id && <Pill tone="info">{row.document_id}</Pill>}
-                      {row.source_locator && <span className="font-mono text-[11px] text-muted">{row.source_locator}</span>}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => cite({
-                        title: row.document_id || 'Dokumen Regulasi',
-                        loc: row.source_locator || row.rule_id || '-',
-                        text: row.source_quote || 'Kutipan pasal dari graf RDF ontologi.',
-                      })}
-                      className="cursor-pointer rounded bg-wine px-2 py-0.5 font-mono text-[10.5px] font-semibold text-mist hover:opacity-85"
-                    >
-                      Lihat Pasal
-                    </button>
-                  </div>
-                  {row.source_quote && (
-                    <p className="mt-1.5 leading-relaxed text-ink">
-                      &ldquo;{row.source_quote}&rdquo;
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      )}
-
-      {/* CANONICAL DOCS TABLE */}
-      <Card className="overflow-x-auto">
-        <h3 className="mb-2 text-base font-bold">Daftar Dokumen Regulasi Kanonik Terintegrasi</h3>
-        <p className="mb-4 text-[13px] text-muted">
-          Klik tombol <b>&ldquo;Lihat Pasal&rdquo;</b> untuk menampilkan kutipan naskah hukum resmi beserta ayat penjelasannya:
-        </p>
-        <table className="w-full border-collapse text-[13px]">
-          <thead>
-            <tr className="bg-bur text-left text-mist">
-              <th className="p-3">Fitur / Aspek</th>
-              <th className="p-3">Dokumen Regulasi Kanonik</th>
-              <th className="p-3">Locator Regulasi Resmi</th>
-              <th className="p-3">Substansi Hukum</th>
-              <th className="p-3">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            <tr className="bg-[#faf4f7] hover:bg-[#ece7e9]">
-              <td className="p-3"><Pill tone="ok">Perda Domisili Aktif</Pill></td>
-              <td className="p-3 font-bold">Perda Pajak Daerah ({pemda.nama})</td>
-              <td className="p-3"><Code>{pemda.perda}</Code></td>
-              <td className="p-3">Tarif PBB-P2 daerah: {pemda.pbbTarif}% · NJOPTKP: {rp(pemda.njoptkp)}.</td>
-              <td className="p-3">
-                <button
-                  type="button"
-                  onClick={() => cite({
-                    title: `Perda Pajak Daerah — ${pemda.nama}`,
-                    loc: pemda.perda,
-                    text: `Ketentuan Pajak Daerah dan Retribusi Daerah (PDRD) untuk ${pemda.nama}: Tarif PBB-P2 ditetapkan sebesar ${pemda.pbbTarif}% dengan NJOPTKP sebesar ${rp(pemda.njoptkp)} sesuai Perda ${pemda.perda} jo. UU No. 1 Tahun 2022 (HKPD).`,
-                  })}
-                  className="cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist hover:opacity-85"
-                >Lihat Pasal</button>
-              </td>
-            </tr>
-            {PROVENANCE_DOCS.map((d) => (
-              <tr key={d.loc} className="hover:bg-[#ece7e9]">
-                <td className="p-3"><Pill>{d.task}</Pill></td>
-                <td className="p-3 font-bold">{d.doc}</td>
-                <td className="p-3"><Code>{d.loc}</Code></td>
-                <td className="p-3">{d.subst}</td>
-                <td className="p-3">
-                  <button
-                    type="button"
-                    onClick={() => cite({ title: d.doc, loc: d.loc, text: d.text })}
-                    className="cursor-pointer rounded bg-wine px-2.5 py-1 font-mono text-[11px] font-semibold text-mist hover:opacity-85"
-                  >Lihat Pasal</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
-
-      <StepFooter
-        prev={{ step: 5, text: 'Kembali ke Tahap 5: Playbook Coretax' }}
-        label="Langkah 6 dari 6 · Selesai Seluruh Tahapan"
-        next={{ step: 1, text: 'Kembali ke Tahap 1: Asesmen ↻' }}
-      />
-    </section>
   )
 }

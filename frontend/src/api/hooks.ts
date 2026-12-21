@@ -77,3 +77,11 @@ export const useCbrSearch = (q: string, klaster: CbrKlaster | '', enabled: boole
     staleTime: 10 * 60_000,
     enabled: enabled && q.trim().length >= 3,
   })
+
+export const useCoretaxKode = (q: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['coretax', 'kode', q],
+    queryFn: () => api.coretaxKode(q.trim(), 12),
+    staleTime: 60 * 60_000,
+    enabled: enabled && q.trim().length >= 2,
+  })
