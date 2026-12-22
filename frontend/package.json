@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "mock": "node mock/server.mjs"
+    "mock": "node mock/server.mjs",
+    "gen:sources": "node scripts/gen-sources.mjs",
+    "check:sources": "node scripts/gen-sources.mjs --check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
