@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matriks Penilaian Diseminasi — PajakKu (Tax Center UNS)</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #111827;
+      margin: 0;
+      padding: 20px;
+      background: #f3f4f6;
+      font-size: 11pt;
+      line-height: 1.4;
+    }
+    .sheet {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 18mm 16mm;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+    }
+    .no-print {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      background: #7d0a4b;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 10pt;
+    }
+    .no-print button {
+      background: #fff;
+      color: #7d0a4b;
+      border: 0;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    header {
+      text-align: center;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 13.5pt;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    header p {
+      margin: 3px 0 0;
+      font-size: 10pt;
+      color: #374151;
+    }
+    .meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 10pt;
+    }
+    .meta td {
+      padding: 3px 6px;
+      vertical-align: top;
+    }
+    .meta td.lbl { width: 145px; font-weight: 600; }
+    .meta td.sep { width: 12px; }
+    h2 {
+      font-size: 10.5pt;
+      margin: 12px 0 6px;
+      padding: 4px 8px;
+      background: #f3f4f6;
+      border-left: 4px solid #7d0a4b;
+    }
+    table.grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin-bottom: 10px;
+    }
+    table.grid th, table.grid td {
+      border: 1px solid #374151;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    table.grid th {
+      background: #e5e7eb;
+      text-align: center;
+      font-weight: 700;
+    }
+    .center { text-align: center; }
+    .scale-note {
+      font-size: 8.8pt;
+      color: #4b5563;
+      margin: 0 0 6px;
+    }
+    .notes-box {
+      border: 1px solid #374151;
+      min-height: 78px;
+      padding: 8px;
+      margin-bottom: 14px;
+    }
+    .notes-line {
+      border-bottom: 1px dotted #9ca3af;
+      height: 22px;
+    }
+    .sign-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .sign-box {
+      width: 245px;
+      text-align: left;
+      font-size: 10pt;
+    }
+    .sign-space { height: 56px; }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <span>Lembar Penilaian Diseminasi Tax Center UNS — tekan <b>Ctrl + P</b> atau tombol di kanan untuk mencetak / simpan PDF.</span>
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="sheet">
+    <header>
+      <h1>Matriks Penilaian &amp; Evaluasi Diseminasi Sistem</h1>
+      <p>Program Studi Sains Data — Fakultas Teknologi Informasi dan Sains Data (FATISDA), Universitas Sebelas Maret</p>
+    </header>
+
+    <table class="meta">
+      <tr>
+        <td class="lbl">Mitra / Lembaga</td><td class="sep">:</td><td>Tax Center Universitas Sebelas Maret (UNS)</td>
+        <td class="lbl">Hari / Tanggal</td><td class="sep">:</td><td>___________________________</td>
+      </tr>
+      <tr>
+        <td class="lbl">Mata Kuliah</td><td class="sep">:</td><td>Knowledge Based and Reasoning</td>
+        <td class="lbl">Nama Penilai</td><td class="sep">:</td><td>___________________________</td>
+      </tr>
+      <tr>
+        <td class="lbl">Aplikasi</td><td class="sep">:</td><td colspan="4"><b>PajakKu</b> — Asisten Pajak, Simulasi Tarif, &amp; Deteksi Risiko Kepatuhan</td>
+      </tr>
+      <tr>
+        <td class="lbl">Tim Mahasiswa</td><td class="sep">:</td><td colspan="4">Darell Hylmi, Yoeke Sekti Pertiwi, Fatih Dzaki</td>
+      </tr>
+    </table>
+
+    <h2>A. Penilaian Kualitas Sistem &amp; Pemaparan</h2>
+    <p class="scale-note">Mohon beri tanda centang (✓) pada kolom nilai: <b>1</b> = Sangat Kurang, <b>2</b> = Kurang, <b>3</b> = Cukup, <b>4</b> = Baik, <b>5</b> = Sangat Baik.</p>
+    <table class="grid">
+      <thead>
+        <tr>
+          <th style="width: 28px;">No</th>
+          <th>Aspek yang Dinilai</th>
+          <th style="width: 30px;">1</th>
+          <th style="width: 30px;">2</th>
+          <th style="width: 30px;">3</th>
+          <th style="width: 30px;">4</th>
+          <th style="width: 30px;">5</th>
+          <th style="width: 155px;">Catatan Singkat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td><b>Ketepatan Aturan &amp; Hitungan Pajak</b> (PPh UMKM 0,5%, PPh Badan Pasal 31E, PKP/PPN, TER PPh 21, PBB-P2, PBJT)</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td><b>Kejelasan Dasar Hukum</b> (Kesesuaian rujukan pasal UU, PP, PMK, Perda, dan Putusan MK yang ditampilkan)</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td><b>Kemudahan Penggunaan (UI/UX)</b> (Kejelasan pengisian profil, ringkasan hasil, dan kenyamanan tampilan)</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td><b>Manfaat bagi Layanan Edukasi / Relawan Pajak</b> (Relevansi untuk membantu konsultasi dasar Wajib Pajak &amp; UMKM)</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center">5</td>
+          <td><b>Penyampaian &amp; Diskusi Tim</b> (Kejelasan demo skenario dan pemahaman tim saat menanggapi pertanyaan)</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>B. Uji Skenario Kasus Perpajakan yang Didemonstrasikan</h2>
+    <table class="grid">
+      <thead>
+        <tr>
+          <th style="width: 62px;">Kode</th>
+          <th>Kasus yang Diuji</th>
+          <th style="width: 68px;">Sesuai</th>
+          <th style="width: 92px;">Perlu Perbaikan</th>
+          <th style="width: 166px;">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><b>CQ-04</b></td>
+          <td>Transisi CV UMKM 0,5% (batas waktu 4 tahun &amp; omzet Rp4,8 M) menuju Wajib PKP dan PPh Badan Pasal 31E</td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center"><b>CQ-08</b></td>
+          <td>Orang Pribadi multi-peran (Dokter + Pegawai K/2 TER B + UMKM; pengecualian pekerja bebas dari PP 55)</td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center"><b>CQ-14</b></td>
+          <td>Penerapan tarif PPN PMK 131/2024 untuk barang mewah (12%) dibandingkan non-mewah (efektif 11%)</td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center"><b>CQ-15</b></td>
+          <td>Perbedaan tarif PBB-P2 antardaerah sesuai Perda (DKI Jakarta flat 0,5% vs Surabaya berlapis)</td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center"><b>CQ-17</b></td>
+          <td>Pengecualian PBJT Spa kesehatan tradisional vs hiburan umum sesuai Putusan MK 19/PUU-XXII/2024</td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="center"><b>CQ-20</b></td>
+          <td>Penelusuran dasar hukum setiap hasil perhitungan hingga ke pasal dan kutipan aturan aslinya</td>
+          <td></td><td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>C. Masukan, Kritik, &amp; Saran Pengembangan dari Tax Center UNS</h2>
+    <div class="notes-box">
+      <div class="notes-line"></div>
+      <div class="notes-line"></div>
+      <div class="notes-line"></div>
+    </div>
+
+    <div class="sign-wrap">
+      <div class="sign-box">
+        Surakarta, _____________________ 2026<br />
+        Penilai / Perwakilan Tax Center UNS,
+        <div class="sign-space"></div>
+        (___________________________________)<br />
+        <span style="font-size: 9pt; color: #4b5563;">NIP / Jabatan:</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
