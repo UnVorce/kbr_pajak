@@ -1,6 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { CQ_BY_ID, evaluateChecks } from '../lib/cqScenarios'
+import type { MissingItem } from '../lib/tax'
 import { useApp } from '../state'
-import { Btn, Modal, Pill, cn } from './ui'
+import { AuditSwitch } from './audit'
+import { CqPage } from './CqPage'
+import { CiteBody, DefinitionDialog } from './Define'
+import { MissingList } from './missing'
+import { Btn, Card, Modal, Pill, StepTitle, cn } from './ui'
 
 export const STEPS = [
   { n: 1, short: 'Profil & Risiko', title: 'Profil & Deteksi Risiko', desc: 'Isi profil singkat, lihat estimasi pajak dan risiko sanksi.' },
@@ -9,6 +15,12 @@ export const STEPS = [
   { n: 4, short: 'Contoh Putusan', title: 'Contoh Putusan Sengketa', desc: 'Pelajari kasus serupa di Pengadilan Pajak.' },
   { n: 5, short: 'Cara Bayar & Lapor', title: 'Panduan Bayar & Lapor (Coretax)', desc: 'Langkah membuat kode billing dan melapor SPT.' },
 ]
+
+/**
+ * Langkah yang hasilnya bergantung penuh pada profil Langkah 1. Langkah 4 (pencarian putusan) dan pencarian
+ * KAP-KJS di Langkah 5 tidak butuh profil, jadi tetap terbuka.
+ */
+export const GATED_STEPS = [2, 3]
 
 function Logo() {
   return (
@@ -21,7 +33,7 @@ function Logo() {
 }
 
 function Stepper() {
-  const { step, setStep } = useApp()
+  const { step, setStep, ready } = useApp()
   const current = STEPS[step - 1]
   return (
     <nav aria-label="Langkah penggunaan" className="no-print border-b border-line bg-white shadow-sm">
@@ -32,26 +44,31 @@ function Stepper() {
         </p>
         <ol className="m-0 flex list-none items-center gap-1 p-0">
           {STEPS.map((s, idx) => {
-            const done = s.n < step
+            const done = ready && s.n < step
             const active = s.n === step
+            const locked = !ready && GATED_STEPS.includes(s.n)
             return (
               <li key={s.n} className={cn('flex items-center', idx < STEPS.length - 1 && 'flex-1 min-w-0')}>
                 <button
                   type="button"
-                  onClick={() => setStep(s.n)}
+                  onClick={() => setStep(locked ? 1 : s.n)}
                   aria-current={active ? 'step' : undefined}
-                  title={`${s.n}. ${s.title}`}
-                  className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-0 bg-transparent px-1.5 py-1 text-left transition hover:bg-soft"
+                  aria-disabled={locked || undefined}
+                  title={locked ? `Terkunci: lengkapi Langkah 1 dulu (${s.title})` : `${s.n}. ${s.title}`}
+                  className={cn('group flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-0 bg-transparent px-1.5 py-1 text-left transition-colors hover:bg-soft', locked && 'opacity-60')}
                 >
                   <span
                     className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-extrabold transition',
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[13px] font-extrabold transition-colors',
                       active && 'border-wine bg-wine text-white',
                       done && 'border-ok-text bg-ok-text text-white',
                       !active && !done && 'border-line bg-white text-muted group-hover:border-wine/50',
                     )}
                   >
-                    {done ? '✓' : s.n}
+                    {locked ? (
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+                    ) : done ? '✓' : s.n}
+                    {locked && <span className="sr-only">Terkunci</span>}
                   </span>
                   <span className={cn('hidden whitespace-nowrap text-[13px] font-semibold lg:block', active ? 'text-wine' : done ? 'text-ink' : 'text-muted')}>
                     {s.short}
@@ -69,8 +86,57 @@ function Stepper() {
   )
 }
 
+function ScenarioBanner() {
+  const { scenario, exitScenario, goCq, freshData, profile, backendOnline } = useApp()
+  if (!scenario) return null
+  const sc = CQ_BY_ID[scenario.id]
+  const variant = sc?.variants[scenario.variant]
+  const d = freshData
+  const results = variant && d ? evaluateChecks(variant, d, profile) : null
+  const okCount = results?.filter((r) => r.ok).length ?? 0
+  return (
+    <div role="region" aria-label="Skenario uji aktif" className="no-print border-b border-wine-light/40 bg-[#2b0b1c] text-mist">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 text-[13px] sm:px-6">
+        <div className="min-w-0">
+          <b className="text-white">Skenario uji {scenario.id}</b>
+          <span className="text-lt"> · {scenario.label}</span>
+          {' '}
+          {!backendOnline ? (
+            <span className="text-amber-200">Server tidak terhubung, hasil tidak bisa diperiksa.</span>
+          ) : results ? (
+            <span className={cn('font-semibold', okCount === results.length ? 'text-emerald-300' : 'text-amber-200')} aria-live="polite">
+              {okCount} dari {results.length} centang cocok
+            </span>
+          ) : (
+            <span className="text-lt" aria-live="polite">memeriksa…</span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Btn size="sm" variant="line" onClick={goCq}>Daftar uji</Btn>
+          <Btn size="sm" variant="light" onClick={() => { exitScenario(); }}>Kembalikan profil saya</Btn>
+        </div>
+      </div>
+      {variant && (
+        <details className="mx-auto max-w-[1180px] px-4 pb-2 text-[13px] sm:px-6">
+          <summary className="cursor-pointer font-semibold text-[#ffb8d6]">Hasil yang diharapkan dan centang otomatis</summary>
+          <p className="mb-1.5 mt-1.5 text-lt">{variant.expect}</p>
+          {results ? (
+            <ul className="m-0 list-none space-y-0.5 p-0">
+              {results.map((r) => (
+                <li key={r.label} className={r.ok ? 'text-emerald-300' : 'text-red-300'}>
+                  <span aria-hidden="true">{r.ok ? '✓' : '✗'}</span> <span className="sr-only">{r.ok ? 'Cocok:' : 'Tidak cocok:'}</span>{r.label}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="m-0 text-lt">Menunggu hasil dari server…</p>}
+        </details>
+      )}
+    </div>
+  )
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { profile, showLanding, goHome, setStep, citeData, closeCite, backendOnline, reasoning, resetProfile } = useApp()
+  const { profile, showLanding, showCq, goHome, goCq, setStep, citeData, closeCite, backendOnline, reasoning, resetProfile, auditMode } = useApp()
   const [confirmReset, setConfirmReset] = useState(false)
 
   return (
@@ -96,13 +162,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </a>
 
-            <div className="flex items-center gap-2">
-              {!showLanding && (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {!showLanding && !showCq && profile.started && (
                 <span className="hidden rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-mist md:inline-block">
                   {profile.tipe === 'OP' ? 'Orang Pribadi' : `Badan (${profile.bentuk})`}
                 </span>
               )}
               <span
+                role="status"
                 title={backendOnline ? 'Terhubung ke mesin aturan pajak (hitungan penuh).' : 'Tidak terhubung ke server. Hitungan memakai data lokal yang lebih sederhana.'}
                 className={cn(
                   'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold',
@@ -111,26 +178,37 @@ export function AppShell({ children }: { children: ReactNode }) {
                     : 'border-amber-400/40 bg-amber-500/15 text-amber-200',
                 )}
               >
-                <span className={cn('h-2 w-2 shrink-0 rounded-full', backendOnline ? 'bg-emerald-400' : 'bg-amber-400')} />
+                <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', backendOnline ? 'bg-emerald-400' : 'bg-amber-400')} />
                 {backendOnline ? (reasoning.isFetching ? 'Menghitung…' : 'Terhubung') : 'Mode Sederhana'}
               </span>
+              <AuditSwitch />
+              {auditMode && !showCq && (
+                <button
+                  type="button"
+                  onClick={goCq}
+                  className="min-h-9 cursor-pointer rounded-lg border border-[#ffb8d6]/50 bg-transparent px-3 text-[13px] font-semibold text-[#ffd6e8] transition-colors hover:bg-white/10"
+                >Uji 20 CQ</button>
+              )}
               {showLanding ? (
                 <Btn variant="light" size="sm" onClick={() => setStep(1)}>Mulai</Btn>
               ) : (
                 <button
                   type="button"
                   onClick={goHome}
-                  className="hidden min-h-9 cursor-pointer rounded-lg border border-white/25 bg-transparent px-3 text-[13px] font-semibold text-mist hover:bg-white/10 sm:block"
+                  className="hidden min-h-9 cursor-pointer rounded-lg border border-white/25 bg-transparent px-3 text-[13px] font-semibold text-mist transition-colors hover:bg-white/10 sm:block"
                 >Beranda</button>
               )}
             </div>
           </div>
         </header>
-        {!showLanding && <Stepper />}
+        {!showLanding && !showCq && <Stepper />}
+        {!showLanding && <ScenarioBanner />}
       </div>
 
       <main id="main">
-        {showLanding ? <Landing /> : (
+        {showLanding ? <Landing /> : showCq ? (
+          <div className="mx-auto min-h-[calc(100vh-260px)] max-w-[1180px] px-4 pb-10 pt-6 sm:px-6"><CqPage /></div>
+        ) : (
           <div className="mx-auto min-h-[calc(100vh-260px)] max-w-[1180px] px-4 pb-8 pt-6 sm:px-6">
             {children}
             <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-[13px] text-muted">
@@ -174,16 +252,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
-        <p className="mx-auto mt-6 max-w-[1180px] text-xs leading-relaxed text-[#a39da0]">
+        <p className="mx-auto mt-5 max-w-[1180px] text-[13px] text-lt">
+          Penguji atau pakar?{' '}
+          <button type="button" onClick={goCq} className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[#ffb8d6] underline underline-offset-2">Buka panel uji 20 Competency Questions</button>
+        </p>
+        <p className="mx-auto mt-3 max-w-[1180px] text-xs leading-relaxed text-[#a39da0]">
           Dikembangkan untuk mata kuliah Knowledge-Based Reasoning (KBR). Aplikasi ini bukan nasihat pajak resmi. Untuk keputusan penting, konfirmasikan ke KPP, Bapenda, atau konsultan pajak berizin.
         </p>
       </footer>
 
       {citeData && (
-        <Modal title={citeData.title} meta={`Rujukan: ${citeData.loc}`} onClose={closeCite}>
-          {citeData.text}
+        <Modal title={citeData.title} meta={auditMode ? `Rujukan: ${citeData.loc}` : undefined} onClose={closeCite}>
+          <CiteBody cite={citeData} />
         </Modal>
       )}
+      <DefinitionDialog />
     </div>
   )
 }
@@ -211,7 +294,7 @@ const FAQ = [
 ]
 
 function Landing() {
-  const { setStep } = useApp()
+  const { setStep, ready } = useApp()
   const go = () => setStep(1)
   return (
     <>
@@ -222,7 +305,7 @@ function Landing() {
         <div className="relative mx-auto grid max-w-[1180px] items-center gap-10 px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.1fr_.9fr] lg:pb-28">
           <div>
             <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-mist">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Untuk Orang Pribadi &amp; UMKM di Indonesia
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Untuk orang pribadi, usaha kecil, dan perusahaan di Indonesia
             </span>
             <h1 className="mb-4 text-[clamp(28px,4vw,46px)] font-extrabold leading-[1.12] tracking-tight text-white">
               Pahami pajak Anda <span className="text-[#ffb8d6]">sebelum</span> jadi masalah.
@@ -305,12 +388,12 @@ function Landing() {
           <div className="mb-8 max-w-[560px]">
             <p className="mb-2 text-xs font-bold uppercase tracking-[.12em] text-[#ffb8d6]">Alur penggunaan</p>
             <h2 className="mb-2 text-[clamp(22px,2.6vw,30px)] font-extrabold tracking-tight text-white">Lima langkah, satu per satu</h2>
-            <p className="m-0 text-sm leading-relaxed text-lt">Mulai dari Langkah 1. Setelah itu Anda bebas melompat ke langkah mana pun lewat penanda di bagian atas halaman.</p>
+            <p className="m-0 text-sm leading-relaxed text-lt">Mulai dari Langkah 1 untuk memilih situasi dan mengisi data singkat. Setelah profil terisi, Anda bebas melompat ke langkah mana pun lewat penanda di bagian atas halaman.</p>
           </div>
           <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map((st) => (
               <li key={st.n}>
-                <button type="button" onClick={() => setStep(st.n)} className="h-full w-full cursor-pointer rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-mist transition hover:border-white/40 hover:bg-white/10">
+                <button type="button" onClick={() => setStep(ready ? st.n : 1)} className="h-full w-full cursor-pointer rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-mist transition-colors hover:border-white/40 hover:bg-white/10">
                   <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#ffb8d6] text-sm font-extrabold text-bur">{st.n}</span>
                   <b className="mb-1 block text-sm text-white">{st.short}</b>
                   <span className="block text-[13px] leading-snug text-lt">{st.desc}</span>
@@ -334,7 +417,7 @@ function Landing() {
               ['Karyawan & freelancer', 'Cek potongan PPh 21, penghasilan tambahan, dan kewajiban lapor SPT Tahunan.'],
               ['Profesional mandiri', 'Dokter, konsultan, pengacara, dan lainnya: hitung dengan norma atau pembukuan.'],
               ['Pemilik usaha kecil', 'Pastikan syarat PPh Final 0,5% dan batas omzet Rp4,8 miliar terpenuhi.'],
-              ['CV, Firma, Koperasi, PT', 'Bandingkan PPh Final dan tarif umum, termasuk fasilitas Pasal 31E.'],
+              ['Perusahaan dan investor', 'CV, PT, PT Tbk, atau BUT: bandingkan PPh Final dan tarif umum, Pasal 31E, hingga Tax Holiday dan Tax Allowance.'],
             ].map(([t, d]) => (
               <div key={t} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
                 <b className="mb-1 block text-sm text-wine">{t}</b>
@@ -373,14 +456,46 @@ function Landing() {
   )
 }
 
-export function StepFooter({ prev, next, label }: { prev?: { step: number; text: string }; next: { step: number; text: string }; label: string }) {
+export function StepFooter({ prev, next, nextDisabled }: {
+  prev?: { step: number; text: string }
+  next: { step: number; text: string }
+  /** Isian wajib yang belum terisi. Bila ada, tombol lanjut nonaktif dan alasannya ditampilkan. */
+  nextDisabled?: MissingItem[]
+}) {
   const { setStep } = useApp()
+  const blocked = !!nextDisabled && nextDisabled.length > 0
   return (
-    <div className="no-print mt-8 flex flex-col-reverse items-stretch gap-3 rounded-2xl border border-line bg-card px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-      {prev ? <Btn variant="outline" onClick={() => setStep(prev.step)}>&larr; {prev.text}</Btn> : <span className="hidden sm:block sm:min-w-[1px]" />}
-      <span className="text-center text-[13px] font-semibold text-muted">{label}</span>
-      <Btn variant="wine" onClick={() => setStep(next.step)}>{next.text} &rarr;</Btn>
+    <div className="no-print mt-8 rounded-2xl border border-line bg-card px-4 py-4 shadow-sm">
+      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {prev ? <Btn variant="outline" onClick={() => setStep(prev.step)}>&larr; {prev.text}</Btn> : <span className="hidden sm:block sm:min-w-[1px]" />}
+        <Btn variant="wine" disabled={blocked} aria-describedby={blocked ? 'next-reason' : undefined} onClick={() => setStep(next.step)}>{next.text} &rarr;</Btn>
+      </div>
+      {blocked && (
+        <div id="next-reason" className="mt-3 border-t border-line pt-3 text-[13px]">
+          <p className="m-0 mb-1.5 font-semibold">Lengkapi dulu agar bisa lanjut:</p>
+          <MissingList items={nextDisabled} className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[13px]" />
+        </div>
+      )}
     </div>
+  )
+}
+
+/** Ditampilkan di Langkah 2–3 bila profil belum cukup untuk menghasilkan angka (tidak ada angka "contoh" untuk pengguna). */
+export function NeedProfile() {
+  const { profile, missing } = useApp()
+  const todo: MissingItem[] = profile.started ? missing : [{ label: 'Pilih situasi Anda', anchor: '' }, ...missing]
+  return (
+    <section className="pt-2">
+      <StepTitle
+        title="Isi profil Anda dulu"
+        lead="Halaman ini menampilkan hasil yang dihitung dari data Anda. Supaya angkanya benar-benar milik Anda, lengkapi dulu bagian berikut di Langkah 1."
+      />
+      <Card className="max-w-[560px]">
+        <h2 className="mb-2 text-base font-bold">Yang masih perlu diisi</h2>
+        <div className="mb-4"><MissingList items={todo} /></div>
+        <p className="m-0 text-[13px] text-muted">Langkah 4 (contoh putusan) dan pencarian kode KAP-KJS di Langkah 5 bisa dipakai tanpa mengisi profil.</p>
+      </Card>
+    </section>
   )
 }
 

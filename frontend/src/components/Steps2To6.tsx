@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useCbrSearch, useCoretaxKode } from '../api/hooks'
 import type { CbrKlaster } from '../api/types'
 import { CASES, ISU_OPTIONS, PROVENANCE_DOCS, ZONE_LABEL, type Isu } from '../lib/data'
 import { amarLabel, cleanPanduan } from '../lib/format'
 import { LIMIT_PKP, coretaxCodes, rp } from '../lib/tax'
 import { useApp } from '../state'
+import { termForItem } from '../lib/glossary'
+import { LocButton, Tech } from './audit'
+import { MissingList } from './missing'
 import { StepFooter } from './Layout'
+import { InfoBtn } from './info'
 import { Callout, Card, Code, Field, Input, Pill, Select, StepTitle, cn, useDebounced } from './ui'
 
 /* ================= STEP 2: STRATEGI SKEMA ================= */
@@ -17,7 +21,6 @@ export function Step2Schemes() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Langkah 2 dari 5 · Skema Hemat"
         title="Skema pajak mana yang paling hemat?"
         lead="Ada tiga cara menghitung pajak penghasilan usaha. Sistem menghitung ketiganya dengan data Anda dan menandai yang paling ringan. Angka di bawah adalah perkiraan pajak per tahun."
       />
@@ -25,7 +28,7 @@ export function Step2Schemes() {
       {/* RECO BANNER */}
       <div className="mb-5 rounded-2xl bg-gradient-to-br from-ink to-bur p-6 text-mist shadow-md">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-lt">Rekomendasi untuk Anda</p>
-        <h3 className="mb-2 text-xl font-bold">Skema terhemat: {bestName}</h3>
+        <h2 className="mb-2 text-xl font-bold">Skema terhemat: {bestName}</h2>
         <p className="mb-2.5 text-sm">
           Berdasarkan profil Anda dan aturan di <b>{pemda.nama}</b>, skema <b>{bestName}</b> menghasilkan beban pajak paling ringan secara legal.
         </p>
@@ -64,6 +67,7 @@ export function Step2Schemes() {
       {/* 3 SCHEME CARDS */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <SchemeCard
+          info="final_umkm"
           recommended={s.best === 'final'}
           title="PPh Final 0,5% (PP 55/2022 jo. PP 20/2026)"
           desc={s.finalReason}
@@ -76,6 +80,7 @@ export function Step2Schemes() {
         />
 
         <SchemeCard
+          info="skema_normal"
           recommended={s.best === 'normal'}
           title="Skema Normal (Pembukuan)"
           desc={s.normalDetail}
@@ -88,7 +93,7 @@ export function Step2Schemes() {
                 </p>
               )}
               {typeof r?.penghematan_pasal_31e_idr === 'number' && (
-                <p className="text-xs font-semibold text-ok-text">Penghematan Pasal 31E (SPARQL): {rp(r.penghematan_pasal_31e_idr)}</p>
+                <p className="text-xs font-semibold text-ok-text">Penghematan Pasal 31E: {rp(r.penghematan_pasal_31e_idr)}</p>
               )}
             </>
           }
@@ -97,6 +102,7 @@ export function Step2Schemes() {
         />
 
         <SchemeCard
+          info="nppn"
           recommended={s.best === 'nppn'}
           title="Skema Norma (NPPN PER-17/2015)"
           desc={s.nppnDetail}
@@ -122,7 +128,7 @@ export function Step2Schemes() {
         ]
         return (
           <Card className="mt-6">
-            <h3 className="mb-1 text-base font-bold">Perbandingan untuk Penghasilan Tambahan Anda</h3>
+            <h2 className="mb-1 text-base font-bold">Perbandingan untuk Penghasilan Tambahan Anda</h2>
             <p className="mb-3 text-[13px] text-muted">
               Dihitung mesin aturan khusus untuk usaha/pekerjaan bebas sebesar {rp(k.omzet_sekunder ?? 0)} per tahun (belum dikurangi PTKP).
             </p>
@@ -154,7 +160,7 @@ export function Step2Schemes() {
 
       {/* COMPARISON MATRIX */}
       <Card className="mt-6 overflow-x-auto">
-        <h3 className="mb-2 text-base font-bold">Perbandingan Lengkap Ketiga Skema</h3>
+        <h2 className="mb-2 text-base font-bold">Perbandingan Lengkap Ketiga Skema</h2>
         <p className="mb-4 text-[13px] text-muted">
           Evaluasi silang karakteristik yuridis, kepatuhan administrasi, dan konsekuensi arus kas antara ketiga skema perpajakan:
         </p>
@@ -194,9 +200,9 @@ export function Step2Schemes() {
             </tr>
             <tr>
               <td className="p-3 font-bold">Rujukan Regulasi Resmi</td>
-              <td className="p-3"><Code>PP-2022-55#BT/56</Code> jo. <Code>PP-2026-20#BT/12</Code></td>
-              <td className="p-3"><Code>UU-1983-7#BT/31E</Code> jo. <Code>UU-1983-7#BT/17</Code></td>
-              <td className="p-3"><Code>PER-2015-17#BT/3</Code> jo. <Code>UU-1983-7#BT/14</Code></td>
+              <td className="p-3">PP 55/2022 Ps. 56 jo. PP 20/2026 Ps. 12<Tech><br /><Code>PP-2022-55#BT/56</Code> jo. <Code>PP-2026-20#BT/12</Code></Tech></td>
+              <td className="p-3">UU PPh Ps. 31E jo. Ps. 17<Tech><br /><Code>UU-1983-7#BT/31E</Code> jo. <Code>UU-1983-7#BT/17</Code></Tech></td>
+              <td className="p-3">PER-17/PJ/2015 Ps. 3 jo. UU PPh Ps. 14<Tech><br /><Code>PER-2015-17#BT/3</Code> jo. <Code>UU-1983-7#BT/14</Code></Tech></td>
             </tr>
           </tbody>
         </table>
@@ -204,7 +210,6 @@ export function Step2Schemes() {
 
       <StepFooter
         prev={{ step: 1, text: 'Kembali ke Langkah 1' }}
-        label="Langkah 2 dari 5 · Skema Hemat"
         next={{ step: 3, text: 'Lanjut ke Langkah 3: Kewajiban & Jadwal' }}
       />
     </section>
@@ -212,8 +217,9 @@ export function Step2Schemes() {
 }
 
 function SchemeCard({
-  recommended, statusLabel, statusTone = 'info', title, desc, amount, extra, pill, foot, analysis,
+  recommended, statusLabel, statusTone = 'info', title, desc, amount, extra, pill, foot, analysis, info,
 }: {
+  info?: string
   recommended: boolean
   statusLabel?: string
   statusTone?: 'ok' | 'bad' | 'info'
@@ -244,9 +250,9 @@ function SchemeCard({
         )}
         {statusLabel && <Pill tone={statusTone}>{statusLabel}</Pill>}
       </div>
-      <h3 className="mb-1.5 min-h-[40px] text-[15px] font-bold leading-snug text-ink">{title}</h3>
+      <h3 className="mb-1.5 flex min-h-[40px] items-start justify-between gap-2 text-[15px] font-bold leading-snug text-ink"><span>{title}</span>{info && <InfoBtn term={info} />}</h3>
       <p className="mb-2 min-h-[34px] text-[13px] leading-snug text-muted">{desc}</p>
-      <div className="my-2 text-xl font-extrabold tracking-tight text-wine">
+      <div className="my-2 text-xl font-extrabold tracking-tight text-wine tabular-nums">
         {amount} <span className="text-[13px] font-normal text-muted">/ tahun</span>
       </div>
       <div className="mb-2 text-[13px] leading-snug">{extra}</div>
@@ -284,7 +290,6 @@ export function Step3Compliance() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Langkah 3 dari 5 · Kewajiban & Jadwal"
         title="Apa yang wajib Anda lakukan, dan kapan?"
         lead="Daftar kewajiban pajak sesuai omzet dan bentuk usaha Anda, lengkap dengan tenggat resmi agar terhindar dari denda keterlambatan."
       />
@@ -292,7 +297,7 @@ export function Step3Compliance() {
       {kewajiban.length > 0 && (
         <Card className="mb-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold">Kewajiban Pajak untuk Profil Anda ({kewajiban.length})</h3>
+            <h2 className="text-base font-bold">Kewajiban pajak untuk profil Anda ({kewajiban.length})</h2>
             <Pill tone="info">Berdasarkan aturan di sistem</Pill>
           </div>
           <div className="divide-y divide-line">
@@ -300,17 +305,13 @@ export function Step3Compliance() {
               const j = k.justifikasi?.[0]
               return (
                 <div key={k.id} className="py-3 first:pt-0 last:pb-0">
-                  <p className="m-0 text-sm font-semibold leading-snug">{k.label}</p>
+                  <p className="m-0 flex items-start justify-between gap-2 text-sm font-semibold leading-snug"><span>{k.label}</span>{termForItem(k.id) && <InfoBtn term={termForItem(k.id)!} />}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     {k.tenggat_waktu && <Pill tone="warn">Tenggat: {k.tenggat_waktu}</Pill>}
                     {k.formulir_spt && <Pill tone="ok">SPT {k.formulir_spt}</Pill>}
-                    <Code>{k.id}</Code>
+                    <Tech><Code>{k.id}</Code></Tech>
                     {j?.source_locator && (
-                      <button
-                        type="button"
-                        onClick={() => cite({ title: k.label, loc: j.source_locator ?? '', text: j.source_quote || 'Kutipan pasal resmi.' })}
-                        className="cursor-pointer rounded border border-line bg-[#faf8f9] px-2 py-0.5 font-mono text-xs font-medium text-wine hover:bg-soft"
-                      >{j.source_locator}</button>
+                      <LocButton loc={j.source_locator} onClick={() => cite({ title: k.label, loc: j.source_locator ?? '', text: j.source_quote || 'Kutipan pasal resmi.' })} />
                     )}
                   </div>
                   {k.dasar_tenggat && <p className="m-0 mt-1 text-xs text-muted">Dasar tenggat: {k.dasar_tenggat}.</p>}
@@ -324,8 +325,9 @@ export function Step3Compliance() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <h3 className="mb-3.5 text-base font-bold">Kewajiban Anda</h3>
+          <h2 className="mb-3.5 text-base font-bold">Kewajiban Anda</h2>
           <StatRow
+            info="pkp"
             title="Kewajiban Pengukuhan PKP"
             sub={
               isOver
@@ -335,6 +337,7 @@ export function Step3Compliance() {
             pill={<Pill tone={isOver ? 'bad' : 'ok'}>{isOver ? 'WAJIB PKP' : 'Non-PKP (Fasilitas Bebas)'}</Pill>}
           />
           <StatRow
+            info="pembukuan"
             title="Kewajiban Pembukuan vs Pencatatan"
             sub={
               S.tipe === 'BADAN'
@@ -351,6 +354,7 @@ export function Step3Compliance() {
             pill={<Pill>Wajib Potong/Pungut</Pill>}
           />
           <StatRow
+            info="spt"
             title="Formulir SPT Tahunan"
             sub={
               S.tipe === 'BADAN'
@@ -364,7 +368,7 @@ export function Step3Compliance() {
         </Card>
 
         <Card className="lg:col-span-7">
-          <h3 className="mb-3.5 text-base font-bold">Jadwal Rutin Umum</h3>
+          <h2 className="mb-3.5 text-base font-bold">Jadwal rutin umum</h2>
           <div className="space-y-3">
             <DeadlineCard
               day="15"
@@ -399,16 +403,15 @@ export function Step3Compliance() {
 
       <StepFooter
         prev={{ step: 2, text: 'Kembali ke Langkah 2' }}
-        label="Langkah 3 dari 5 · Kewajiban & Kalender"
         next={{ step: 4, text: 'Lanjut ke Langkah 4: Contoh Putusan' }}
       />
     </section>
   )
 }
 
-const StatRow = ({ title, sub, pill }: { title: string; sub: string; pill: React.ReactNode }) => (
+const StatRow = ({ title, sub, pill, info }: { title: string; sub: string; pill: React.ReactNode; info?: string }) => (
   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-line bg-white px-4 py-3">
-    <div className="min-w-0 flex-1 basis-60"><b className="text-sm">{title}</b><p className="m-0 mt-0.5 text-[13px] leading-snug text-muted">{sub}</p></div>
+    <div className="min-w-0 flex-1 basis-60"><b className="flex items-center gap-1.5 text-sm">{title}{info && <InfoBtn term={info} />}</b><p className="m-0 mt-0.5 text-[13px] leading-snug text-muted">{sub}</p></div>
     {pill}
   </div>
 )
@@ -467,7 +470,6 @@ export function Step4CBR() {
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Langkah 4 dari 5 · Contoh Putusan"
         title="Belajar dari sengketa pajak yang sudah diputus"
         lead="Kalau situasi Anda tidak jelas aturannya, lihat bagaimana Pengadilan Pajak memutus kasus serupa: alasan hakim dan bukti yang menentukan. Putusan lama adalah bahan belajar, bukan jaminan hasil."
       />
@@ -485,7 +487,7 @@ export function Step4CBR() {
             </div>
             <Pill tone="info">
               {cbrSearch.isFetching
-                ? 'Mencari...'
+                ? 'Mencari…'
                 : queryReady && cbrSearch.data
                   ? `${cbrSearch.data.count} putusan ditemukan`
                   : '284 putusan siap dicari'}
@@ -498,7 +500,7 @@ export function Step4CBR() {
                 id="cbr-q"
                 value={cbrQ}
                 onChange={(e) => setCbrQ(e.target.value)}
-                placeholder="Contoh: koreksi biaya promosi, faktur pajak, PPh 23..."
+                placeholder="Contoh: koreksi biaya promosi, faktur pajak, PPh 23…"
               />
             </Field>
             <Field label="Filter Klaster Sengketa" htmlFor="cbr-klaster">
@@ -541,7 +543,7 @@ export function Step4CBR() {
 
           {queryReady && !cbrSearch.isFetching && !cbrSearch.isError && cbrResults.length === 0 && (
             <p className="mt-3 rounded-lg border border-line bg-soft px-3 py-2 text-[13px] text-muted">
-              Tidak ada putusan yang cocok untuk kueri "{debCbrQ}". Coba kata kunci lain atau ubah filter klaster.
+              Tidak ada putusan yang cocok untuk kueri &ldquo;{debCbrQ}&rdquo;. Coba kata kunci lain atau ubah filter klaster.
             </p>
           )}
 
@@ -588,7 +590,7 @@ export function Step4CBR() {
                   <details className="mt-2 rounded-lg border border-line bg-white p-2 text-xs">
                     <summary className="cursor-pointer font-bold text-wine select-none">Mengapa Kasus Ini Relevan?</summary>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
-                      <li><b>Kecocokan Klaster &amp; Isu:</b> Cocok dengan kueri dan klaster <Code>{m.klaster}</Code> (Skor {(m.similarity_score * 100).toFixed(0)}%).</li>
+                      <li><b>Kecocokan klaster dan isu:</b> cocok dengan kueri dan klaster {m.klaster.replace(/_/g, ' ')} (skor {(m.similarity_score * 100).toFixed(0)}%).</li>
                       <li><b>Catatan:</b> Putusan terdahulu merupakan bahan pembanding dan pembelajaran, bukan jaminan hasil perkara yang sama.</li>
                     </ul>
                   </details>
@@ -643,7 +645,7 @@ export function Step4CBR() {
               <div className="my-2 h-1.5 overflow-hidden rounded bg-soft">
                 <i className="block h-full bg-wine" style={{ width: `${pct}%` }} />
               </div>
-              <h4 className="my-2 text-[15px] font-bold leading-snug">{c.judul}</h4>
+              <h3 className="my-2 text-[15px] font-bold leading-snug">{c.judul}</h3>
               <div className="mb-2 space-y-1 text-xs text-muted">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Pill tone={tone}>{c.hasil}</Pill>
@@ -676,7 +678,6 @@ export function Step4CBR() {
 
       <StepFooter
         prev={{ step: 3, text: 'Kembali ke Langkah 3' }}
-        label="Langkah 4 dari 5 · Contoh Putusan"
         next={{ step: 5, text: 'Lanjut ke Langkah 5: Cara Bayar & Lapor' }}
       />
     </section>
@@ -685,16 +686,63 @@ export function Step4CBR() {
 
 /* ================= STEP 5: PLAYBOOK CORETAX ================= */
 export function Step5Coretax() {
-  const { backendOnline } = useApp()
+  const { backendOnline, ready } = useApp()
+  if (!ready) return <Step5TanpaProfil />
   if (!backendOnline) return <Step5Offline />
   return <Step5Online />
 }
 
-function Step5Online() {
-  const { reasoning } = useApp()
+/** Langkah 5 sebelum profil terisi: kode yang dicocokkan dengan kewajiban butuh profil, tetapi pencarian bebas tidak. */
+function Step5TanpaProfil() {
+  const { backendOnline, missing, profile } = useApp()
+  const todo = profile.started ? missing : [{ label: 'Pilih situasi Anda', anchor: '' }, ...missing]
+  return (
+    <section className="pt-2">
+      <StepTitle
+        title="Cara membayar dan melapor lewat Coretax"
+        lead="Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) yang cocok dengan kewajiban Anda muncul setelah profil di Langkah 1 terisi. Sementara itu Anda tetap bisa mencari kode sendiri."
+      />
+      <Callout tone="info" className="mb-5">
+        <b className="mb-1.5 block">Untuk melihat kode dan langkah yang sesuai profil Anda, lengkapi dulu:</b>
+        <MissingList items={todo} />
+      </Callout>
+      {backendOnline ? <KodeSearchCard /> : <Callout tone="warn" className="mb-5">Pencarian kode butuh server aturan pajak, yang saat ini tidak terhubung.</Callout>}
+    </section>
+  )
+}
+
+
+
+/** Pencarian KAP-KJS: tidak bergantung pada profil, jadi selalu tersedia selama server terhubung. */
+function KodeSearchCard() {
   const [kq, setKq] = useState('')
   const debKq = useDebounced(kq, 350)
   const kodeQ = useCoretaxKode(debKq, true)
+  return (
+      <Card className="mb-5">
+        <h2 className="mb-1 text-base font-bold">Cari kode KAP-KJS sendiri</h2>
+        <p className="mb-3 text-[13px] text-muted">Ketik jenis pajaknya (mis. sewa, PPN, 411128, Pasal 25). Data dari Buku Manual Coretax 2024.</p>
+        <Input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="Contoh: sewa, PPN, 411126, final UMKM…" aria-label="Cari kode KAP-KJS" />
+        {kodeQ.isFetching && <p className="mt-2 text-xs text-muted">Mencari&hellip;</p>}
+        {kodeQ.isError && <p className="mt-2 text-xs text-err">Pencarian kode sedang tidak bisa dimuat.</p>}
+        {debKq.trim().length >= 2 && kodeQ.data && kodeQ.data.results.length === 0 && <p className="mt-2 text-xs text-muted">Tidak ada kode yang cocok.</p>}
+        {(kodeQ.data?.results.length ?? 0) > 0 && (
+          <div className="mt-3 max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-white">
+            {kodeQ.data!.results.map((c) => (
+              <div key={c.kap_kjs} className="flex items-center gap-3 px-3 py-2 text-[13px]">
+                <span className="shrink-0 rounded bg-ink px-2 py-1 font-mono text-xs font-bold text-[#ffe0ed]">{c.kap_kjs}</span>
+                <span className="min-w-0 flex-1">{c.keterangan}</span>
+                <span className="shrink-0 text-xs text-muted">hal. {c.halaman}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+  )
+}
+
+function Step5Online() {
+  const { reasoning } = useApp()
 
   const items = reasoning.data?.playbook_coretax ?? []
   const kewajiban = reasoning.data?.kewajiban ?? []
@@ -707,17 +755,27 @@ function Step5Online() {
   const commonSig = common ? sig(common) : ''
   const different = items.filter((it) => sig(it) !== commonSig)
   const sumber = items[0]?.sumber
+  // Beberapa kewajiban memakai KAP-KJS yang sama: gabungkan jadi satu baris agar tabel tidak berulang.
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; items: typeof items }>()
+    for (const it of items) {
+      const key = it.kap_kjs ?? `tanpa-kode:${it.kode}`
+      const g = map.get(key)
+      if (g) g.items.push(it)
+      else map.set(key, { key, items: [it] })
+    }
+    return Array.from(map.values())
+  }, [items])
 
   return (
     <section className="pt-2">
       <StepTitle
-        eyebrow="Langkah 5 dari 5 · Cara Bayar & Lapor"
         title="Cara membayar dan melapor lewat Coretax"
         lead="Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) di bawah dicocokkan dengan kewajiban Anda berdasarkan aturan pajak di sistem, lalu langkah-langkahnya diringkas dari buku manual resmi Coretax DJP."
       />
 
       {reasoning.isFetching && !reasoning.data && (
-        <Callout tone="info" className="mb-5">Menyiapkan panduan sesuai profil Anda&hellip;</Callout>
+        <Callout tone="info" live className="mb-5">Menyiapkan panduan sesuai profil Anda&hellip;</Callout>
       )}
 
       {reasoning.data && items.length === 0 && (
@@ -729,7 +787,7 @@ function Step5Online() {
       {items.length > 0 && (
         <>
           <Card className="mb-5">
-            <h3 className="mb-1 text-base font-bold">1. Kode yang perlu Anda isi saat membuat kode billing</h3>
+            <h2 className="mb-1 text-base font-bold">1. Kode yang perlu Anda isi saat membuat kode billing</h2>
             <p className="mb-3 text-[13px] text-muted">Satu baris per pembayaran. Pilih KAP-KJS yang sama di menu Pembayaran Coretax.</p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] border-collapse text-[13px]">
@@ -741,24 +799,31 @@ function Step5Online() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {items.map((it) => (
-                    <tr key={it.kode}>
-                      <td className="p-2.5 align-top">
-                        <b>{it.judul}</b>
-                        <div className="mt-0.5 text-xs text-muted">{labelOf(it.kewajiban_id ?? it.kode) ?? ''}</div>
-                      </td>
-                      <td className="p-2.5 align-top">
-                        {it.kap_kjs
-                          ? <span className="rounded bg-ink px-2 py-1 font-mono text-[13px] font-bold text-[#ffe0ed]">{it.kap_kjs}</span>
-                          : <span className="text-xs text-muted">Tidak tercantum di buku manual</span>}
-                      </td>
-                      <td className="p-2.5 align-top text-xs">
-                        {it.keterangan_kap_kjs ?? 'Tanyakan ke KPP / instansi terkait untuk kode yang tepat.'}
-                        {it.halaman_kap_kjs && <span className="text-muted"> (hal. {it.halaman_kap_kjs})</span>}
-                        {it.catatan && <div className="mt-1 text-muted">{it.catatan}</div>}
-                      </td>
-                    </tr>
-                  ))}
+                  {groups.map((g) => {
+                    const it = g.items[0]
+                    return (
+                      <tr key={g.key}>
+                        <td className="p-2.5 align-top">
+                          {g.items.map((x) => (
+                            <div key={x.kode} className="mb-1.5 last:mb-0">
+                              <b>{x.judul}</b>
+                              <div className="mt-0.5 text-xs text-muted">{labelOf(x.kewajiban_id ?? x.kode) ?? ''}</div>
+                            </div>
+                          ))}
+                        </td>
+                        <td className="p-2.5 align-top">
+                          {it.kap_kjs
+                            ? <span translate="no" className="rounded bg-ink px-2 py-1 font-mono text-[13px] font-bold text-[#ffe0ed]">{it.kap_kjs}</span>
+                            : <span className="text-xs text-muted">Tidak tercantum di buku manual</span>}
+                        </td>
+                        <td className="p-2.5 align-top text-[13px]">
+                          {it.keterangan_kap_kjs ?? 'Tanyakan ke KPP / instansi terkait untuk kode yang tepat.'}
+                          {it.halaman_kap_kjs && <span className="text-muted"> (hal. {it.halaman_kap_kjs})</span>}
+                          {it.catatan && <div className="mt-1 text-muted">{it.catatan}</div>}
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
@@ -766,7 +831,7 @@ function Step5Online() {
 
           {common && (
             <Card className="mb-5">
-              <h3 className="mb-3 text-base font-bold">2. Langkah membuat kode billing &amp; membayar</h3>
+              <h2 className="mb-3 text-base font-bold">2. Langkah membuat kode billing &amp; membayar</h2>
               <ol className="m-0 list-none space-y-3 p-0">
                 {common.langkah.map((l, i) => (
                   <li key={i} className="flex items-start gap-3">
@@ -798,7 +863,7 @@ function Step5Online() {
 
       {lapor.length > 0 && (
         <Card className="mb-5">
-          <h3 className="mb-1 text-base font-bold">3. Pelaporan SPT</h3>
+          <h2 className="mb-1 text-base font-bold">3. Pelaporan SPT</h2>
           <p className="mb-3 text-[13px] text-muted">Tenggat dan formulir berikut berasal dari aturan yang berlaku untuk profil Anda. Lapor lewat menu Pelaporan (Filing) di Coretax.</p>
           <div className="space-y-2">
             {lapor.map((k) => (
@@ -814,25 +879,7 @@ function Step5Online() {
         </Card>
       )}
 
-      <Card className="mb-5">
-        <h3 className="mb-1 text-base font-bold">Cari kode KAP-KJS sendiri</h3>
-        <p className="mb-3 text-[13px] text-muted">Ketik jenis pajaknya (mis. sewa, PPN, 411128, Pasal 25). Data dari Buku Manual Coretax 2024.</p>
-        <Input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="Contoh: sewa, PPN, 411126, final UMKM…" aria-label="Cari kode KAP-KJS" />
-        {kodeQ.isFetching && <p className="mt-2 text-xs text-muted">Mencari&hellip;</p>}
-        {kodeQ.isError && <p className="mt-2 text-xs text-err">Pencarian kode sedang tidak bisa dimuat.</p>}
-        {debKq.trim().length >= 2 && kodeQ.data && kodeQ.data.results.length === 0 && <p className="mt-2 text-xs text-muted">Tidak ada kode yang cocok.</p>}
-        {(kodeQ.data?.results.length ?? 0) > 0 && (
-          <div className="mt-3 max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-white">
-            {kodeQ.data!.results.map((c) => (
-              <div key={c.kap_kjs} className="flex items-center gap-3 px-3 py-2 text-[13px]">
-                <span className="shrink-0 rounded bg-ink px-2 py-1 font-mono text-xs font-bold text-[#ffe0ed]">{c.kap_kjs}</span>
-                <span className="min-w-0 flex-1">{c.keterangan}</span>
-                <span className="shrink-0 text-xs text-muted">hal. {c.halaman}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      <KodeSearchCard />
 
       <Callout tone="warn" className="mb-2">
         <b>Perlu diingat:</b> panduan ini {sumber ? <>diringkas dari <i>{sumber.nama}</i>, yaitu </> : 'berasal dari '}
@@ -841,7 +888,6 @@ function Step5Online() {
 
       <StepFooter
         prev={{ step: 4, text: 'Kembali ke Langkah 4' }}
-        label="Langkah 5 dari 5 · Cara Bayar & Lapor"
         next={{ step: 1, text: 'Selesai, mulai lagi dari Langkah 1 ↻' }}
       />
     </section>
@@ -860,7 +906,6 @@ function Step5Offline() {
         Server aturan pajak tidak terhubung, jadi panduan di bawah berupa ringkasan umum. Sambungkan server untuk melihat kode dan langkah yang dicocokkan dengan kewajiban Anda.
       </Callout>
       <StepTitle
-        eyebrow="Langkah 5 dari 5 · Cara Bayar & Lapor"
         title="Cara membayar dan melapor lewat Coretax"
         lead="Panduan langkah demi langkah memakai Coretax DJP. Kode Akun Pajak (KAP) dan Kode Jenis Setor (KJS) yang Anda butuhkan sudah diisikan sesuai skema pilihan."
       />
@@ -916,7 +961,6 @@ function Step5Offline() {
 
       <StepFooter
         prev={{ step: 4, text: 'Kembali ke Langkah 4' }}
-        label="Langkah 5 dari 5 · Cara Bayar & Lapor"
         next={{ step: 1, text: 'Selesai, mulai lagi dari Langkah 1 ↻' }}
       />
     </section>
@@ -928,7 +972,7 @@ function CoretaxStep({ n, active, title, desc, children }: { n: number; active?:
     <div className={cn('flex items-start gap-4 rounded-[14px] border-[1.5px] p-4', active ? 'border-wine bg-[#faf8f8]' : 'border-line bg-card')}>
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wine text-[15px] font-extrabold text-mist">{n}</div>
       <div className="min-w-0 flex-1">
-        <h4 className="mb-1 text-base font-bold">{title}</h4>
+        <h3 className="mb-1 text-base font-bold">{title}</h3>
         <p className="mb-1.5 text-[13px] text-muted">{desc}</p>
         {children}
       </div>

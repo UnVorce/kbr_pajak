@@ -60,6 +60,8 @@ export const useReasoning = (request: ReasonRequest | null) =>
     enabled: request !== null,
     staleTime: Infinity,
     gcTime: 30 * 60_000,
+    // Saat isian berubah, hasil lama tetap tampil (diredupkan) sampai hasil baru datang, tidak mengosongkan layar.
+    placeholderData: keepPreviousData,
   })
 
 export const useProvenance = (q: string, enabled: boolean) =>

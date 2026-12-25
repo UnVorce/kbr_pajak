@@ -78,27 +78,35 @@ export interface Profile {
   jenisSpa?: 'none' | 'kesehatan' | 'hiburan'
   lokasiObjekPemdaId?: string
   belumTahuNJOP?: boolean
+  /** Pengguna sudah memilih situasi (atau memuat skenario uji). Sebelum itu tidak ada hasil yang ditampilkan. */
+  started?: boolean
+  /** Topik pajak opsional yang sedang dibuka pengguna (lihat lib/topics.ts). */
+  topics?: Record<string, boolean>
+  /** Pengguna sudah menjawab / menandai selesai bagian "Cek Kepatuhan". */
+  riskReviewed?: boolean
 }
 
+/**
+ * Profil awal KOSONG: tidak ada persona contoh. Angka dan hasil baru muncul setelah pengguna
+ * memilih situasi dan mengisi data minimal (lihat profileReady).
+ */
 export function defaultProfile(role: Tipe = 'OP'): Profile {
   return {
     tipe: role,
-    pemdaId: 'KOTA_SURABAYA',
+    pemdaId: '',
     pekUtama: 'PegawaiTetap_Swasta',
-    pekSekunder: 'Konsultan',
-    extraJobs: [
-      { id: 'extra_1', jobId: 'Konsultan', kodeKBLI: '', omzet: 100_000_000 },
-    ],
-    gajiBln: 8_000_000,
-    omzetOP: 100_000_000,
-    omzetBadan: 1_200_000_000,
+    pekSekunder: 'none',
+    extraJobs: [],
+    gajiBln: 0,
+    omzetOP: 0,
+    omzetBadan: 0,
     margin: 15,
-    ptkp: 'TK/0',
-    bentuk: 'CV',
-    masaTahun: 2,
-    hasPBB: true,
-    njop: 500_000_000,
-    skema: 'normal',
+    ptkp: '',
+    bentuk: 'PT',
+    masaTahun: 1,
+    hasPBB: false,
+    njop: 0,
+    skema: 'tidak',
     risks: {},
     plan: {},
     isu: 'omzet',
@@ -107,8 +115,40 @@ export function defaultProfile(role: Tipe = 'OP'): Profile {
       isTerlambatLaporSPT: false, isTidakSetorPajakDipungut: false,
       isKurangBayarSKPKB: false, isKeberatanDitolak: false, isBandingDitolak: false,
     },
+    started: false,
+    topics: {},
+    riskReviewed: false,
   }
 }
+
+/** Isian wajib yang belum terisi. `anchor` = id elemen di Langkah 1 untuk melompat ke isiannya. */
+export interface MissingItem { label: string; anchor: string }
+
+/**
+ * Kebutuhan minimum agar hasil boleh ditampilkan: situasi dipilih, domisili dipilih, nominal utama > 0,
+ * dan (orang pribadi) status PTKP dipilih eksplisit karena menentukan kategori TER dan PKP.
+ * Topik opsional dan Cek Kepatuhan tidak diwajibkan.
+ */
+export function missingForResult(S: Profile): MissingItem[] {
+  const miss: MissingItem[] = []
+  if (!S.pemdaId) miss.push({ label: 'Wilayah domisili', anchor: 'fld-pemda' })
+  if (S.tipe === 'BADAN') {
+    if (!(S.omzetBadan > 0)) miss.push({ label: 'Omzet bruto setahun', anchor: 'omzetBadan' })
+  } else {
+    const j1 = JOB_BY_ID[normalizeJobId(S.pekUtama)]
+    const pegawai = j1 && (
+      j1.kategori === 'PekerjaanPegawaiTetap' ||
+      j1.kategori === 'PekerjaanPegawaiTidakTetap' ||
+      j1.kategori === 'PekerjaanPesertaKegiatan'
+    )
+    if (pegawai) { if (!(S.gajiBln > 0)) miss.push({ label: 'Gaji bulanan', anchor: 'gajiBln' }) }
+    else if (!(S.omzetOP > 0)) miss.push({ label: 'Omzet setahun', anchor: 'omzetOP' })
+    if (!S.ptkp) miss.push({ label: 'Status PTKP', anchor: 'selPtkp' })
+  }
+  return miss
+}
+
+export const profileReady = (S: Profile) => !!S.started && missingForResult(S).length === 0
 
 /** Migrasi ID lama (dari prototipe awal) ke ID individu ontologi resmi */
 const LEGACY_JOB_MAP: Record<string, string> = {
@@ -127,7 +167,17 @@ export function normalizeJobId(id: string, allowNone = false): string {
   return ONTOLOGY_JOBS[0].id
 }
 
-export const rp = (n: number) => 'Rp ' + Math.round(n).toLocaleString('id-ID')
+/** Spasi tak-terputus (U+00A0) agar "Rp" tidak terpisah dari angkanya saat baris dibungkus. */
+export const rp = (n: number) => 'Rp\u00A0' + Math.round(n).toLocaleString('id-ID')
+
+/** Format ringkas untuk label rentang: Rp5 jt, Rp4,8 M, Rp1,5 T. */
+export function rpShort(n: number): string {
+  const f = (v: number) => v.toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  if (n >= 1e12) return `Rp\u00A0${f(n / 1e12)}\u00A0T`
+  if (n >= 1e9) return `Rp\u00A0${f(n / 1e9)}\u00A0M`
+  if (n >= 1e6) return `Rp\u00A0${f(n / 1e6)}\u00A0jt`
+  return `Rp\u00A0${f(n)}`
+}
 
 export function ptkpNominal(code: string) {
   const parts = code.split('/')
