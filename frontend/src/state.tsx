@@ -1,15 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PemdaDetail, ReasonRequest } from './api/types'
 import { useHealth, usePemdaDetail, useReasoning } from './api/hooks'
-import { useDebounced } from './components/ui'
+import { useDebounced } from './lib/useDebounced'
+import { scenarioProfile } from './lib/cqScenarios'
 import { PROVENANCE_DOCS, ZONE_NORMA, type PemdaInfo } from './lib/data'
 import { ALL_KBLI, type KbliOption } from './lib/kbliData'
 import { buildReasonRequest, resolveEffectiveKbli } from './lib/mapping'
 import { ALL_PEMDA } from './lib/pemdaData'
 import {
-  assessRisks, computeSchemes, defaultProfile, normalizeJobId,
-  type Assessment, type Profile, type Schemes,
+  assessRisks, computeSchemes, defaultProfile, missingForResult, normalizeJobId,
+  type Assessment, type MissingItem, type Profile, type Schemes,
 } from './lib/tax'
+import { SITUATIONS } from './lib/topics'
 
 export interface CiteData { title: string; loc: string; text: string }
 
@@ -42,6 +44,11 @@ function toPemdaInfo(d: PemdaDetail, fallback?: PemdaInfo): PemdaInfo {
   }
 }
 
+/** Skenario Uji CQ yang sedang aktif. `backup` = profil milik pengguna sebelum skenario dijalankan. */
+export interface ActiveScenario { id: string; variant: number; label: string; backup: Profile }
+
+export interface ScenarioMeta { id: string; variant: number; label: string; audit?: boolean }
+
 interface Ctx {
   profile: Profile
   patch: (p: Partial<Profile>) => void
@@ -49,19 +56,47 @@ interface Ctx {
   step: number
   setStep: (n: number) => void
   showLanding: boolean
+  showCq: boolean
   goHome: () => void
+  goCq: () => void
   cite: (arg: string | CiteData) => void
   citeData: CiteData | null
   closeCite: () => void
 
   pemda: PemdaInfo
+  /** Detail Perda mentah dari backend (tarif per jenis pajak + kutipan pasal), bila tersedia. */
+  pemdaDetail: PemdaDetail | undefined
+  pemdaChosen: boolean
   activeKbli: KbliOption | null
   normaFromKbli: number | null
   schemes: Schemes
   assessment: Assessment
 
+  /** Situasi sudah dipilih dan data minimal terisi, sehingga hasil boleh ditampilkan. */
+  ready: boolean
+  /** Daftar isian wajib yang belum terisi. */
+  missing: MissingItem[]
+  startSituation: (id: string) => void
+  changeSituation: () => void
+
+  auditMode: boolean
+  setAuditMode: (v: boolean) => void
+
+  /** Dialog penjelasan istilah (glosarium). */
+  defineId: string | null
+  define: (id: string) => void
+  closeDefine: () => void
+
+  scenario: ActiveScenario | null
+  runScenario: (meta: ScenarioMeta, patch: Partial<Profile>) => void
+  exitScenario: () => void
+
   backendOnline: boolean
   reasoning: ReturnType<typeof useReasoning>
+  /** Hasil penalaran yang SESUAI isian saat ini (kosong selama hasil lama masih jadi placeholder). Pakai untuk angka inline. */
+  freshData: ReturnType<typeof useReasoning>['data']
+  /** Hasil di layar belum sesuai isian terbaru (menunggu jeda ketik atau sedang dihitung). */
+  stale: boolean
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -71,12 +106,19 @@ export const useApp = () => {
   return c
 }
 
-const STATE_KEY = 'pajakku_profile_v2'
+// v3: profil awal kini kosong. Data v2 lama berisi persona contoh, jadi sengaja tidak dibaca.
+const STATE_KEY = 'pajakku_profile_v3'
+const AUDIT_KEY = 'pajakku_audit_v1'
+const SCENARIO_KEY = 'pajakku_scenario_v1'
 
-interface Route { home: boolean; step: number }
+type View = 'home' | 'step' | 'cq'
+interface Route { view: View; step: number }
 function parseHash(): Route {
-  const m = /^#\/?tahap-([1-5])$/.exec(window.location.hash)
-  return m ? { home: false, step: Number(m[1]) } : { home: true, step: 1 }
+  const h = window.location.hash
+  const m = /^#\/?tahap-([1-5])$/.exec(h)
+  if (m) return { view: 'step', step: Number(m[1]) }
+  if (/^#\/?uji-cq$/.test(h)) return { view: 'cq', step: 1 }
+  return { view: 'home', step: 1 }
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -90,17 +132,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pekSekunder: normalizeJobId(saved.pekSekunder ?? base.pekSekunder, true),
       risks: saved.risks ?? {},
       plan: saved.plan ?? {},
+      topics: saved.topics ?? {},
       facts: { ...base.facts, ...(saved.facts ?? {}) },
     }
   })
+  const profileRef = useRef(profile)
+  profileRef.current = profile
+
   const [route, setRoute] = useState<Route>(() => parseHash())
   const [citeData, setCiteData] = useState<CiteData | null>(null)
+  const [defineId, setDefineId] = useState<string | null>(null)
+  const [auditMode, setAuditModeState] = useState<boolean>(() => LS.get(AUDIT_KEY, false))
+  const [scenario, setScenario] = useState<ActiveScenario | null>(() => LS.get<ActiveScenario | null>(SCENARIO_KEY, null))
 
   useEffect(() => { LS.set(STATE_KEY, profile) }, [profile])
+  const setAuditMode = useCallback((v: boolean) => { setAuditModeState(v); LS.set(AUDIT_KEY, v) }, [])
 
   const patch = useCallback((p: Partial<Profile>) => setProfile((prev) => ({ ...prev, ...p })), [])
-  const resetProfile = useCallback(() => setProfile(defaultProfile(profile.tipe)), [profile.tipe])
-  // Navigasi berbasis hash (#/tahap-2) agar tombol Kembali & refresh browser berfungsi.
+  const resetProfile = useCallback(() => {
+    setProfile(defaultProfile(profileRef.current.tipe))
+    setScenario(null)
+    LS.set(SCENARIO_KEY, null)
+  }, [])
+
+  // Navigasi berbasis hash (#/tahap-2, #/uji-cq) agar tombol Kembali & refresh browser berfungsi.
   useEffect(() => {
     const onHash = () => {
       setRoute(parseHash())
@@ -109,24 +164,55 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const setStep = useCallback((n: number) => {
-    const next = Math.min(5, Math.max(1, n))
-    const hash = `#/tahap-${next}`
-    if (window.location.hash === hash) window.scrollTo({ top: 0 })
+  const go = useCallback((hash: string) => {
+    const cur = window.location.hash || '#/'
+    if (cur === hash || (hash === '#/' && (cur === '' || cur === '#'))) window.scrollTo({ top: 0 })
     else window.location.hash = hash
   }, [])
-  const goHome = useCallback(() => {
-    if (window.location.hash === '' || window.location.hash === '#/') window.scrollTo({ top: 0 })
-    else window.location.hash = '#/'
-  }, [])
+  const setStep = useCallback((n: number) => go(`#/tahap-${Math.min(5, Math.max(1, n))}`), [go])
+  const goHome = useCallback(() => go('#/'), [go])
+  const goCq = useCallback(() => go('#/uji-cq'), [go])
   const step = route.step
-  const showLanding = route.home
+  const showLanding = route.view === 'home'
+  const showCq = route.view === 'cq'
+
+  // ---- Situasi awal & kesiapan hasil ----
+  const startSituation = useCallback((id: string) => {
+    const sit = SITUATIONS.find((s) => s.id === id)
+    if (!sit) return
+    const keepPemda = profileRef.current.pemdaId
+    const topics: Record<string, boolean> = {}
+    for (const t of sit.topics ?? []) topics[t] = true
+    setProfile({ ...defaultProfile(sit.tipe), ...sit.patch, pemdaId: keepPemda, topics, started: true })
+  }, [])
+  const changeSituation = useCallback(() => setProfile((prev) => ({ ...prev, started: false })), [])
+  const missing = useMemo(() => missingForResult(profile), [profile])
+  const ready = !!profile.started && missing.length === 0
+
+  // ---- Skenario Uji CQ (profil pengguna dicadangkan, bisa dikembalikan) ----
+  const runScenario = useCallback((meta: ScenarioMeta, p: Partial<Profile>) => {
+    const backup = (LS.get<ActiveScenario | null>(SCENARIO_KEY, null))?.backup ?? profileRef.current
+    const sc: ActiveScenario = { id: meta.id, variant: meta.variant, label: meta.label, backup }
+    LS.set(SCENARIO_KEY, sc)
+    setScenario(sc)
+    setProfile(scenarioProfile(p))
+    if (meta.audit) setAuditMode(true)
+    go('#/tahap-1')
+  }, [go, setAuditMode])
+  const exitScenario = useCallback(() => {
+    const sc = LS.get<ActiveScenario | null>(SCENARIO_KEY, null)
+    setProfile(sc?.backup ?? defaultProfile('OP'))
+    setScenario(null)
+    LS.set(SCENARIO_KEY, null)
+  }, [])
 
   // ---- Perda: 390 Pemda lokal (dari kbr-perda-rates.ttl) + detail API bila ID cocok ----
   const health = useHealth()
   const backendOnline = health.isSuccess
   const pemdaQ = usePemdaDetail(profile.pemdaId, backendOnline)
+  const pemdaChosen = !!profile.pemdaId && !!PEMDA_BY_ID[profile.pemdaId]
   const pemda = useMemo<PemdaInfo>(() => {
+    // Fallback hanya untuk kalkulasi internal; UI tidak menampilkan wilayah sebelum dipilih (lihat pemdaChosen).
     const local = PEMDA_BY_ID[profile.pemdaId] ?? PEMDA_BY_ID['KOTA_SURABAYA'] ?? ALL_PEMDA[0]
     if (pemdaQ.data && pemdaQ.data.pemda_id === profile.pemdaId) {
       return toPemdaInfo(pemdaQ.data, local)
@@ -147,13 +233,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const schemes = useMemo(() => computeSchemes(profile, pemda, normaFromKbli), [profile, pemda, normaFromKbli])
   const assessment = useMemo(() => assessRisks(profile, schemes), [profile, schemes])
 
-  // ---- Penalaran backend otomatis (debounced, tanpa tombol manual) ----
+  // ---- Penalaran backend otomatis (debounced), hanya setelah data minimal terisi ----
   const reasonRequest = useMemo<ReasonRequest>(
     () => buildReasonRequest('Simulasi_001', profile, pemda, schemes),
     [profile, pemda, schemes],
   )
   const debouncedReq = useDebounced(reasonRequest, 1500)
-  const reasoning = useReasoning(backendOnline ? debouncedReq : null)
+  const reasoning = useReasoning(backendOnline && ready ? debouncedReq : null)
+  // Selama jeda debounce, hasil yang ada masih milik isian SEBELUMNYA. Bandingkan isi request, bukan identitas objek.
+  const reqKey = useMemo(() => JSON.stringify(reasonRequest), [reasonRequest])
+  const debouncedKey = useMemo(() => JSON.stringify(debouncedReq), [debouncedReq])
+  const inSync = reqKey === debouncedKey
+  const stale = ready && backendOnline && (!inSync || reasoning.isFetching)
 
   const cite = useCallback((arg: string | CiteData) => {
     if (typeof arg === 'string') {
@@ -165,10 +256,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value: Ctx = {
-    profile, patch, resetProfile, step, setStep, showLanding, goHome,
+    profile, patch, resetProfile, step, setStep, showLanding, showCq, goHome, goCq,
     cite, citeData, closeCite: () => setCiteData(null),
-    pemda, activeKbli, normaFromKbli, schemes, assessment,
+    pemda, pemdaDetail: pemdaQ.data, pemdaChosen, activeKbli, normaFromKbli, schemes, assessment,
+    ready, missing, startSituation, changeSituation,
+    auditMode, setAuditMode,
+    defineId, define: setDefineId, closeDefine: () => setDefineId(null),
+    scenario, runScenario, exitScenario,
     backendOnline, reasoning,
+    freshData: inSync && !reasoning.isPlaceholderData ? reasoning.data : undefined,
+    stale,
   }
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

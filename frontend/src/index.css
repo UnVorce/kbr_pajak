@@ -27,9 +27,13 @@
   --color-bad-bg: #f8e4e6;
   --color-bad-border: #e2b3b9;
   --color-bad-text: #8a1020;
+
+  /* Teks terkecil 13px (sebelumnya 11px) agar nyaman dibaca. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
 }
 
-html { scroll-behavior: smooth; font-size: 15px; scroll-padding-top: 120px; }
+html { scroll-behavior: smooth; font-size: 16px; scroll-padding-top: 130px; }
 body {
   margin: 0;
   background: var(--color-page);
@@ -38,13 +42,20 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+@layer base {
+  /* <small> bawaan browser mengecilkan teks lagi (13px menjadi 10px); ukuran diatur lewat kelas. */
+  small { font-size: inherit; }
+}
 button, input, select { font-family: inherit; }
+button, a, summary, label, select, [role='option'] { touch-action: manipulation; }
+/* Pastikan kontrol bawaan browser (scrollbar, input) selaras dengan tema terang. */
+:root { color-scheme: light; }
 :focus-visible { outline: 3px solid var(--color-wine-light); outline-offset: 2px; }
 input[type='range'] { accent-color: var(--color-wine); width: 100%; }
 [hidden] { display: none !important; }
 
 /* Panel hasil yang bisa di-scroll sendiri pada layar lebar */
-.results-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+.results-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; overscroll-behavior: contain; }
 
 /* Stepper horizontal di layar sempit */
 .no-scrollbar { scrollbar-width: none; }
